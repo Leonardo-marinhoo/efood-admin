@@ -310,9 +310,24 @@ export default function Products() {
   };
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || !editingProduct) return;
+    if (!e.target.files) return;
 
     const files = Array.from(e.target.files);
+
+    // Se estiver criando um novo produto, apenas armazene as imagens no estado
+    if (!editingProduct) {
+      setFormData(prev => ({
+        ...prev,
+        images: [...prev.images, ...files]
+      }));
+
+      // Criar previews das imagens
+      const newPreviews = files.map(file => URL.createObjectURL(file));
+      setImagePreviews(prev => [...prev, ...newPreviews]);
+      return;
+    }
+
+    // Se estiver editando um produto existente, faça o upload
     setUploadingImages(true);
 
     try {
@@ -449,6 +464,13 @@ export default function Products() {
       submitData.append('stock_quantity', formData.stock_quantity);
       submitData.append('category_id', formData.category_id);
 
+      // Adicionar imagens ao FormData se estiver criando um novo produto
+      if (!editingProduct && formData.images.length > 0) {
+        formData.images.forEach(image => {
+          submitData.append('images[]', image);
+        });
+      }
+
       if (editingProduct) {
         const result = await updateProduct({ 
           id: editingProduct.id, 
@@ -457,7 +479,8 @@ export default function Products() {
 
         setExistingImages(result.images || []);
       } else {
-        await createProduct(submitData).unwrap();
+        const result = await createProduct(submitData).unwrap();
+        setExistingImages(result.images || []);
       }
 
       setIsModalOpen(false);
