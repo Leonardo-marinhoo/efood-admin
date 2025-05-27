@@ -1,4 +1,5 @@
-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
+import { createApi } from '@reduxjs/toolkit/query/react';
+import { baseQuery } from './baseApi';
 
 export type Category = {
   id: number;
@@ -7,9 +8,7 @@ export type Category = {
 
 export const productCategoriesApi = createApi({
   reducerPath: 'productCategoriesApi',
-  baseQuery: fetchBaseQuery({ 
-    baseUrl: import.meta.env.VITE_API_BASE_URL 
-  }),
+  baseQuery,
   tagTypes: ['Category'],
   endpoints: (builder) => ({
     getCategories: builder.query<Category[], void>({
@@ -47,4 +46,4 @@ export const {
   useCreateCategoryMutation,
   useUpdateCategoryMutation,
   useDeleteCategoryMutation,
-} = productCategoriesApi; 
+} = productCategoriesApi;
