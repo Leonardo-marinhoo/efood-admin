@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import Login from './pages/Login';
 import Products from './components/Products';
 import Categories from './components/Categories';
+import Orders from './components/Orders';
 import styled from 'styled-components';
 
 const AppContainer = styled.div`
@@ -57,6 +58,7 @@ function AppContent() {
         <Nav>
           <Link to="/products">Products</Link>
           <Link to="/categories">Categories</Link>
+          <Link to="/orders">Orders</Link>
           <a href="#" onClick={(e) => { e.preventDefault(); logout(); }}>Logout</a>
         </Nav>
       )}
@@ -75,6 +77,14 @@ function AppContent() {
           element={
             <ProtectedRoute>
               <Categories />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/orders"
+          element={
+            <ProtectedRoute>
+              <Orders />
             </ProtectedRoute>
           }
         />
