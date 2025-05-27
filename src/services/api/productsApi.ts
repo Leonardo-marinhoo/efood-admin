@@ -70,10 +70,15 @@ export const productsApi = createApi({
         images.forEach(image => {
           formData.append('images[]', image);
         });
+
         return {
-          url: `api/products/${productId}/add-image`,
+          url: `api/products/${productId}/images`,
           method: 'POST',
           body: formData,
+          formData: true,
+          headers: {
+            Accept: 'application/json',
+          },
         };
       },
       invalidatesTags: ['Product'],

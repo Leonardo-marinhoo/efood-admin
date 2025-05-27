@@ -14,6 +14,14 @@ import {
 import type { Product, ProductImage } from '../../services/api/productsApi';
 import { useGetCategoriesQuery } from '../../services/api/productCategoriesApi';
 
+interface ApiError {
+  data?: unknown;
+  status?: string;
+  originalStatus?: number;
+  headers?: Record<string, string>;
+  request?: Request;
+}
+
 const Container = styled.div`
   max-width: 1200px;
   margin: 0 auto;
@@ -308,16 +316,65 @@ export default function Products() {
     setUploadingImages(true);
 
     try {
+      console.log('Starting image upload for product:', editingProduct.id);
+      console.log('Files to upload:', files.map(f => ({ name: f.name, size: f.size, type: f.type })));
+      console.log('Current auth token:', localStorage.getItem('token'));
+
+      // Create FormData and append files
+      const formData = new FormData();
+      files.forEach(image => {
+        formData.append('images[]', image);
+      });
+
+      // Log the FormData contents
+      console.log('FormData contents:');
+      for (const pair of formData.entries()) {
+        console.log(pair[0], pair[1]);
+      }
+
+      // Make the request
       const result = await addProductImages({
         productId: editingProduct.id,
         images: files
       }).unwrap();
 
+      console.log('Upload successful:', result);
       setExistingImages(result.images || []);
       setImagePreviews([]);
-    } catch (error) {
-      console.error('Error uploading images:', error);
-      setError('Failed to upload images');
+    } catch (error: unknown) {
+      const apiError = error as ApiError;
+      console.error('Error uploading images:', {
+        error,
+        message: error instanceof Error ? error.message : 'Unknown error',
+        data: apiError.data,
+        status: apiError.status,
+        originalStatus: apiError.originalStatus,
+        stack: error instanceof Error ? error.stack : undefined,
+        headers: apiError.headers,
+        request: apiError.request
+      });
+      
+      // Try to parse the error response if it's HTML
+      if (apiError.data && typeof apiError.data === 'string' && apiError.data.includes('<!DOCTYPE html>')) {
+        console.error('Server returned HTML error page instead of JSON response');
+        
+        // Check if this might be an authentication issue
+        if (apiError.originalStatus === 401 || apiError.originalStatus === 403) {
+          console.error('This might be an authentication issue. Please check if you are logged in.');
+          setError('Authentication error. Please try logging in again.');
+          window.location.href = '/login';
+          return;
+        }
+
+        // If it's a 500 error, it might be a server-side issue
+        if (apiError.originalStatus === 500) {
+          console.error('Server returned 500 error. This might be a server-side issue.');
+          setError('Server error. Please try again later or contact support.');
+          return;
+        }
+      }
+      
+      setError('Failed to upload images. Please check the console for more details.');
     } finally {
       setUploadingImages(false);
     }

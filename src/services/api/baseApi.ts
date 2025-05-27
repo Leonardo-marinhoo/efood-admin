@@ -2,15 +2,28 @@ import { fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 
 export const baseQuery = fetchBaseQuery({
   baseUrl: import.meta.env.VITE_API_BASE_URL,
-  prepareHeaders: (headers) => {
+  prepareHeaders: (headers, { endpoint }) => {
     const token = localStorage.getItem('token');
+    console.log('Current token:', token);
+    
     if (token) {
       headers.set('Authorization', `Bearer ${token}`);
+      console.log('Headers after setting Authorization:', Object.fromEntries(headers.entries()));
+    } else {
+      console.warn('No token found in localStorage');
     }
+    
+    // Don't set Content-Type for multipart/form-data requests
+    // The browser will set it automatically with the correct boundary
+    if (!(endpoint === 'addProductImages' || endpoint === 'createProduct' || endpoint === 'updateProduct')) {
+      headers.set('Content-Type', 'application/json');
+    }
+    
     return headers;
   },
   validateStatus: (response) => {
     if (response.status === 401) {
+      console.log('Received 401 response, clearing token and redirecting to login');
       localStorage.removeItem('token');
       window.location.href = '/login';
     }
