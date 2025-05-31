@@ -135,7 +135,7 @@ export default function Orders() {
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [error, setError] = useState('');
   const previousOrdersRef = useRef<Order[]>([]);
-  const intervalRef = useRef<number>();
+  const intervalRef = useRef<number>(0);
 
   useEffect(() => {
     const updateRate = Number(import.meta.env.VITE_ORDERS_UPDATE_RATE) || 30000; // Default 30 seconds
