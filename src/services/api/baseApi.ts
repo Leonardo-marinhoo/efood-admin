@@ -15,10 +15,16 @@ export const baseQuery = fetchBaseQuery({
     
     // Don't set Content-Type for multipart/form-data requests
     // The browser will set it automatically with the correct boundary
-    if (!(endpoint === 'addProductImages' || endpoint === 'createProduct' || endpoint === 'updateProduct')) {
+    if (!(endpoint === 'addProductImages' || endpoint === 'createProduct' || endpoint === 'updateProduct' || endpoint === 'createCategory' || endpoint === 'updateCategory')) {
       headers.set('Content-Type', 'application/json');
     }
+
+    // Add CORS headers
+    headers.set('Access-Control-Allow-Origin', '*');
+    headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
     
+    headers.set('Accept', 'application/json');
     return headers;
   },
   validateStatus: (response) => {
@@ -28,5 +34,5 @@ export const baseQuery = fetchBaseQuery({
       window.location.href = '/login';
     }
     return response.status >= 200 && response.status < 300;
-  },
+  }
 }); 

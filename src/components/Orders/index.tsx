@@ -1,82 +1,146 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import styled from 'styled-components';
 import { theme } from '../../styles/theme';
 import { useGetOrdersQuery, useUpdateOrderStatusMutation } from '../../services/api/ordersApi';
 import type { Order } from '../../services/api/ordersApi';
 
 const Container = styled.div`
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
   padding: ${theme.spacing.lg};
 `;
 
-const Table = styled.table`
-  width: 100%;
-  border-collapse: collapse;
+const KanbanBoard = styled.div`
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: ${theme.spacing.lg};
   margin-top: ${theme.spacing.lg};
-  background: ${theme.colors.background};
+`;
+
+const Column = styled.div`
+  background: ${theme.colors.surface};
   border-radius: ${theme.borderRadius.md};
+  padding: ${theme.spacing.md};
+  min-height: 500px;
   box-shadow: ${theme.shadows.sm};
-  th, td {
-    padding: ${theme.spacing.md};
-    text-align: left;
-    border-bottom: 1px solid ${theme.colors.border};
-  }
-  th {
-    background-color: ${theme.colors.surface};
-    color: ${theme.colors.text};
-    font-weight: 600;
-  }
-  td {
-    color: ${theme.colors.text};
+`;
+
+const ColumnTitle = styled.h2`
+  color: ${theme.colors.text};
+  margin-bottom: ${theme.spacing.md};
+  padding-bottom: ${theme.spacing.sm};
+  border-bottom: 2px solid ${theme.colors.primary};
+  text-align: center;
+`;
+
+const OrderCard = styled.div`
+  background: white;
+  border-radius: ${theme.borderRadius.sm};
+  padding: ${theme.spacing.md};
+  margin-bottom: ${theme.spacing.md};
+  box-shadow: ${theme.shadows.sm};
+  cursor: pointer;
+  transition: transform 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
   }
 `;
 
-const Button = styled.button`
-  padding: ${theme.spacing.sm} ${theme.spacing.md};
-  margin: 0 ${theme.spacing.xs};
-  border: none;
-  border-radius: ${theme.borderRadius.sm};
-  cursor: pointer;
+const OrderHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: ${theme.spacing.sm};
+`;
+
+const OrderId = styled.span`
+  font-weight: bold;
+  color: ${theme.colors.primary};
+`;
+
+const OrderTotal = styled.span`
   font-weight: 500;
-  transition: all 0.2s ease;
-  background-color: ${theme.colors.primary};
-  color: white;
-  &:hover {
-    background-color: ${theme.colors.primaryDark};
-  }
-  &:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-  }
+  color: ${theme.colors.text};
+`;
+
+const OrderInfo = styled.div`
+  margin-bottom: ${theme.spacing.sm};
+  font-size: 0.9rem;
+  color: ${theme.colors.textSecondary};
+`;
+
+const OrderItems = styled.div`
+  margin-top: ${theme.spacing.sm};
+  font-size: 0.9rem;
 `;
 
 const StatusSelect = styled.select`
+  width: 100%;
   padding: ${theme.spacing.sm};
+  margin-top: ${theme.spacing.sm};
   border: 1px solid ${theme.colors.border};
   border-radius: ${theme.borderRadius.sm};
   background: white;
+  cursor: pointer;
 `;
 
-const ItemsList = styled.ul`
-  list-style: none;
-  padding: 0;
-  margin: 0;
-`;
-
-const Item = styled.li`
-  margin-bottom: ${theme.spacing.xs};
-`;
-
-const OrderDetails = styled.details`
+const ErrorMessage = styled.div`
+  color: ${theme.colors.error};
   margin-bottom: ${theme.spacing.md};
+  text-align: center;
 `;
+
+const LoadingMessage = styled.div`
+  text-align: center;
+  color: ${theme.colors.textSecondary};
+  margin: ${theme.spacing.xl} 0;
+`;
+
+const getStatusColor = (status: string) => {
+  switch (status) {
+    case 'pending':
+      return theme.colors.warning;
+    case 'processing':
+      return theme.colors.info;
+    case 'delivered':
+      return theme.colors.success;
+    case 'cancelled':
+      return theme.colors.error;
+    default:
+      return theme.colors.text;
+  }
+};
+
+const getStatusLabel = (status: string) => {
+  switch (status) {
+    case 'pending':
+      return 'Pendente';
+    case 'processing':
+      return 'Processando';
+    case 'delivered':
+      return 'Entregue';
+    case 'cancelled':
+      return 'Cancelado';
+    default:
+      return status;
+  }
+};
 
 export default function Orders() {
-  const { data: orders = [], isLoading } = useGetOrdersQuery();
+  const { data: orders = [], isLoading, refetch } = useGetOrdersQuery();
   const [updateOrderStatus] = useUpdateOrderStatusMutation();
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const updateRate = Number(import.meta.env.VITE_ORDERS_UPDATE_RATE) || 30000; // Default 30 seconds
+    const interval = setInterval(() => {
+      refetch();
+    }, updateRate);
+
+    return () => clearInterval(interval);
+  }, [refetch]);
 
   const handleStatusChange = async (order: Order, newStatus: string) => {
     setError('');
@@ -90,80 +154,66 @@ export default function Orders() {
     }
   };
 
-  if (isLoading) return <div>Carregando pedidos...</div>;
+  const groupedOrders = orders.reduce((acc, order) => {
+    if (!acc[order.status]) {
+      acc[order.status] = [];
+    }
+    acc[order.status].push(order);
+    return acc;
+  }, {} as Record<string, Order[]>);
+
+  const statuses = ['pending', 'processing', 'delivered', 'cancelled'];
+
+  if (isLoading) return <LoadingMessage>Carregando pedidos...</LoadingMessage>;
 
   return (
     <Container>
-      <h1>Pedidos</h1>
-      {error && <div style={{ color: theme.colors.error }}>{error}</div>}
-      <Table>
-        <thead>
-          <tr>
-            <th>ID</th>
-            <th>Status</th>
-            <th>Cliente</th>
-            <th>Endereço</th>
-            <th>Telefone</th>
-            <th>Valor Total</th>
-            <th>Pagamento</th>
-            <th>Notas</th>
-            <th>Itens</th>
-            <th>Ações</th>
-          </tr>
-        </thead>
-        <tbody>
-          {orders.map((order) => (
-            <tr key={order.id}>
-              <td>{order.id}</td>
-              <td>
+      <h1>Painel de Pedidos</h1>
+      {error && <ErrorMessage>{error}</ErrorMessage>}
+      <KanbanBoard>
+        {statuses.map((status) => (
+          <Column key={status}>
+            <ColumnTitle style={{ color: getStatusColor(status) }}>
+              {getStatusLabel(status)} ({groupedOrders[status]?.length || 0})
+            </ColumnTitle>
+            {groupedOrders[status]?.map((order) => (
+              <OrderCard key={order.id}>
+                <OrderHeader>
+                  <OrderId>#{order.id}</OrderId>
+                  <OrderTotal>R$ {order.total_amount}</OrderTotal>
+                </OrderHeader>
+                <OrderInfo>
+                  <div><strong>Cliente:</strong> {order.delivery_name}</div>
+                  <div><strong>Endereço:</strong> {order.delivery_address}</div>
+                  <div><strong>Telefone:</strong> {order.delivery_phone}</div>
+                  <div><strong>Pagamento:</strong> {order.payment_method}</div>
+                </OrderInfo>
+                <OrderItems>
+                  <strong>Itens:</strong>
+                  <ul>
+                    {order.items.map(item => (
+                      <li key={item.id}>
+                        {item.quantity}x {item.product.name}
+                      </li>
+                    ))}
+                  </ul>
+                </OrderItems>
                 <StatusSelect
                   value={order.status}
                   onChange={e => handleStatusChange(order, e.target.value)}
                   disabled={updatingId === order.id}
                 >
-                  <option value="pending">Pendente</option>
-                  <option value="processing">Processando</option>
-                  <option value="delivered">Entregue</option>
-                  <option value="cancelled">Cancelado</option>
+                  {statuses.map(status => (
+                    <option key={status} value={status}>
+                      {getStatusLabel(status)}
+                    </option>
+                  ))}
                 </StatusSelect>
-              </td>
-              <td>{order.delivery_name}</td>
-              <td>{order.delivery_address}</td>
-              <td>{order.delivery_phone}</td>
-              <td>R$ {order.total_amount}</td>
-              <td>{order.payment_method}</td>
-              <td>{order.notes}</td>
-              <td>
-                <OrderDetails>
-                  <summary>Ver itens ({order.items.length})</summary>
-                  <ItemsList>
-                    {order.items.map(item => (
-                      <Item key={item.id}>
-                        {item.quantity}x {item.product.name} - R$ {item.unit_price} (Subtotal: R$ {item.subtotal})
-                      </Item>
-                    ))}
-                  </ItemsList>
-                </OrderDetails>
-              </td>
-              <td>
-                <Button
-                  onClick={() => handleStatusChange(order, 'delivered')}
-                  disabled={order.status === 'delivered' || updatingId === order.id}
-                >
-                  Marcar como Entregue
-                </Button>
-                <Button
-                  onClick={() => handleStatusChange(order, 'cancelled')}
-                  disabled={order.status === 'cancelled' || updatingId === order.id}
-                  style={{ backgroundColor: theme.colors.error }}
-                >
-                  Cancelar
-                </Button>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </Table>
+              </OrderCard>
+            ))}
+          </Column>
+        ))}
+      </KanbanBoard>
     </Container>
   );
 }

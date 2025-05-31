@@ -4,15 +4,16 @@ import { theme } from '../../styles/theme';
 import { useAuth } from '../../contexts/AuthContext';
 
 const Container = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
   min-height: 100vh;
-  background-color: ${theme.colors.background};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: ${theme.spacing.lg};
+  background: ${theme.colors.background};
 `;
 
-const LoginForm = styled.form`
-  background: white;
+const LoginCard = styled.div`
+  background: ${theme.colors.surface};
   padding: ${theme.spacing.xl};
   border-radius: ${theme.borderRadius.lg};
   box-shadow: ${theme.shadows.lg};
@@ -20,49 +21,95 @@ const LoginForm = styled.form`
   max-width: 400px;
 `;
 
+const Logo = styled.div`
+  text-align: center;
+  margin-bottom: ${theme.spacing.xl};
+  font-size: ${theme.typography.fontSize['3xl']};
+  font-weight: ${theme.typography.fontWeight.bold};
+  color: ${theme.colors.text};
+`;
+
+const LogoIA = styled.span`
+  background: ${theme.colors.primary};
+  color: white;
+  padding: 2px 8px;
+  border-radius: ${theme.borderRadius.sm};
+  margin-left: 4px;
+  font-size: ${theme.typography.fontSize['2xl']};
+`;
+
 const Title = styled.h1`
+  font-size: ${theme.typography.fontSize.xl};
+  font-weight: ${theme.typography.fontWeight.semibold};
   color: ${theme.colors.text};
   margin-bottom: ${theme.spacing.lg};
   text-align: center;
 `;
 
+const Form = styled.form`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.md};
+`;
+
+const FormGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.xs};
+`;
+
+const Label = styled.label`
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: ${theme.typography.fontWeight.medium};
+  color: ${theme.colors.text};
+`;
+
 const Input = styled.input`
-  width: 100%;
-  padding: ${theme.spacing.sm};
-  margin-bottom: ${theme.spacing.md};
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
   border: 1px solid ${theme.colors.border};
   border-radius: ${theme.borderRadius.sm};
-  
+  font-size: ${theme.typography.fontSize.md};
+  transition: all ${theme.transitions.default};
+
   &:focus {
     outline: none;
     border-color: ${theme.colors.primary};
+    box-shadow: 0 0 0 2px ${theme.colors.primaryLight}20;
   }
 `;
 
 const Button = styled.button`
-  width: 100%;
-  padding: ${theme.spacing.sm};
-  background-color: ${theme.colors.primary};
+  background: ${theme.colors.primary};
   color: white;
   border: none;
-  border-radius: ${theme.borderRadius.sm};
+  border-radius: ${theme.borderRadius.md};
+  padding: ${theme.spacing.md};
+  font-size: ${theme.typography.fontSize.md};
+  font-weight: ${theme.typography.fontWeight.medium};
   cursor: pointer;
-  font-weight: 500;
-  
+  transition: all ${theme.transitions.default};
+  margin-top: ${theme.spacing.md};
+
   &:hover {
-    background-color: ${theme.colors.primaryDark};
+    background: ${theme.colors.primaryDark};
+    transform: translateY(-1px);
   }
-  
+
   &:disabled {
     opacity: 0.7;
     cursor: not-allowed;
+    transform: none;
   }
 `;
 
 const ErrorMessage = styled.div`
   color: ${theme.colors.error};
-  margin-bottom: ${theme.spacing.md};
+  font-size: ${theme.typography.fontSize.sm};
   text-align: center;
+  margin-top: ${theme.spacing.sm};
+  padding: ${theme.spacing.sm};
+  background: ${theme.colors.error}10;
+  border-radius: ${theme.borderRadius.sm};
 `;
 
 export default function Login() {
@@ -70,7 +117,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { login } = useAuth();
+  const { signIn } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -78,23 +125,9 @@ export default function Login() {
     setIsLoading(true);
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ email, password }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || 'Login failed');
-      }
-
-      login(data.token);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'An error occurred');
+      await signIn(email, password);
+    } catch {
+      setError('Email ou senha inválidos');
     } finally {
       setIsLoading(false);
     }
@@ -102,27 +135,40 @@ export default function Login() {
 
   return (
     <Container>
-      <LoginForm onSubmit={handleSubmit}>
-        <Title>Login</Title>
-        {error && <ErrorMessage>{error}</ErrorMessage>}
-        <Input
-          type="email"
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <Input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-        <Button type="submit" disabled={isLoading}>
-          {isLoading ? 'Logging in...' : 'Login'}
-        </Button>
-      </LoginForm>
+      <LoginCard>
+        <Logo>
+          Food<LogoIA>IA</LogoIA>
+        </Logo>
+        <Title>Bem-vindo de volta</Title>
+        <Form onSubmit={handleSubmit}>
+          <FormGroup>
+            <Label htmlFor="email">Email</Label>
+            <Input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="Seu email"
+              required
+            />
+          </FormGroup>
+          <FormGroup>
+            <Label htmlFor="password">Senha</Label>
+            <Input
+              id="password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Sua senha"
+              required
+            />
+          </FormGroup>
+          {error && <ErrorMessage>{error}</ErrorMessage>}
+          <Button type="submit" disabled={isLoading}>
+            {isLoading ? 'Entrando...' : 'Entrar'}
+          </Button>
+        </Form>
+      </LoginCard>
     </Container>
   );
 } 
