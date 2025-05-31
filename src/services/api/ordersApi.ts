@@ -48,6 +48,18 @@ export type Order = {
   items: OrderItem[];
 };
 
+export type CreateOrderRequest = {
+  payment_method: string;
+  delivery_name: string;
+  delivery_address: string;
+  delivery_phone: string;
+  notes?: string;
+  items: {
+    product_id: number;
+    quantity: number;
+  }[];
+};
+
 export const ordersApi = createApi({
   reducerPath: 'ordersApi',
   baseQuery,
@@ -56,6 +68,14 @@ export const ordersApi = createApi({
     getOrders: builder.query<Order[], void>({
       query: () => 'api/orders',
       providesTags: ['Order'],
+    }),
+    createOrder: builder.mutation<Order, CreateOrderRequest>({
+      query: (body) => ({
+        url: 'api/orders',
+        method: 'POST',
+        body,
+      }),
+      invalidatesTags: ['Order'],
     }),
     updateOrderStatus: builder.mutation<Order, { id: number; status: string }>({
       query: ({ id, status }) => ({
@@ -68,4 +88,8 @@ export const ordersApi = createApi({
   }),
 });
 
-export const { useGetOrdersQuery, useUpdateOrderStatusMutation } = ordersApi;
+export const { 
+  useGetOrdersQuery, 
+  useCreateOrderMutation,
+  useUpdateOrderStatusMutation 
+} = ordersApi;

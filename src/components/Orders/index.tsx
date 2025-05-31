@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import styled from 'styled-components';
 import { theme } from '../../styles/theme';
 import { useGetOrdersQuery, useUpdateOrderStatusMutation } from '../../services/api/ordersApi';
@@ -97,13 +97,15 @@ const LoadingMessage = styled.div`
   margin: ${theme.spacing.xl} 0;
 `;
 
+const notificationSound = new Audio('/notification.mp3');
+
 const getStatusColor = (status: string) => {
   switch (status) {
     case 'pending':
       return theme.colors.warning;
     case 'processing':
-      return theme.colors.info;
-    case 'delivered':
+      return theme.colors.primary;
+    case 'completed':
       return theme.colors.success;
     case 'cancelled':
       return theme.colors.error;
@@ -118,8 +120,8 @@ const getStatusLabel = (status: string) => {
       return 'Pendente';
     case 'processing':
       return 'Processando';
-    case 'delivered':
-      return 'Entregue';
+    case 'completed':
+      return 'Concluído';
     case 'cancelled':
       return 'Cancelado';
     default:
@@ -132,23 +134,55 @@ export default function Orders() {
   const [updateOrderStatus] = useUpdateOrderStatusMutation();
   const [updatingId, setUpdatingId] = useState<number | null>(null);
   const [error, setError] = useState('');
+  const previousOrdersRef = useRef<Order[]>([]);
+  const intervalRef = useRef<number>();
 
   useEffect(() => {
     const updateRate = Number(import.meta.env.VITE_ORDERS_UPDATE_RATE) || 30000; // Default 30 seconds
-    const interval = setInterval(() => {
+
+    // Start polling immediately when component mounts
+    intervalRef.current = window.setInterval(() => {
       refetch();
     }, updateRate);
 
-    return () => clearInterval(interval);
+    // Cleanup when component unmounts
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
   }, [refetch]);
+
+  useEffect(() => {
+    if (orders.length > 0) {
+      const previousIds = new Set(previousOrdersRef.current.map(order => order.id));
+      const hasNewOrders = orders.some(order => !previousIds.has(order.id));
+      
+      if (hasNewOrders) {
+        // Play sound even when page is not visible
+        const playPromise = notificationSound.play();
+        
+        if (playPromise !== undefined) {
+          playPromise.catch(error => {
+            console.error('Erro ao tocar o som:', error);
+          });
+        }
+      }
+    }
+    previousOrdersRef.current = orders;
+  }, [orders]);
 
   const handleStatusChange = async (order: Order, newStatus: string) => {
     setError('');
     setUpdatingId(order.id);
     try {
-      await updateOrderStatus({ id: order.id, status: newStatus }).unwrap();
-    } catch {
-      setError('Erro ao atualizar status do pedido.');
+      await updateOrderStatus({ 
+        id: order.id, 
+        status: newStatus
+      }).unwrap();
+    } catch (err) {
+      console.error('Erro ao atualizar status:', err);
+      setError('Erro ao atualizar status do pedido');
     } finally {
       setUpdatingId(null);
     }
@@ -162,7 +196,7 @@ export default function Orders() {
     return acc;
   }, {} as Record<string, Order[]>);
 
-  const statuses = ['pending', 'processing', 'delivered', 'cancelled'];
+  const statuses = ['pending', 'processing', 'completed', 'cancelled'];
 
   if (isLoading) return <LoadingMessage>Carregando pedidos...</LoadingMessage>;
 

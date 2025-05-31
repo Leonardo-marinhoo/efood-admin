@@ -12,6 +12,10 @@ const AppContainer = styled.div`
   background-color: ${theme.colors.background};
 `;
 
+const MainContent = styled.main`
+  padding-top: 80px; // Height of the header
+`;
+
 export default function App() {
   return (
     <ThemeProvider theme={theme}>
@@ -20,7 +24,9 @@ export default function App() {
         <AuthProvider>
           <AppContainer>
             <Header />
-            <Routes />
+            <MainContent>
+              <Routes />
+            </MainContent>
           </AppContainer>
         </AuthProvider>
       </Router>
