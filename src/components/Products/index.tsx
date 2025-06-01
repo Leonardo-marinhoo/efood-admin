@@ -310,88 +310,36 @@ export default function Products() {
   };
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files) return;
+    if (!e.target.files || !e.target.files.length) return;
 
     const files = Array.from(e.target.files);
+    setFormData(prev => ({ ...prev, images: files }));
 
-    // Se estiver criando um novo produto, apenas armazene as imagens no estado
-    if (!editingProduct) {
-      setFormData(prev => ({
-        ...prev,
-        images: [...prev.images, ...files]
-      }));
+    // Create previews
+    const previews = await Promise.all(
+      files.map(file => {
+        return new Promise<string>((resolve) => {
+          const reader = new FileReader();
+          reader.onloadend = () => resolve(reader.result as string);
+          reader.readAsDataURL(file);
+        });
+      })
+    );
+    setImagePreviews(previews);
 
-      // Criar previews das imagens
-      const newPreviews = files.map(file => URL.createObjectURL(file));
-      setImagePreviews(prev => [...prev, ...newPreviews]);
-      return;
-    }
+    // If editing a product, upload images immediately
+    if (editingProduct) {
+      try {
+        const result = await addProductImages({
+          productId: editingProduct.id,
+          images: files
+        }).unwrap();
 
-    // Se estiver editando um produto existente, faça o upload
-    setUploadingImages(true);
-
-    try {
-      console.log('Starting image upload for product:', editingProduct.id);
-      console.log('Files to upload:', files.map(f => ({ name: f.name, size: f.size, type: f.type })));
-      console.log('Current auth token:', localStorage.getItem('token'));
-
-      // Create FormData and append files
-      const formData = new FormData();
-      files.forEach(image => {
-        formData.append('images[]', image);
-      });
-
-      // Log the FormData contents
-      console.log('FormData contents:');
-      for (const pair of formData.entries()) {
-        console.log(pair[0], pair[1]);
+        setExistingImages(result.images || []);
+        setImagePreviews([]);
+      } catch (error) {
+        setError('Failed to upload images');
       }
-
-      // Make the request
-      const result = await addProductImages({
-        productId: editingProduct.id,
-        images: files
-      }).unwrap();
-
-      console.log('Upload successful:', result);
-      setExistingImages(result.images || []);
-      setImagePreviews([]);
-    } catch (error: unknown) {
-      const apiError = error as ApiError;
-      console.error('Error uploading images:', {
-        error,
-        message: error instanceof Error ? error.message : 'Unknown error',
-        data: apiError.data,
-        status: apiError.status,
-        originalStatus: apiError.originalStatus,
-        stack: error instanceof Error ? error.stack : undefined,
-        headers: apiError.headers,
-        request: apiError.request
-      });
-      
-      // Try to parse the error response if it's HTML
-      if (apiError.data && typeof apiError.data === 'string' && apiError.data.includes('<!DOCTYPE html>')) {
-        console.error('Server returned HTML error page instead of JSON response');
-        
-        // Check if this might be an authentication issue
-        if (apiError.originalStatus === 401 || apiError.originalStatus === 403) {
-          console.error('This might be an authentication issue. Please check if you are logged in.');
-          setError('Authentication error. Please try logging in again.');
-          window.location.href = '/login';
-          return;
-        }
-
-        // If it's a 500 error, it might be a server-side issue
-        if (apiError.originalStatus === 500) {
-          console.error('Server returned 500 error. This might be a server-side issue.');
-          setError('Server error. Please try again later or contact support.');
-          return;
-        }
-      }
-      
-      setError('Failed to upload images. Please check the console for more details.');
-    } finally {
-      setUploadingImages(false);
     }
   };
 

@@ -11,7 +11,6 @@ export const baseQuery = fetchBaseQuery({
   },
   validateStatus: (response) => {
     if (response.status === 401) {
-      console.log('Received 401 response, clearing token and redirecting to login');
       localStorage.removeItem('token');
       window.location.href = '/login';
     }

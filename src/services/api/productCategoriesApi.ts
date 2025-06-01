@@ -43,8 +43,6 @@ export const productCategoriesApi = createApi({
     }),
     createCategory: builder.mutation<Category, CreateCategoryRequest>({
       query: (body) => {
-        console.log('Received body:', body);
-        
         const formData = new FormData();
         
         // Ensure name is always sent
@@ -53,28 +51,18 @@ export const productCategoriesApi = createApi({
         }
         
         formData.append('name', body.name);
-        console.log('Added name to FormData:', body.name);
         
         if (body.description) {
           formData.append('description', body.description);
-          console.log('Added description to FormData:', body.description);
         }
         if (body.bannerFile) {
           formData.append('bannerFile', body.bannerFile);
-          console.log('Added bannerFile to FormData:', body.bannerFile.name);
         }
         if (body.iconFile) {
           formData.append('iconFile', body.iconFile);
-          console.log('Added iconFile to FormData:', body.iconFile.name);
         }
 
-        // Log FormData contents for debugging
-        console.log('FormData contents:');
-        for (let pair of formData.entries()) {
-          console.log('FormData entry:', pair[0], pair[1]);
-        }
-
-        const requestConfig = {
+        return {
           url: 'api/product-categories',
           method: 'POST',
           body: formData,
@@ -86,17 +74,11 @@ export const productCategoriesApi = createApi({
             'Access-Control-Allow-Headers': 'Content-Type, Authorization'
           }
         };
-
-        console.log('Request config:', requestConfig);
-
-        return requestConfig;
       },
       invalidatesTags: ['Category'],
     }),
     updateCategory: builder.mutation<Category, { id: number; data: UpdateCategoryRequest }>({
       query: ({ id, data }) => {
-        console.log('Received update data:', data);
-        
         const formData = new FormData();
         
         // Ensure name is always sent
@@ -105,28 +87,18 @@ export const productCategoriesApi = createApi({
         }
         
         formData.append('name', data.name);
-        console.log('Added name to FormData:', data.name);
         
         if (data.description) {
           formData.append('description', data.description);
-          console.log('Added description to FormData:', data.description);
         }
         if (data.bannerFile) {
           formData.append('bannerFile', data.bannerFile);
-          console.log('Added bannerFile to FormData:', data.bannerFile.name);
         }
         if (data.iconFile) {
           formData.append('iconFile', data.iconFile);
-          console.log('Added iconFile to FormData:', data.iconFile.name);
         }
 
-        // Log FormData contents for debugging
-        console.log('FormData contents:');
-        for (let pair of formData.entries()) {
-          console.log('FormData entry:', pair[0], pair[1]);
-        }
-
-        const requestConfig = {
+        return {
           url: `api/product-categories/${id}`,
           method: 'PUT',
           body: formData,
@@ -138,10 +110,6 @@ export const productCategoriesApi = createApi({
             'Access-Control-Allow-Headers': 'Content-Type, Authorization'
           }
         };
-
-        console.log('Request config:', requestConfig);
-
-        return requestConfig;
       },
       invalidatesTags: ['Category'],
     }),
