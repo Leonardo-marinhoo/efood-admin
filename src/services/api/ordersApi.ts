@@ -66,7 +66,16 @@ export const ordersApi = createApi({
   tagTypes: ['Order'],
   endpoints: (builder) => ({
     getOrders: builder.query<Order[], void>({
-      query: () => 'api/orders',
+      query: () => ({
+        url: 'api/orders',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+        }
+      }),
       providesTags: ['Order'],
     }),
     createOrder: builder.mutation<Order, CreateOrderRequest>({
@@ -74,6 +83,13 @@ export const ordersApi = createApi({
         url: 'api/orders',
         method: 'POST',
         body,
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+        }
       }),
       invalidatesTags: ['Order'],
     }),
@@ -82,6 +98,13 @@ export const ordersApi = createApi({
         url: `api/orders/${id}/status`,
         method: 'PATCH',
         body: { status },
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+        }
       }),
       invalidatesTags: ['Order'],
     }),

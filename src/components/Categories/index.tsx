@@ -330,8 +330,8 @@ export default function Categories() {
   const [formData, setFormData] = useState({
     name: '',
     description: '',
-    banner_image: null as File | null,
-    icon_image: null as File | null,
+    bannerFile: null as File | null,
+    iconFile: null as File | null,
   });
   const [error, setError] = useState('');
   const [bannerPreview, setBannerPreview] = useState<string | null>(null);
@@ -343,8 +343,8 @@ export default function Categories() {
       setFormData({
         name: category.name,
         description: category.description || '',
-        banner_image: null,
-        icon_image: null,
+        bannerFile: null,
+        iconFile: null,
       });
       setBannerPreview(category.banner_image);
       setIconPreview(category.icon_image);
@@ -353,8 +353,8 @@ export default function Categories() {
       setFormData({
         name: '',
         description: '',
-        banner_image: null,
-        icon_image: null,
+        bannerFile: null,
+        iconFile: null,
       });
       setBannerPreview(null);
       setIconPreview(null);
@@ -368,8 +368,8 @@ export default function Categories() {
     setFormData({
       name: '',
       description: '',
-      banner_image: null,
-      icon_image: null,
+      bannerFile: null,
+      iconFile: null,
     });
     setBannerPreview(null);
     setIconPreview(null);
@@ -381,7 +381,7 @@ export default function Categories() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>, type: 'banner_image' | 'icon_image') => {
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>, type: 'bannerFile' | 'iconFile') => {
     if (!e.target.files || !e.target.files[0]) return;
 
     const file = e.target.files[0];
@@ -390,7 +390,7 @@ export default function Categories() {
     // Create preview
     const reader = new FileReader();
     reader.onloadend = () => {
-      if (type === 'banner_image') {
+      if (type === 'bannerFile') {
         setBannerPreview(reader.result as string);
       } else {
         setIconPreview(reader.result as string);
@@ -410,16 +410,16 @@ export default function Categories() {
           data: {
             name: formData.name,
             description: formData.description || undefined,
-            banner_image: formData.banner_image || undefined,
-            icon_image: formData.icon_image || undefined,
+            bannerFile: formData.bannerFile || undefined,
+            iconFile: formData.iconFile || undefined,
           },
         }).unwrap();
       } else {
         await createCategory({
           name: formData.name,
           description: formData.description || undefined,
-          banner_image: formData.banner_image || undefined,
-          icon_image: formData.icon_image || undefined,
+          bannerFile: formData.bannerFile || undefined,
+          iconFile: formData.iconFile || undefined,
         }).unwrap();
       }
       handleCloseModal();
@@ -536,7 +536,7 @@ export default function Categories() {
                     <ImageInput
                       type="file"
                       accept="image/jpeg,image/png,image/jpg"
-                      onChange={(e) => handleImageChange(e, 'banner_image')}
+                      onChange={(e) => handleImageChange(e, 'bannerFile')}
                     />
                   </ImageButton>
                   {bannerPreview && (
@@ -555,7 +555,7 @@ export default function Categories() {
                     <ImageInput
                       type="file"
                       accept="image/jpeg,image/png,image/jpg"
-                      onChange={(e) => handleImageChange(e, 'icon_image')}
+                      onChange={(e) => handleImageChange(e, 'iconFile')}
                     />
                   </ImageButton>
                   {iconPreview && (

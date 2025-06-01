@@ -12,15 +12,15 @@ export type Category = {
 export type CreateCategoryRequest = {
   name: string;
   description?: string;
-  banner_image?: File;
-  icon_image?: File;
+  bannerFile?: File;
+  iconFile?: File;
 };
 
 export type UpdateCategoryRequest = {
   name: string;
   description?: string;
-  banner_image?: File;
-  icon_image?: File;
+  bannerFile?: File;
+  iconFile?: File;
 };
 
 export const productCategoriesApi = createApi({
@@ -29,52 +29,119 @@ export const productCategoriesApi = createApi({
   tagTypes: ['Category'],
   endpoints: (builder) => ({
     getCategories: builder.query<Category[], void>({
-      query: () => 'api/product-categories',
+      query: () => ({
+        url: 'api/product-categories',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+        }
+      }),
       providesTags: ['Category'],
     }),
     createCategory: builder.mutation<Category, CreateCategoryRequest>({
       query: (body) => {
+        console.log('Received body:', body);
+        
         const formData = new FormData();
+        
+        // Ensure name is always sent
+        if (!body.name) {
+          throw new Error('Name is required');
+        }
+        
         formData.append('name', body.name);
+        console.log('Added name to FormData:', body.name);
+        
         if (body.description) {
           formData.append('description', body.description);
+          console.log('Added description to FormData:', body.description);
         }
-        if (body.banner_image) {
-          formData.append('banner_image', body.banner_image);
+        if (body.bannerFile) {
+          formData.append('bannerFile', body.bannerFile);
+          console.log('Added bannerFile to FormData:', body.bannerFile.name);
         }
-        if (body.icon_image) {
-          formData.append('icon_image', body.icon_image);
+        if (body.iconFile) {
+          formData.append('iconFile', body.iconFile);
+          console.log('Added iconFile to FormData:', body.iconFile.name);
         }
 
-        return {
+        // Log FormData contents for debugging
+        console.log('FormData contents:');
+        for (let pair of formData.entries()) {
+          console.log('FormData entry:', pair[0], pair[1]);
+        }
+
+        const requestConfig = {
           url: 'api/product-categories',
           method: 'POST',
           body: formData,
           formData: true,
+          headers: {
+            'Accept': 'application/json',
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+          }
         };
+
+        console.log('Request config:', requestConfig);
+
+        return requestConfig;
       },
       invalidatesTags: ['Category'],
     }),
     updateCategory: builder.mutation<Category, { id: number; data: UpdateCategoryRequest }>({
       query: ({ id, data }) => {
+        console.log('Received update data:', data);
+        
         const formData = new FormData();
+        
+        // Ensure name is always sent
+        if (!data.name) {
+          throw new Error('Name is required');
+        }
+        
         formData.append('name', data.name);
+        console.log('Added name to FormData:', data.name);
+        
         if (data.description) {
           formData.append('description', data.description);
+          console.log('Added description to FormData:', data.description);
         }
-        if (data.banner_image) {
-          formData.append('banner_image', data.banner_image);
+        if (data.bannerFile) {
+          formData.append('bannerFile', data.bannerFile);
+          console.log('Added bannerFile to FormData:', data.bannerFile.name);
         }
-        if (data.icon_image) {
-          formData.append('icon_image', data.icon_image);
+        if (data.iconFile) {
+          formData.append('iconFile', data.iconFile);
+          console.log('Added iconFile to FormData:', data.iconFile.name);
         }
 
-        return {
+        // Log FormData contents for debugging
+        console.log('FormData contents:');
+        for (let pair of formData.entries()) {
+          console.log('FormData entry:', pair[0], pair[1]);
+        }
+
+        const requestConfig = {
           url: `api/product-categories/${id}`,
           method: 'PUT',
           body: formData,
           formData: true,
+          headers: {
+            'Accept': 'application/json',
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+          }
         };
+
+        console.log('Request config:', requestConfig);
+
+        return requestConfig;
       },
       invalidatesTags: ['Category'],
     }),
@@ -82,6 +149,13 @@ export const productCategoriesApi = createApi({
       query: (id) => ({
         url: `api/product-categories/${id}`,
         method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+        }
       }),
       invalidatesTags: ['Category'],
     }),

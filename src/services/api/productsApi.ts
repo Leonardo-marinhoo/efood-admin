@@ -31,11 +31,29 @@ export const productsApi = createApi({
   tagTypes: ['Product'],
   endpoints: (builder) => ({
     getProducts: builder.query<Product[], void>({
-      query: () => 'api/products',
+      query: () => ({
+        url: 'api/products',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+        }
+      }),
       providesTags: ['Product'],
     }),
     getProduct: builder.query<Product, number>({
-      query: (id) => `api/products/${id}`,
+      query: (id) => ({
+        url: `api/products/${id}`,
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+        }
+      }),
       providesTags: ['Product'],
     }),
     createProduct: builder.mutation<Product, FormData>({
@@ -43,6 +61,13 @@ export const productsApi = createApi({
         url: 'api/products',
         method: 'POST',
         body,
+        formData: true,
+        headers: {
+          'Accept': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+        }
       }),
       invalidatesTags: ['Product'],
     }),
@@ -53,6 +78,13 @@ export const productsApi = createApi({
           url: `api/products/${id}`,
           method: 'POST',
           body: data,
+          formData: true,
+          headers: {
+            'Accept': 'application/json',
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+          }
         };
       },
       invalidatesTags: ['Product'],
@@ -61,6 +93,13 @@ export const productsApi = createApi({
       query: ({ productId, imageId }) => ({
         url: `api/products/${productId}/set-primary-image/${imageId}`,
         method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+        }
       }),
       invalidatesTags: ['Product'],
     }),
@@ -77,8 +116,11 @@ export const productsApi = createApi({
           body: formData,
           formData: true,
           headers: {
-            Accept: 'application/json',
-          },
+            'Accept': 'application/json',
+            'Access-Control-Allow-Origin': '*',
+            'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+            'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+          }
         };
       },
       invalidatesTags: ['Product'],
@@ -87,6 +129,13 @@ export const productsApi = createApi({
       query: ({ productId, imageId }) => ({
         url: `api/products/${productId}/images/${imageId}`,
         method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+        }
       }),
       invalidatesTags: ['Product'],
     }),
@@ -94,6 +143,13 @@ export const productsApi = createApi({
       query: (id) => ({
         url: `api/products/${id}`,
         method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
+          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
+        }
       }),
       invalidatesTags: ['Product'],
     }),
