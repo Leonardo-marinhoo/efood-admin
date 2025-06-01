@@ -86,6 +86,8 @@ export const productCategoriesApi = createApi({
           throw new Error('Name is required');
         }
         
+        // Add _method=PUT for Laravel to handle it as a PUT request
+        formData.append('_method', 'PUT');
         formData.append('name', data.name);
         
         if (data.description) {
@@ -100,7 +102,7 @@ export const productCategoriesApi = createApi({
 
         return {
           url: `api/product-categories/${id}`,
-          method: 'PUT',
+          method: 'POST', // Laravel expects POST for FormData with _method=PUT
           body: formData,
           formData: true,
           headers: {

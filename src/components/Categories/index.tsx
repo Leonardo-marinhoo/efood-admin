@@ -7,7 +7,7 @@ import {
   useUpdateCategoryMutation,
   useDeleteCategoryMutation,
 } from '../../services/api/productCategoriesApi';
-import type { Category } from '../../services/api/productCategoriesApi';
+import type { Category, UpdateCategoryRequest } from '../../services/api/productCategoriesApi';
 
 const Container = styled.div`
   max-width: 1600px;
@@ -405,16 +405,26 @@ export default function Categories() {
 
     try {
       if (editingCategory) {
+        // Para atualização, só enviamos os arquivos se eles foram alterados
+        const updateData: UpdateCategoryRequest = {
+          name: formData.name,
+          description: formData.description || undefined,
+        };
+
+        // Só adiciona os arquivos se eles foram alterados (não são null)
+        if (formData.bannerFile) {
+          updateData.bannerFile = formData.bannerFile;
+        }
+        if (formData.iconFile) {
+          updateData.iconFile = formData.iconFile;
+        }
+
         await updateCategory({
           id: editingCategory.id,
-          data: {
-            name: formData.name,
-            description: formData.description || undefined,
-            bannerFile: formData.bannerFile || undefined,
-            iconFile: formData.iconFile || undefined,
-          },
+          data: updateData,
         }).unwrap();
       } else {
+        // Para criação, enviamos todos os dados
         await createCategory({
           name: formData.name,
           description: formData.description || undefined,
@@ -423,7 +433,7 @@ export default function Categories() {
         }).unwrap();
       }
       handleCloseModal();
-    } catch {
+    } catch (error) {
       setError('Erro ao salvar categoria. Tente novamente.');
     }
   };
