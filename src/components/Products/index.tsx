@@ -14,13 +14,6 @@ import {
 import type { Product, ProductImage } from '../../services/api/productsApi';
 import { useGetCategoriesQuery } from '../../services/api/productCategoriesApi';
 
-interface ApiError {
-  data?: unknown;
-  status?: string;
-  originalStatus?: number;
-  headers?: Record<string, string>;
-  request?: Request;
-}
 
 const Container = styled.div`
   max-width: 1200px;
@@ -267,7 +260,6 @@ export default function Products() {
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const [existingImages, setExistingImages] = useState<ProductImage[]>([]);
   const [updatingPrimaryImage, setUpdatingPrimaryImage] = useState<number | null>(null);
-  const [uploadingImages, setUploadingImages] = useState(false);
   const [deletingImageId, setDeletingImageId] = useState<number | null>(null);
 
   const { data: products = [], isLoading: isLoadingProducts } = useGetProductsQuery();
@@ -593,7 +585,6 @@ export default function Products() {
                     accept="image/*"
                     multiple
                     onChange={handleImageChange}
-                    disabled={uploadingImages}
                   />
                   <ImagePreview>
                     {/* Mostrar imagens existentes quando estiver editando */}
@@ -627,11 +618,6 @@ export default function Products() {
                         )}
                       </ImageContainer>
                     ))}
-                    {uploadingImages && (
-                      <LoadingOverlay>
-                        <div>Uploading images...</div>
-                      </LoadingOverlay>
-                    )}
                   </ImagePreview>
                 </div>
 
