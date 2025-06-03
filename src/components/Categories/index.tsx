@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import styled from 'styled-components';
-import { theme } from '../../styles/theme';
+import * as S from './styles';
 import {
   useGetCategoriesQuery,
   useCreateCategoryMutation,
@@ -9,315 +8,69 @@ import {
 } from '../../services/api/productCategoriesApi';
 import type { Category, UpdateCategoryRequest } from '../../services/api/productCategoriesApi';
 
-const Container = styled.div`
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: ${theme.spacing.lg};
-  padding-top: calc(80px + ${theme.spacing.lg});
-`;
+const Container = S.Container;
 
-const Header = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: ${theme.spacing.lg};
-`;
+const Header = S.Header;
 
-const Title = styled.h1`
-  font-size: ${theme.typography.fontSize['2xl']};
-  font-weight: ${theme.typography.fontWeight.bold};
-  color: ${theme.colors.text};
-`;
+const Title = S.Title;
 
-const AddButton = styled.button`
-  background: ${theme.colors.primary};
-  color: white;
-  border: none;
-  border-radius: ${theme.borderRadius.md};
-  padding: ${theme.spacing.sm} ${theme.spacing.lg};
-  font-size: ${theme.typography.fontSize.md};
-  font-weight: ${theme.typography.fontWeight.medium};
-  cursor: pointer;
-  transition: all ${theme.transitions.default};
+const AddButton = S.AddButton;
 
-  &:hover {
-    background: ${theme.colors.primaryDark};
-    transform: translateY(-1px);
-  }
-`;
+const Grid = S.Grid;
 
-const Grid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-  gap: ${theme.spacing.lg};
-`;
+const Card = S.Card;
 
-const Card = styled.div`
-  background: ${theme.colors.surface};
-  border-radius: ${theme.borderRadius.lg};
-  overflow: hidden;
-  box-shadow: ${theme.shadows.sm};
-  transition: all ${theme.transitions.default};
+const CardBanner = S.CardBanner;
 
-  &:hover {
-    box-shadow: ${theme.shadows.md};
-    transform: translateY(-2px);
-  }
-`;
+const BannerImage = S.BannerImage;
 
-const CardBanner = styled.div`
-  height: 150px;
-  position: relative;
-  background: ${theme.colors.background};
-  overflow: hidden;
-`;
+const CardContent = S.CardContent;
 
-const BannerImage = styled.img`
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-`;
+const CardHeader = S.CardHeader;
 
-const CardContent = styled.div`
-  padding: ${theme.spacing.lg};
-`;
+const CardTitle = S.CardTitle;
 
-const CardHeader = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  margin-bottom: ${theme.spacing.md};
-`;
+const CardDescription = S.CardDescription;
 
-const CardTitle = styled.h3`
-  font-size: ${theme.typography.fontSize.lg};
-  font-weight: ${theme.typography.fontWeight.semibold};
-  color: ${theme.colors.text};
-  margin: 0;
-`;
+const CardIcon = S.CardIcon;
 
-const CardDescription = styled.p`
-  color: ${theme.colors.textSecondary};
-  font-size: ${theme.typography.fontSize.sm};
-  margin: ${theme.spacing.sm} 0;
-  line-height: 1.5;
-`;
+const IconImage = S.IconImage;
 
-const CardIcon = styled.div`
-  width: 50px;
-  height: 50px;
-  border-radius: ${theme.borderRadius.md};
-  border: 2px solid ${theme.colors.surface};
-  position: absolute;
-  bottom: -25px;
-  left: ${theme.spacing.lg};
-  box-shadow: ${theme.shadows.sm};
-  overflow: hidden;
-  background: ${theme.colors.background};
-`;
+const CardActions = S.CardActions;
 
-const IconImage = styled.img`
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-`;
+const ActionButton = S.ActionButton;
 
-const CardActions = styled.div`
-  display: flex;
-  gap: ${theme.spacing.sm};
-`;
+const Modal = S.Modal;
 
-const ActionButton = styled.button`
-  background: none;
-  border: none;
-  color: ${theme.colors.textSecondary};
-  cursor: pointer;
-  padding: ${theme.spacing.xs};
-  border-radius: ${theme.borderRadius.sm};
-  transition: all ${theme.transitions.default};
+const ModalContent = S.ModalContent;
 
-  &:hover {
-    background: ${theme.colors.background};
-    color: ${theme.colors.primary};
-  }
+const ModalHeader = S.ModalHeader;
 
-  &.delete:hover {
-    color: ${theme.colors.error};
-  }
-`;
+const ModalTitle = S.ModalTitle;
 
-const Modal = styled.div`
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-`;
+const CloseButton = S.CloseButton;
 
-const ModalContent = styled.div`
-  background: ${theme.colors.surface};
-  border-radius: ${theme.borderRadius.lg};
-  padding: ${theme.spacing.xl};
-  width: 100%;
-  max-width: 500px;
-  box-shadow: ${theme.shadows.lg};
-`;
+const Form = S.Form;
 
-const ModalHeader = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: ${theme.spacing.lg};
-`;
+const FormGroup = S.FormGroup;
 
-const ModalTitle = styled.h2`
-  font-size: ${theme.typography.fontSize.xl};
-  font-weight: ${theme.typography.fontWeight.semibold};
-  color: ${theme.colors.text};
-`;
+const Label = S.Label;
 
-const CloseButton = styled.button`
-  background: none;
-  border: none;
-  color: ${theme.colors.textSecondary};
-  cursor: pointer;
-  padding: ${theme.spacing.xs};
-  border-radius: ${theme.borderRadius.sm};
-  transition: all ${theme.transitions.default};
+const Input = S.Input;
 
-  &:hover {
-    color: ${theme.colors.text};
-  }
-`;
+const TextArea = S.TextArea;
 
-const Form = styled.form`
-  display: flex;
-  flex-direction: column;
-  gap: ${theme.spacing.md};
-`;
+const ImagePreview = S.ImagePreview;
 
-const FormGroup = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${theme.spacing.xs};
-`;
+const ImageLabel = S.ImageLabel;
 
-const Label = styled.label`
-  font-size: ${theme.typography.fontSize.sm};
-  font-weight: ${theme.typography.fontWeight.medium};
-  color: ${theme.colors.text};
-`;
+const ImageInput = S.ImageInput;
 
-const Input = styled.input`
-  padding: ${theme.spacing.sm} ${theme.spacing.md};
-  border: 1px solid ${theme.colors.border};
-  border-radius: ${theme.borderRadius.sm};
-  font-size: ${theme.typography.fontSize.md};
-  transition: all ${theme.transitions.default};
+const ImageButton = S.ImageButton;
 
-  &:focus {
-    outline: none;
-    border-color: ${theme.colors.primary};
-    box-shadow: 0 0 0 2px ${theme.colors.primaryLight}20;
-  }
-`;
+const SubmitButton = S.SubmitButton;
 
-const TextArea = styled.textarea`
-  padding: ${theme.spacing.sm} ${theme.spacing.md};
-  border: 1px solid ${theme.colors.border};
-  border-radius: ${theme.borderRadius.sm};
-  font-size: ${theme.typography.fontSize.md};
-  transition: all ${theme.transitions.default};
-  min-height: 100px;
-  resize: vertical;
-
-  &:focus {
-    outline: none;
-    border-color: ${theme.colors.primary};
-    box-shadow: 0 0 0 2px ${theme.colors.primaryLight}20;
-  }
-`;
-
-const ImagePreview = styled.div`
-  display: flex;
-  gap: ${theme.spacing.sm};
-  margin-top: ${theme.spacing.sm};
-  
-  img {
-    width: 100px;
-    height: 100px;
-    object-fit: cover;
-    border-radius: ${theme.borderRadius.sm};
-    border: 1px solid ${theme.colors.border};
-  }
-`;
-
-const ImageLabel = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${theme.spacing.xs};
-  margin-top: ${theme.spacing.sm};
-`;
-
-const ImageInput = styled.input`
-  display: none;
-`;
-
-const ImageButton = styled.label`
-  background: ${theme.colors.background};
-  border: 1px dashed ${theme.colors.border};
-  border-radius: ${theme.borderRadius.sm};
-  padding: ${theme.spacing.sm};
-  text-align: center;
-  cursor: pointer;
-  transition: all ${theme.transitions.default};
-
-  &:hover {
-    border-color: ${theme.colors.primary};
-    color: ${theme.colors.primary};
-  }
-`;
-
-const SubmitButton = styled.button`
-  background: ${theme.colors.primary};
-  color: white;
-  border: none;
-  border-radius: ${theme.borderRadius.md};
-  padding: ${theme.spacing.md};
-  font-size: ${theme.typography.fontSize.md};
-  font-weight: ${theme.typography.fontWeight.medium};
-  cursor: pointer;
-  transition: all ${theme.transitions.default};
-  margin-top: ${theme.spacing.md};
-
-  &:hover {
-    background: ${theme.colors.primaryDark};
-    transform: translateY(-1px);
-  }
-
-  &:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-    transform: none;
-  }
-`;
-
-const ErrorMessage = styled.div`
-  color: ${theme.colors.error};
-  font-size: ${theme.typography.fontSize.sm};
-  text-align: center;
-  margin-top: ${theme.spacing.sm};
-  padding: ${theme.spacing.sm};
-  background: ${theme.colors.error}10;
-  border-radius: ${theme.borderRadius.sm};
-`;
+const ErrorMessage = S.ErrorMessage;
 
 export default function Categories() {
   const { data: categories = [], isLoading } = useGetCategoriesQuery();
