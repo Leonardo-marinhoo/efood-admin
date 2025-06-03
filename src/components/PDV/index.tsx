@@ -1,294 +1,55 @@
 import { useState } from 'react';
-import styled from 'styled-components';
+import * as S from './styles';
 import { theme } from '../../styles/theme';
 import { useGetProductsQuery } from '../../services/api/productsApi';
 import { useCreateOrderMutation } from '../../services/api/ordersApi';
 import type { Product } from '../../services/api/productsApi';
 
-const Container = styled.div`
-  max-width: 1600px;
-  margin: 0 auto;
-  padding: ${theme.spacing.lg};
-  padding-top: calc(80px + ${theme.spacing.lg});
-  display: grid;
-  grid-template-columns: 1fr 400px;
-  gap: ${theme.spacing.lg};
-  height: calc(100vh - 80px);
-`;
+const Container = S.Container;
 
-const ProductsGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: ${theme.spacing.md};
-  overflow-y: auto;
-  padding-right: ${theme.spacing.md};
-  height: 100%;
+const ProductsGrid = S.ProductsGrid;
 
-  &::-webkit-scrollbar {
-    width: 8px;
-  }
+const ProductCard = S.ProductCard;
 
-  &::-webkit-scrollbar-track {
-    background: ${theme.colors.background};
-    border-radius: ${theme.borderRadius.sm};
-  }
+const ProductImage = S.ProductImage;
 
-  &::-webkit-scrollbar-thumb {
-    background: ${theme.colors.border};
-    border-radius: ${theme.borderRadius.sm};
-    
-    &:hover {
-      background: ${theme.colors.textLight};
-    }
-  }
-`;
+const ProductName = S.ProductName;
 
-const ProductCard = styled.div`
-  background: ${theme.colors.surface};
-  border-radius: ${theme.borderRadius.md};
-  padding: ${theme.spacing.md};
-  box-shadow: ${theme.shadows.sm};
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  flex-direction: column;
-  height: 220px;
+const ProductPrice = S.ProductPrice;
 
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: ${theme.shadows.md};
-  }
-`;
+const CartContainer = S.CartContainer;
 
-const ProductImage = styled.img`
-  width: 100%;
-  height: 120px;
-  object-fit: cover;
-  border-radius: ${theme.borderRadius.sm};
-  margin-bottom: ${theme.spacing.sm};
-`;
+const CartTitle = S.CartTitle;
 
-const ProductName = styled.h3`
-  color: ${theme.colors.text};
-  margin-bottom: ${theme.spacing.xs};
-  font-size: 0.9rem;
-  font-weight: 500;
-  flex: 1;
-`;
+const CartItems = S.CartItems;
 
-const ProductPrice = styled.div`
-  color: ${theme.colors.primary};
-  font-weight: bold;
-  font-size: 1.1rem;
-  margin-top: auto;
-`;
+const CartItem = S.CartItem;
 
-const CartContainer = styled.div`
-  background: ${theme.colors.surface};
-  border-radius: ${theme.borderRadius.lg};
-  padding: ${theme.spacing.lg};
-  box-shadow: ${theme.shadows.md};
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-`;
+const CartItemInfo = S.CartItemInfo;
 
-const CartTitle = styled.h2`
-  color: ${theme.colors.text};
-  margin-bottom: ${theme.spacing.lg};
-  padding-bottom: ${theme.spacing.sm};
-  border-bottom: 2px solid ${theme.colors.primary};
-  font-size: 1.5rem;
-`;
+const CartItemName = S.CartItemName;
 
-const CartItems = styled.div`
-  flex: 1;
-  overflow-y: auto;
-  margin: -${theme.spacing.sm} 0;
-  padding: ${theme.spacing.sm} 0;
+const CartItemPrice = S.CartItemPrice;
 
-  &::-webkit-scrollbar {
-    width: 8px;
-  }
+const CartItemQuantity = S.CartItemQuantity;
 
-  &::-webkit-scrollbar-track {
-    background: ${theme.colors.background};
-    border-radius: ${theme.borderRadius.sm};
-  }
+const QuantityButton = S.QuantityButton;
 
-  &::-webkit-scrollbar-thumb {
-    background: ${theme.colors.border};
-    border-radius: ${theme.borderRadius.sm};
-    
-    &:hover {
-      background: ${theme.colors.textLight};
-    }
-  }
-`;
+const CartTotal = S.CartTotal;
 
-const CartItem = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: ${theme.spacing.sm} 0;
-  border-bottom: 1px solid ${theme.colors.border};
-`;
+const FormGroup = S.FormGroup;
 
-const CartItemInfo = styled.div`
-  flex: 1;
-`;
+const Label = S.Label;
 
-const CartItemName = styled.div`
-  font-weight: 500;
-  color: ${theme.colors.text};
-  font-size: 0.95rem;
-`;
+const Input = S.Input;
 
-const CartItemPrice = styled.div`
-  color: ${theme.colors.textSecondary};
-  font-size: 0.85rem;
-  margin-top: 2px;
-`;
+const Select = S.Select;
 
-const CartItemQuantity = styled.div`
-  display: flex;
-  align-items: center;
-  gap: ${theme.spacing.sm};
-  margin: 0 ${theme.spacing.md};
-  background: ${theme.colors.background};
-  padding: ${theme.spacing.xs} ${theme.spacing.sm};
-  border-radius: ${theme.borderRadius.sm};
-`;
+const TextArea = S.TextArea;
 
-const QuantityButton = styled.button`
-  background: ${theme.colors.primary};
-  color: white;
-  border: none;
-  border-radius: ${theme.borderRadius.sm};
-  width: 24px;
-  height: 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  font-weight: bold;
-  transition: background-color 0.2s ease;
+const SubmitButton = S.SubmitButton;
 
-  &:hover {
-    background: ${theme.colors.primaryDark};
-  }
-`;
-
-const CartTotal = styled.div`
-  margin-top: ${theme.spacing.lg};
-  padding-top: ${theme.spacing.md};
-  border-top: 2px solid ${theme.colors.border};
-  font-size: 1.2rem;
-  font-weight: bold;
-  color: ${theme.colors.text};
-  display: flex;
-  justify-content: space-between;
-  background: ${theme.colors.background};
-  padding: ${theme.spacing.md};
-  border-radius: ${theme.borderRadius.md};
-`;
-
-const FormGroup = styled.div`
-  margin-bottom: ${theme.spacing.md};
-`;
-
-const Label = styled.label`
-  display: block;
-  margin-bottom: ${theme.spacing.xs};
-  color: ${theme.colors.text};
-  font-weight: 500;
-  font-size: 0.9rem;
-`;
-
-const Input = styled.input`
-  width: 100%;
-  padding: ${theme.spacing.sm};
-  border: 1px solid ${theme.colors.border};
-  border-radius: ${theme.borderRadius.sm};
-  font-size: 0.95rem;
-  background: ${theme.colors.background};
-  transition: all 0.2s ease;
-
-  &:focus {
-    outline: none;
-    border-color: ${theme.colors.primary};
-    box-shadow: 0 0 0 2px ${theme.colors.primaryLight}20;
-  }
-`;
-
-const Select = styled.select`
-  width: 100%;
-  padding: ${theme.spacing.sm};
-  border: 1px solid ${theme.colors.border};
-  border-radius: ${theme.borderRadius.sm};
-  font-size: 0.95rem;
-  background: ${theme.colors.background};
-  transition: all 0.2s ease;
-
-  &:focus {
-    outline: none;
-    border-color: ${theme.colors.primary};
-    box-shadow: 0 0 0 2px ${theme.colors.primaryLight}20;
-  }
-`;
-
-const TextArea = styled.textarea`
-  width: 100%;
-  padding: ${theme.spacing.sm};
-  border: 1px solid ${theme.colors.border};
-  border-radius: ${theme.borderRadius.sm};
-  font-size: 0.95rem;
-  resize: vertical;
-  min-height: 80px;
-  background: ${theme.colors.background};
-  transition: all 0.2s ease;
-
-  &:focus {
-    outline: none;
-    border-color: ${theme.colors.primary};
-    box-shadow: 0 0 0 2px ${theme.colors.primaryLight}20;
-  }
-`;
-
-const SubmitButton = styled.button`
-  width: 100%;
-  padding: ${theme.spacing.md};
-  background: ${theme.colors.primary};
-  color: white;
-  border: none;
-  border-radius: ${theme.borderRadius.md};
-  font-size: 1.1rem;
-  font-weight: 500;
-  cursor: pointer;
-  margin-top: ${theme.spacing.lg};
-  transition: all 0.2s ease;
-
-  &:hover {
-    background: ${theme.colors.primaryDark};
-    transform: translateY(-1px);
-  }
-
-  &:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-    transform: none;
-  }
-`;
-
-const ErrorMessage = styled.div`
-  color: ${theme.colors.error};
-  margin-top: ${theme.spacing.sm};
-  text-align: center;
-  font-size: 0.9rem;
-  padding: ${theme.spacing.sm};
-  background: ${theme.colors.error}10;
-  border-radius: ${theme.borderRadius.sm};
-`;
+const ErrorMessage = S.ErrorMessage;
 
 type CartItem = {
   product_id: number;

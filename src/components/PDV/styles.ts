@@ -1,0 +1,313 @@
+import styled from 'styled-components';
+import { theme } from '../../styles/theme';
+
+const Container = styled.div`
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: ${theme.spacing.lg};
+  padding-top: calc(80px + ${theme.spacing.lg});
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: ${theme.spacing.lg};
+  height: calc(100vh - 80px);
+`;
+
+const ProductsGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: ${theme.spacing.md};
+  overflow-y: auto;
+  padding-right: ${theme.spacing.md};
+  height: 100%;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: ${theme.colors.background};
+    border-radius: ${theme.borderRadius.sm};
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: ${theme.colors.border};
+    border-radius: ${theme.borderRadius.sm};
+    
+    &:hover {
+      background: ${theme.colors.textLight};
+    }
+  }
+`;
+
+const ProductCard = styled.div`
+  background: ${theme.colors.surface};
+  border-radius: ${theme.borderRadius.md};
+  padding: ${theme.spacing.md};
+  box-shadow: ${theme.shadows.sm};
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  height: 220px;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: ${theme.shadows.md};
+  }
+`;
+
+const ProductImage = styled.img`
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: ${theme.borderRadius.sm};
+  margin-bottom: ${theme.spacing.sm};
+`;
+
+const ProductName = styled.h3`
+  color: ${theme.colors.text};
+  margin-bottom: ${theme.spacing.xs};
+  font-size: 0.9rem;
+  font-weight: 500;
+  flex: 1;
+`;
+
+const ProductPrice = styled.div`
+  color: ${theme.colors.primary};
+  font-weight: bold;
+  font-size: 1.1rem;
+  margin-top: auto;
+`;
+
+const CartContainer = styled.div`
+  background: ${theme.colors.surface};
+  border-radius: ${theme.borderRadius.lg};
+  padding: ${theme.spacing.lg};
+  box-shadow: ${theme.shadows.md};
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+`;
+
+const CartTitle = styled.h2`
+  color: ${theme.colors.text};
+  margin-bottom: ${theme.spacing.lg};
+  padding-bottom: ${theme.spacing.sm};
+  border-bottom: 2px solid ${theme.colors.primary};
+  font-size: 1.5rem;
+`;
+
+const CartItems = styled.div`
+  flex: 1;
+  overflow-y: auto;
+  margin: -${theme.spacing.sm} 0;
+  padding: ${theme.spacing.sm} 0;
+
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: ${theme.colors.background};
+    border-radius: ${theme.borderRadius.sm};
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: ${theme.colors.border};
+    border-radius: ${theme.borderRadius.sm};
+    
+    &:hover {
+      background: ${theme.colors.textLight};
+    }
+  }
+`;
+
+const CartItem = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: ${theme.spacing.sm} 0;
+  border-bottom: 1px solid ${theme.colors.border};
+`;
+
+const CartItemInfo = styled.div`
+  flex: 1;
+`;
+
+const CartItemName = styled.div`
+  font-weight: 500;
+  color: ${theme.colors.text};
+  font-size: 0.95rem;
+`;
+
+const CartItemPrice = styled.div`
+  color: ${theme.colors.textSecondary};
+  font-size: 0.85rem;
+  margin-top: 2px;
+`;
+
+const CartItemQuantity = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${theme.spacing.sm};
+  margin: 0 ${theme.spacing.md};
+  background: ${theme.colors.background};
+  padding: ${theme.spacing.xs} ${theme.spacing.sm};
+  border-radius: ${theme.borderRadius.sm};
+`;
+
+const QuantityButton = styled.button`
+  background: ${theme.colors.primary};
+  color: white;
+  border: none;
+  border-radius: ${theme.borderRadius.sm};
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background-color 0.2s ease;
+
+  &:hover {
+    background: ${theme.colors.primaryDark};
+  }
+`;
+
+const CartTotal = styled.div`
+  margin-top: ${theme.spacing.lg};
+  padding-top: ${theme.spacing.md};
+  border-top: 2px solid ${theme.colors.border};
+  font-size: 1.2rem;
+  font-weight: bold;
+  color: ${theme.colors.text};
+  display: flex;
+  justify-content: space-between;
+  background: ${theme.colors.background};
+  padding: ${theme.spacing.md};
+  border-radius: ${theme.borderRadius.md};
+`;
+
+const FormGroup = styled.div`
+  margin-bottom: ${theme.spacing.md};
+`;
+
+const Label = styled.label`
+  display: block;
+  margin-bottom: ${theme.spacing.xs};
+  color: ${theme.colors.text};
+  font-weight: 500;
+  font-size: 0.9rem;
+`;
+
+const Input = styled.input`
+  width: 100%;
+  padding: ${theme.spacing.sm};
+  border: 1px solid ${theme.colors.border};
+  border-radius: ${theme.borderRadius.sm};
+  font-size: 0.95rem;
+  background: ${theme.colors.background};
+  transition: all 0.2s ease;
+
+  &:focus {
+    outline: none;
+    border-color: ${theme.colors.primary};
+    box-shadow: 0 0 0 2px ${theme.colors.primaryLight}20;
+  }
+`;
+
+const Select = styled.select`
+  width: 100%;
+  padding: ${theme.spacing.sm};
+  border: 1px solid ${theme.colors.border};
+  border-radius: ${theme.borderRadius.sm};
+  font-size: 0.95rem;
+  background: ${theme.colors.background};
+  transition: all 0.2s ease;
+
+  &:focus {
+    outline: none;
+    border-color: ${theme.colors.primary};
+    box-shadow: 0 0 0 2px ${theme.colors.primaryLight}20;
+  }
+`;
+
+const TextArea = styled.textarea`
+  width: 100%;
+  padding: ${theme.spacing.sm};
+  border: 1px solid ${theme.colors.border};
+  border-radius: ${theme.borderRadius.sm};
+  font-size: 0.95rem;
+  resize: vertical;
+  min-height: 80px;
+  background: ${theme.colors.background};
+  transition: all 0.2s ease;
+
+  &:focus {
+    outline: none;
+    border-color: ${theme.colors.primary};
+    box-shadow: 0 0 0 2px ${theme.colors.primaryLight}20;
+  }
+`;
+
+const SubmitButton = styled.button`
+  width: 100%;
+  padding: ${theme.spacing.md};
+  background: ${theme.colors.primary};
+  color: white;
+  border: none;
+  border-radius: ${theme.borderRadius.md};
+  font-size: 1.1rem;
+  font-weight: 500;
+  cursor: pointer;
+  margin-top: ${theme.spacing.lg};
+  transition: all 0.2s ease;
+
+  &:hover {
+    background: ${theme.colors.primaryDark};
+    transform: translateY(-1px);
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+  }
+`;
+
+const ErrorMessage = styled.div`
+  color: ${theme.colors.error};
+  margin-top: ${theme.spacing.sm};
+  text-align: center;
+  font-size: 0.9rem;
+  padding: ${theme.spacing.sm};
+  background: ${theme.colors.error}10;
+  border-radius: ${theme.borderRadius.sm};
+`;
+
+export {
+  Container,
+  ProductsGrid,
+  ProductCard,
+  ProductImage,
+  ProductName,
+  ProductPrice,
+  CartContainer,
+  CartTitle,
+  CartItems,
+  CartItem,
+  CartItemInfo,
+  CartItemName,
+  CartItemPrice,
+  CartItemQuantity,
+  QuantityButton,
+  CartTotal,
+  FormGroup,
+  Label,
+  Input,
+  Select,
+  TextArea,
+  SubmitButton,
+  ErrorMessage,
+}; 
