@@ -38,7 +38,7 @@ export function Header() {
     <S.HeaderContainer>
       <S.HeaderContent>
         <S.Logo as={Link} to="/">
-          Food<S.LogoIA>IA</S.LogoIA>
+          Commerce<S.LogoIA>AI</S.LogoIA>
         </S.Logo>
         {/* Desktop Nav */}
         <S.Nav style={{ display: 'none' }} className="desktop-nav">

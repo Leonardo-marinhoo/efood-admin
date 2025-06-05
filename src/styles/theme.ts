@@ -1,8 +1,8 @@
 export const theme = {
   colors: {
-    primary: '#EA1D2C',
-    primaryDark: '#C41824',
-    primaryLight: '#FF4D5A',
+    primary: '#241dea',
+    primaryDark: '#1b0091',
+    primaryLight: '#483eff',
     background: '#F8F9FA',
     surface: '#FFFFFF',
     text: '#1A1A1A',

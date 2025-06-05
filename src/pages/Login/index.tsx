@@ -137,7 +137,7 @@ export default function Login() {
     <Container>
       <LoginCard>
         <Logo>
-          Food<LogoIA>IA</LogoIA>
+          Commerce<LogoIA>AI</LogoIA>
         </Logo>
         <Title>Bem-vindo de volta</Title>
         <Form onSubmit={handleSubmit}>
