@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import * as S from './styles';
-import { theme } from '../../styles/theme';
 import {
   useGetProductsQuery,
   useGetProductQuery,
