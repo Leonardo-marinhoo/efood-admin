@@ -73,7 +73,7 @@ const SubmitButton = S.SubmitButton;
 const ErrorMessage = S.ErrorMessage;
 
 export default function Categories() {
-  const { data: categories = [], isLoading, refetch } = useGetCategoriesQuery();
+  const { data: categories = [], isLoading } = useGetCategoriesQuery();
   const [createCategory] = useCreateCategoryMutation();
   const [updateCategory] = useUpdateCategoryMutation();
   const [deleteCategory] = useDeleteCategoryMutation();
@@ -237,7 +237,7 @@ export default function Categories() {
                 <BannerImage 
                   src={category.banner_image} 
                   alt={`${category.name} banner`}
-                  onError={(e) => {
+                  onError={() => {
                     handleImageError(category.id, 'banner');
                   }}
                 />
@@ -247,7 +247,7 @@ export default function Categories() {
                   <IconImage 
                     src={category.icon_image} 
                     alt={`${category.name} icon`}
-                    onError={(e) => {
+                    onError={() => {
                       handleImageError(category.id, 'icon');
                     }}
                   />
