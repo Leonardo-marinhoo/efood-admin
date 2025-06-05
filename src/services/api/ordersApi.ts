@@ -67,20 +67,18 @@ export const ordersApi = createApi({
   endpoints: (builder) => ({
     getOrders: builder.query<Order[], void>({
       query: () => ({
-        url: 'api/orders',
+        url: '/orders',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
         }
       }),
+      keepUnusedDataFor: 10, // dados expiram no time setado
       providesTags: ['Order'],
     }),
     createOrder: builder.mutation<Order, CreateOrderRequest>({
       query: (body) => ({
-        url: 'api/orders',
+        url: '/orders',
         method: 'POST',
         body,
         headers: {
@@ -95,15 +93,12 @@ export const ordersApi = createApi({
     }),
     updateOrderStatus: builder.mutation<Order, { id: number; status: string }>({
       query: ({ id, status }) => ({
-        url: `api/orders/${id}/status`,
+        url: `/orders/${id}/status`,
         method: 'PATCH',
         body: { status },
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
         }
       }),
       invalidatesTags: ['Order'],

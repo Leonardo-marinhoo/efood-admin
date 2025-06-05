@@ -32,41 +32,34 @@ export const productsApi = createApi({
   endpoints: (builder) => ({
     getProducts: builder.query<Product[], void>({
       query: () => ({
-        url: 'api/products',
+        url: '/products',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
         }
       }),
+      keepUnusedDataFor: 10, // dados expiram no time setado
       providesTags: ['Product'],
     }),
     getProduct: builder.query<Product, number>({
       query: (id) => ({
-        url: `api/products/${id}`,
+        url: `/products/${id}`,
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
         }
       }),
       providesTags: ['Product'],
+      keepUnusedDataFor: 10, // dados expiram no time setado
     }),
     createProduct: builder.mutation<Product, FormData>({
       query: (body) => ({
-        url: 'api/products',
+        url: '/products',
         method: 'POST',
         body,
         formData: true,
         headers: {
           'Accept': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
         }
       }),
       invalidatesTags: ['Product'],
@@ -75,7 +68,7 @@ export const productsApi = createApi({
       query: ({ id, data }) => {
         data.append('_method', 'PUT');
         return {
-          url: `api/products/${id}`,
+          url: `/products/${id}`,
           method: 'POST',
           body: data,
           formData: true,
@@ -91,7 +84,7 @@ export const productsApi = createApi({
     }),
     setPrimaryImage: builder.mutation<Product, { productId: number; imageId: number }>({
       query: ({ productId, imageId }) => ({
-        url: `api/products/${productId}/set-primary-image/${imageId}`,
+        url: `/products/${productId}/set-primary-image/${imageId}`,
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -111,23 +104,22 @@ export const productsApi = createApi({
         });
 
         return {
-          url: `api/products/${productId}/images`,
+          url: `/products/${productId}/images`,
           method: 'POST',
           body: formData,
           formData: true,
-          headers: {
-            'Accept': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-            'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-            'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-          }
+          // headers: {
+          //   'Accept': 'application/json',
+          //   'Content-Type': 'multipart/form-data',
+
+          // }
         };
       },
       invalidatesTags: ['Product'],
     }),
     deleteProductImage: builder.mutation<Product, { productId: number; imageId: number }>({
       query: ({ productId, imageId }) => ({
-        url: `api/products/${productId}/images/${imageId}`,
+        url: `/products/${productId}/images/${imageId}`,
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
@@ -141,7 +133,7 @@ export const productsApi = createApi({
     }),
     deleteProduct: builder.mutation<void, number>({
       query: (id) => ({
-        url: `api/products/${id}`,
+        url: `/products/${id}`,
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',

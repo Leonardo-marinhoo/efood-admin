@@ -5,6 +5,11 @@ const Container = styled.div`
   max-width: 1400px;
   margin: 0 auto;
   padding: ${theme.spacing.lg};
+
+  @media (max-width: 600px) {
+    padding: ${theme.spacing.sm};
+    max-width: 100vw;
+  }
 `;
 
 const KanbanBoard = styled.div`
@@ -12,6 +17,11 @@ const KanbanBoard = styled.div`
   grid-template-columns: repeat(4, 1fr);
   gap: ${theme.spacing.lg};
   margin-top: ${theme.spacing.lg};
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+    gap: ${theme.spacing.md};
+  }
 `;
 
 const Column = styled.div`

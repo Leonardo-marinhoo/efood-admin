@@ -5,6 +5,11 @@ const Container = styled.div`
   max-width: 1200px;
   margin: 0 auto;
   padding: ${theme.spacing.lg};
+
+  @media (max-width: 600px) {
+    padding: ${theme.spacing.sm};
+    max-width: 100vw;
+  }
 `;
 
 const Table = styled.table`
@@ -29,6 +34,16 @@ const Table = styled.table`
 
   td {
     color: ${theme.colors.text};
+  }
+
+  @media (max-width: 600px) {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+    th, td {
+      padding: ${theme.spacing.sm};
+      font-size: 0.95rem;
+    }
   }
 `;
 
@@ -62,6 +77,13 @@ const Button = styled.button`
   &:disabled {
     opacity: 0.7;
     cursor: not-allowed;
+  }
+
+  @media (max-width: 600px) {
+    width: 100%;
+    margin: ${theme.spacing.xs} 0;
+    font-size: 1.1rem;
+    padding: ${theme.spacing.md};
   }
 `;
 

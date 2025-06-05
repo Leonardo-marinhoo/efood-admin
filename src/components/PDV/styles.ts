@@ -10,6 +10,14 @@ const Container = styled.div`
   grid-template-columns: 1fr 400px;
   gap: ${theme.spacing.lg};
   height: calc(100vh - 80px);
+
+  @media (max-width: 600px) {
+    display: flex;
+    flex-direction: column;
+    padding: ${theme.spacing.sm};
+    height: auto;
+    gap: ${theme.spacing.md};
+  }
 `;
 
 const ProductsGrid = styled.div`
@@ -19,6 +27,13 @@ const ProductsGrid = styled.div`
   overflow-y: auto;
   padding-right: ${theme.spacing.md};
   height: 100%;
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+    padding-right: 0;
+    gap: ${theme.spacing.sm};
+    height: auto;
+  }
 
   &::-webkit-scrollbar {
     width: 8px;

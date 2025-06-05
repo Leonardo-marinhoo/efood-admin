@@ -10,6 +10,10 @@ const HeaderContainer = styled.header`
   left: 0;
   right: 0;
   z-index: 1000;
+
+  @media (max-width: 600px) {
+    padding: ${theme.spacing.sm} ${theme.spacing.sm};
+  }
 `;
 
 const HeaderContent = styled.div`
@@ -18,6 +22,14 @@ const HeaderContent = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
+
+  @media (max-width: 600px) {
+    flex-direction: row;
+    align-items: center;
+    width: 100vw;
+    gap: 0;
+    padding: 0;
+  }
 `;
 
 const Logo = styled.a`
@@ -27,6 +39,12 @@ const Logo = styled.a`
   font-size: 1.5rem;
   font-weight: bold;
   color: ${theme.colors.text};
+
+  @media (max-width: 600px) {
+    font-size: 1.1rem;
+    padding: 0;
+    margin-right: auto;
+  }
 `;
 
 const LogoIA = styled.span`
@@ -42,6 +60,13 @@ const Nav = styled.nav`
   display: flex;
   gap: ${theme.spacing.md};
   align-items: center;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: ${theme.spacing.xs};
+    width: 100%;
+  }
 `;
 
 const NavLink = styled.a`
@@ -79,6 +104,76 @@ const LogoutButton = styled.button`
   }
 `;
 
+const Hamburger = styled.button`
+  display: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: ${theme.spacing.sm};
+  margin-left: auto;
+  z-index: 1101;
+
+  @media (max-width: 600px) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 0;
+  }
+`;
+
+const HamburgerLines = styled.div`
+  width: 28px;
+  height: 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  span {
+    display: block;
+    height: 4px;
+    width: 100%;
+    background: ${theme.colors.text};
+    border-radius: 2px;
+    transition: 0.3s;
+  }
+`;
+
+const MobileMenu = styled.div<{ open: boolean }>`
+  display: none;
+
+  @media (max-width: 600px) {
+    display: ${({ open }) => (open ? 'flex' : 'none')};
+    flex-direction: column;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background: ${theme.colors.surface};
+    box-shadow: ${theme.shadows.lg};
+    z-index: 1100;
+    padding: ${theme.spacing.md} 0;
+    border-bottom-left-radius: ${theme.borderRadius.md};
+    border-bottom-right-radius: ${theme.borderRadius.md};
+  }
+`;
+
+const MobileNavLink = styled.a`
+  color: ${theme.colors.text};
+  text-decoration: none;
+  font-weight: 500;
+  padding: ${theme.spacing.md} ${theme.spacing.lg};
+  border-radius: 0;
+  font-size: 1.1rem;
+  transition: background 0.2s, color 0.2s;
+  width: 100%;
+  text-align: left;
+
+  &:hover, &.active {
+    background: ${theme.colors.background};
+    color: ${theme.colors.primary};
+  }
+`;
+
 export {
   HeaderContainer,
   HeaderContent,
@@ -87,4 +182,8 @@ export {
   Nav,
   NavLink,
   LogoutButton,
+  Hamburger,
+  HamburgerLines,
+  MobileMenu,
+  MobileNavLink,
 }; 

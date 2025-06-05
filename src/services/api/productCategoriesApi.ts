@@ -30,15 +30,9 @@ export const productCategoriesApi = createApi({
   endpoints: (builder) => ({
     getCategories: builder.query<Category[], void>({
       query: () => ({
-        url: 'api/product-categories',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-        }
+        url: '/product-categories',  
       }),
+      keepUnusedDataFor: 0, // dados expiram no time setado
       providesTags: ['Category'],
     }),
     createCategory: builder.mutation<Category, CreateCategoryRequest>({
@@ -63,16 +57,10 @@ export const productCategoriesApi = createApi({
         }
 
         return {
-          url: 'api/product-categories',
+          url: '/product-categories',
           method: 'POST',
           body: formData,
           formData: true,
-          headers: {
-            'Accept': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-            'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-            'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-          }
         };
       },
       invalidatesTags: ['Category'],
@@ -101,31 +89,18 @@ export const productCategoriesApi = createApi({
         }
 
         return {
-          url: `api/product-categories/${id}`,
+          url: `/product-categories/${id}`,
           method: 'POST', // Laravel expects POST for FormData with _method=PUT
           body: formData,
           formData: true,
-          headers: {
-            'Accept': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-            'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-            'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-          }
         };
       },
       invalidatesTags: ['Category'],
     }),
     deleteCategory: builder.mutation<void, number>({
       query: (id) => ({
-        url: `api/product-categories/${id}`,
+        url: `/product-categories/${id}`,
         method: 'DELETE',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-        }
       }),
       invalidatesTags: ['Category'],
     }),

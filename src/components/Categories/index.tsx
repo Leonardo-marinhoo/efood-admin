@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import * as S from './styles';
 import {
   useGetCategoriesQuery,
@@ -73,7 +73,7 @@ const SubmitButton = S.SubmitButton;
 const ErrorMessage = S.ErrorMessage;
 
 export default function Categories() {
-  const { data: categories = [], isLoading } = useGetCategoriesQuery();
+  const { data: categories = [], isLoading, refetch } = useGetCategoriesQuery();
   const [createCategory] = useCreateCategoryMutation();
   const [updateCategory] = useUpdateCategoryMutation();
   const [deleteCategory] = useDeleteCategoryMutation();
@@ -89,6 +89,24 @@ export default function Categories() {
   const [error, setError] = useState('');
   const [bannerPreview, setBannerPreview] = useState<string | null>(null);
   const [iconPreview, setIconPreview] = useState<string | null>(null);
+
+  // Estados para controlar a visibilidade das imagens do card
+  const [bannerLoadError, setBannerLoadError] = useState<{[key: number]: boolean}>({});
+  const [iconLoadError, setIconLoadError] = useState<{[key: number]: boolean}>({});
+
+  // Resetar os estados de erro quando as categorias mudarem
+  useEffect(() => {
+    setBannerLoadError({});
+    setIconLoadError({});
+  }, [categories]);
+
+  const handleImageError = (categoryId: number, type: 'banner' | 'icon') => {
+    if (type === 'banner') {
+      setBannerLoadError(prev => ({ ...prev, [categoryId]: true }));
+    } else {
+      setIconLoadError(prev => ({ ...prev, [categoryId]: true }));
+    }
+  };
 
   const handleOpenModal = (category?: Category) => {
     if (category) {
@@ -187,6 +205,7 @@ export default function Categories() {
       }
       handleCloseModal();
     } catch (error) {
+      console.log(error);
       setError('Erro ao salvar categoria. Tente novamente.');
     }
   };
@@ -214,24 +233,22 @@ export default function Categories() {
         {categories.map(category => (
           <Card key={category.id}>
             <CardBanner>
-              {category.banner_image && (
+              {category.banner_image && !bannerLoadError[category.id] && (
                 <BannerImage 
                   src={category.banner_image} 
                   alt={`${category.name} banner`}
                   onError={(e) => {
-                    const target = e.target as HTMLImageElement;
-                    target.style.display = 'none';
+                    handleImageError(category.id, 'banner');
                   }}
                 />
               )}
-              {category.icon_image && (
+              {category.icon_image && !iconLoadError[category.id] && (
                 <CardIcon>
                   <IconImage 
                     src={category.icon_image} 
                     alt={`${category.name} icon`}
                     onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      target.style.display = 'none';
+                      handleImageError(category.id, 'icon');
                     }}
                   />
                 </CardIcon>

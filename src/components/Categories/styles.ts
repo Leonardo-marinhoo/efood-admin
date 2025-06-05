@@ -6,6 +6,12 @@ const Container = styled.div`
   margin: 0 auto;
   padding: ${theme.spacing.lg};
   padding-top: calc(80px + ${theme.spacing.lg});
+
+  @media (max-width: 600px) {
+    padding: ${theme.spacing.sm};
+    max-width: 100vw;
+    padding-top: 80px;
+  }
 `;
 
 const Header = styled.div`
@@ -42,6 +48,11 @@ const Grid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: ${theme.spacing.lg};
+
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+    gap: ${theme.spacing.sm};
+  }
 `;
 
 const Card = styled.div`
