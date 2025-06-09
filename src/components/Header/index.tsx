@@ -42,10 +42,7 @@ export function Header() {
         </S.Logo>
         {/* Desktop Nav */}
         <S.Nav style={{ display: 'none' }} className="desktop-nav">
-          <S.NavLink as={Link} to="/pdv">PDV</S.NavLink>
-          <S.NavLink as={Link} to="/products">Produtos</S.NavLink>
-          <S.NavLink as={Link} to="/categories">Categorias</S.NavLink>
-          <S.NavLink as={Link} to="/orders">Pedidos</S.NavLink>
+          <S.NavLink as={Link} to="/tenants">Clientes</S.NavLink>
           <S.LogoutButton onClick={handleSignOut}>Sair</S.LogoutButton>
         </S.Nav>
         {/* Hamburger for mobile */}
@@ -74,6 +71,9 @@ export function Header() {
           </S.MobileNavLink>
           <S.MobileNavLink as={Link} to="/orders" onClick={() => setMobileMenuOpen(false)}>
             Pedidos
+          </S.MobileNavLink>
+          <S.MobileNavLink as={Link} to="/tenants" onClick={() => setMobileMenuOpen(false)}>
+            Clientes
           </S.MobileNavLink>
           <S.MobileNavLink as="button" onClick={handleSignOut} style={{ textAlign: 'left', background: 'none', border: 'none', color: theme.colors.error }}>
             Sair

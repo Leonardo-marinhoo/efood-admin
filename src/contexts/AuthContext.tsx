@@ -2,14 +2,8 @@ import { createContext, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-interface User {
-  id: string;
-  email: string;
-  name: string;
-}
-
 export type AuthContextType = {
-  user: User | null;
+  isAuthenticated: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => void;
 };
@@ -17,12 +11,15 @@ export type AuthContextType = {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    const token = localStorage.getItem('token');
+    return !!token;
+  });
   const navigate = useNavigate();
 
   const signIn = async (email: string, password: string) => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/login`, {
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/root/login`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -31,33 +28,35 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         body: JSON.stringify({ email, password }),
       });
 
+      const data = await response.json();
+
       if (!response.ok) {
-        throw new Error('Falha na autenticação');
+        throw new Error(data.message || 'Falha na autenticação');
       }
 
-      const data = await response.json();
+      if (!data.token) {
+        throw new Error('Token não recebido');
+      }
+
       localStorage.setItem('token', data.token);
-      
-      setUser({
-        id: data.user.id,
-        email: data.user.email,
-        name: data.user.name
-      });
-      
-      navigate('/pdv');
+      setIsAuthenticated(true);
+      navigate('/tenants');
     } catch (error) {
+      if (error instanceof Error) {
+        throw new Error(error.message);
+      }
       throw new Error('Falha na autenticação');
     }
   };
 
   const signOut = () => {
     localStorage.removeItem('token');
-    setUser(null);
+    setIsAuthenticated(false);
     navigate('/login');
   };
 
   return (
-    <AuthContext.Provider value={{ user, signIn, signOut }}>
+    <AuthContext.Provider value={{ isAuthenticated, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );

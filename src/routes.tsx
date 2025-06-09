@@ -1,15 +1,12 @@
 import { Routes as RouterRoutes, Route, Navigate } from 'react-router-dom';
 import { useAuth } from './contexts/AuthContext';
 import Login from './pages/Login';
-import Products from './components/Products';
-import Categories from './components/Categories';
-import Orders from './components/Orders';
-import PDV from './components/PDV';
+import { Tenants } from './components/Tenants/Tenants';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
+  const { isAuthenticated } = useAuth();
   
-  if (!user) {
+  if (!isAuthenticated) {
     return <Navigate to="/login" />;
   }
 
@@ -21,38 +18,14 @@ export function Routes() {
     <RouterRoutes>
       <Route path="/login" element={<Login />} />
       <Route
-        path="/pdv"
+        path="/tenants"
         element={
           <ProtectedRoute>
-            <PDV />
+            <Tenants />
           </ProtectedRoute>
         }
       />
-      <Route
-        path="/products"
-        element={
-          <ProtectedRoute>
-            <Products />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/categories"
-        element={
-          <ProtectedRoute>
-            <Categories />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/orders"
-        element={
-          <ProtectedRoute>
-            <Orders />
-          </ProtectedRoute>
-        }
-      />
-      <Route path="/" element={<Navigate to="/pdv" replace />} />
+      <Route path="/" element={<Navigate to="/tenants" replace />} />
     </RouterRoutes>
   );
 } 

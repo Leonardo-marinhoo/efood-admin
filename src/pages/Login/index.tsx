@@ -2,6 +2,7 @@ import { useState } from 'react';
 import styled from 'styled-components';
 import { theme } from '../../styles/theme';
 import { useAuth } from '../../contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
 
 const Container = styled.div`
   min-height: 100vh;
@@ -118,6 +119,7 @@ export default function Login() {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { signIn } = useAuth();
+  const navigate = useNavigate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -126,8 +128,13 @@ export default function Login() {
 
     try {
       await signIn(email, password);
-    } catch {
-      setError('Email ou senha inválidos');
+    } catch (error) {
+      if (error instanceof Error) {
+        setError(error.message);
+        console.log(error);
+      } else {
+        setError('Erro ao fazer login. Tente novamente.');
+      }
     } finally {
       setIsLoading(false);
     }
