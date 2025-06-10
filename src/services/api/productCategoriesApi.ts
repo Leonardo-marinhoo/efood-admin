@@ -30,7 +30,7 @@ export const productCategoriesApi = createApi({
   endpoints: (builder) => ({
     getCategories: builder.query<Category[], void>({
       query: () => ({
-        url: '/product-categories',  
+        url: 'tenant/product-categories',  
       }),
       keepUnusedDataFor: 0, // dados expiram no time setado
       providesTags: ['Category'],
@@ -89,7 +89,7 @@ export const productCategoriesApi = createApi({
         }
 
         return {
-          url: `/product-categories/${id}`,
+          url: `tenant/product-categories/${id}`,
           method: 'POST', // Laravel expects POST for FormData with _method=PUT
           body: formData,
           formData: true,
