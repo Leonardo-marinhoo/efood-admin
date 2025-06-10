@@ -2,7 +2,6 @@ import { useState } from 'react';
 import styled from 'styled-components';
 import { theme } from '../../styles/theme';
 import { useAuth } from '../../contexts/AuthContext';
-import { useNavigate } from 'react-router-dom';
 
 const Container = styled.div`
   min-height: 100vh;
