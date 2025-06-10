@@ -57,7 +57,7 @@ export const productCategoriesApi = createApi({
         }
 
         return {
-          url: '/product-categories',
+          url: 'tenant/product-categories',
           method: 'POST',
           body: formData,
           formData: true,
@@ -99,7 +99,7 @@ export const productCategoriesApi = createApi({
     }),
     deleteCategory: builder.mutation<void, number>({
       query: (id) => ({
-        url: `/product-categories/${id}`,
+        url: `tenant/product-categories/${id}`,
         method: 'DELETE',
       }),
       invalidatesTags: ['Category'],

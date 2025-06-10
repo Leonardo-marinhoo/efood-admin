@@ -72,12 +72,7 @@ export const productsApi = createApi({
           method: 'POST',
           body: data,
           formData: true,
-          headers: {
-            'Accept': 'application/json',
-            'Access-Control-Allow-Origin': '*',
-            'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-            'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-          }
+
         };
       },
       invalidatesTags: ['Product'],
