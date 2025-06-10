@@ -67,7 +67,7 @@ export const ordersApi = createApi({
   endpoints: (builder) => ({
     getOrders: builder.query<Order[], void>({
       query: () => ({
-        url: '/orders',
+        url: 'tenant/orders',
         headers: {
           'Content-Type': 'application/json',
           'Accept': 'application/json',
@@ -78,7 +78,7 @@ export const ordersApi = createApi({
     }),
     createOrder: builder.mutation<Order, CreateOrderRequest>({
       query: (body) => ({
-        url: '/orders',
+        url: 'tenant/orders',
         method: 'POST',
         body,
         headers: {
@@ -93,7 +93,7 @@ export const ordersApi = createApi({
     }),
     updateOrderStatus: builder.mutation<Order, { id: number; status: string }>({
       query: ({ id, status }) => ({
-        url: `/orders/${id}/status`,
+        url: `tenant/orders/${id}/status`,
         method: 'PATCH',
         body: { status },
         headers: {
