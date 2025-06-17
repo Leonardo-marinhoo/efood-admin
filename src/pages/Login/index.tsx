@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import styled from 'styled-components';
-import { theme } from '../../styles/theme';
-import { useAuth } from '../../contexts/AuthContext';
+import { useState } from "react";
+import styled from "styled-components";
+import { theme } from "../../styles/theme";
+import { useAuth } from "../../contexts/AuthContext";
 
 const Container = styled.div`
   min-height: 100vh;
@@ -24,7 +24,7 @@ const LoginCard = styled.div`
 const Logo = styled.div`
   text-align: center;
   margin-bottom: ${theme.spacing.xl};
-  font-size: ${theme.typography.fontSize['3xl']};
+  font-size: ${theme.typography.fontSize["3xl"]};
   font-weight: ${theme.typography.fontWeight.bold};
   color: ${theme.colors.text};
 `;
@@ -35,7 +35,7 @@ const LogoIA = styled.span`
   padding: 2px 8px;
   border-radius: ${theme.borderRadius.sm};
   margin-left: 4px;
-  font-size: ${theme.typography.fontSize['2xl']};
+  font-size: ${theme.typography.fontSize["2xl"]};
 `;
 
 const Title = styled.h1`
@@ -113,15 +113,15 @@ const ErrorMessage = styled.div`
 `;
 
 export default function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const { signIn } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setIsLoading(true);
 
     try {
@@ -131,7 +131,7 @@ export default function Login() {
         setError(error.message);
         console.log(error);
       } else {
-        setError('Erro ao fazer login. Tente novamente.');
+        setError("Erro ao fazer login. Tente novamente.");
       }
     } finally {
       setIsLoading(false);
@@ -144,7 +144,7 @@ export default function Login() {
         <Logo>
           Food<LogoIA>IA</LogoIA>
         </Logo>
-        <Title>Bem-vindo de volta</Title>
+        <Title>adm</Title>
         <Form onSubmit={handleSubmit}>
           <FormGroup>
             <Label htmlFor="email">Email</Label>
@@ -170,10 +170,10 @@ export default function Login() {
           </FormGroup>
           {error && <ErrorMessage>{error}</ErrorMessage>}
           <Button type="submit" disabled={isLoading}>
-            {isLoading ? 'Entrando...' : 'Entrar'}
+            {isLoading ? "Entrando..." : "Entrar"}
           </Button>
         </Form>
       </LoginCard>
     </Container>
   );
-} 
+}
