@@ -1,20 +1,24 @@
-import { useState, useEffect, useRef } from 'react';
-import * as S from './styles';
-import { theme } from '../../styles/theme';
-import { useGetOrdersQuery, useUpdateOrderStatusMutation } from '../../services/api/ordersApi';
-import type { Order } from '../../services/api/ordersApi';
+import { useState, useEffect, useRef } from "react";
+import * as S from "./styles";
+import { theme } from "../../styles/theme";
+import {
+  useFinishOrderMutation,
+  useGetOrdersQuery,
+  useUpdateOrderStatusMutation,
+} from "../../services/api/ordersApi";
+import type { Order } from "../../services/api/ordersApi";
 
-const notificationSound = new Audio('/notification.mp3');
+const notificationSound = new Audio("/notification.mp3");
 
 const getStatusColor = (status: string) => {
   switch (status) {
-    case 'pending':
+    case "pending":
       return theme.colors.warning;
-    case 'processing':
+    case "processing":
       return theme.colors.primary;
-    case 'completed':
+    case "completed":
       return theme.colors.success;
-    case 'cancelled':
+    case "cancelled":
       return theme.colors.error;
     default:
       return theme.colors.text;
@@ -23,14 +27,14 @@ const getStatusColor = (status: string) => {
 
 const getStatusLabel = (status: string) => {
   switch (status) {
-    case 'pending':
-      return 'Pendente';
-    case 'processing':
-      return 'Processando';
-    case 'completed':
-      return 'Concluído';
-    case 'cancelled':
-      return 'Cancelado';
+    case "pending":
+      return "Pendente";
+    case "processing":
+      return "Processando";
+    case "completed":
+      return "Concluído";
+    case "cancelled":
+      return "Cancelado";
     default:
       return status;
   }
@@ -39,8 +43,8 @@ const getStatusLabel = (status: string) => {
 export default function Orders() {
   const { data: orders = [], isLoading, refetch } = useGetOrdersQuery();
   const [updateOrderStatus] = useUpdateOrderStatusMutation();
-  const [updatingId, setUpdatingId] = useState<number | null>(null);
-  const [error, setError] = useState('');
+  const [finishOrder] = useFinishOrderMutation();
+  const [error, setError] = useState("");
   const previousOrdersRef = useRef<Order[]>([]);
   const intervalRef = useRef<number>(0);
 
@@ -62,16 +66,18 @@ export default function Orders() {
 
   useEffect(() => {
     if (orders.length > 0) {
-      const previousIds = new Set(previousOrdersRef.current.map(order => order.id));
-      const hasNewOrders = orders.some(order => !previousIds.has(order.id));
-      
+      const previousIds = new Set(
+        previousOrdersRef.current.map((order) => order.id)
+      );
+      const hasNewOrders = orders.some((order) => !previousIds.has(order.id));
+
       if (hasNewOrders) {
         // Play sound even when page is not visible
         const playPromise = notificationSound.play();
-        
+
         if (playPromise !== undefined) {
-          playPromise.catch(error => {
-            console.error('Erro ao tocar o som:', error);
+          playPromise.catch((error) => {
+            console.error("Erro ao tocar o som:", error);
           });
         }
       }
@@ -80,19 +86,21 @@ export default function Orders() {
   }, [orders]);
 
   const handleStatusChange = async (order: Order, newStatus: string) => {
-    setError('');
-    setUpdatingId(order.id);
+    setError("");
     try {
-      await updateOrderStatus({ 
-        id: order.id, 
-        status: newStatus
+      await updateOrderStatus({
+        id: order.id,
+        status: newStatus,
       }).unwrap();
     } catch (err) {
-      console.error('Erro ao atualizar status:', err);
-      setError('Erro ao atualizar status do pedido');
-    } finally {
-      setUpdatingId(null);
+      console.error("Erro ao atualizar status:", err);
+      setError("Erro ao atualizar status do pedido");
     }
+  };
+  const handleFinishOrder = async (order: Order) => {
+    finishOrder({
+      id: order.id,
+    });
   };
 
   const groupedOrders = orders.reduce((acc, order) => {
@@ -103,9 +111,10 @@ export default function Orders() {
     return acc;
   }, {} as Record<string, Order[]>);
 
-  const statuses = ['pending', 'processing', 'completed', 'cancelled'];
+  const statuses = ["pending", "processing", "completed", "cancelled"];
 
-  if (isLoading) return <S.LoadingMessage>Carregando pedidos...</S.LoadingMessage>;
+  if (isLoading)
+    return <S.LoadingMessage>Carregando pedidos...</S.LoadingMessage>;
 
   return (
     <S.Container>
@@ -124,32 +133,50 @@ export default function Orders() {
                   <S.OrderTotal>R$ {order.total_amount}</S.OrderTotal>
                 </S.OrderHeader>
                 <S.OrderInfo>
-                  <div><strong>Cliente:</strong> {order.delivery_name}</div>
-                  <div><strong>Endereço:</strong> {order.delivery_address}</div>
-                  <div><strong>Telefone:</strong> {order.delivery_phone}</div>
-                  <div><strong>Pagamento:</strong> {order.payment_method}</div>
+                  <div>
+                    <strong>Cliente:</strong> {order.delivery_name}
+                  </div>
+                  <div>
+                    <strong>Endereço:</strong> {order.delivery_address}
+                  </div>
+                  <div>
+                    <strong>Telefone:</strong> {order.delivery_phone}
+                  </div>
+                  <div>
+                    <strong>Pagamento:</strong> {order.payment_method}
+                  </div>
                 </S.OrderInfo>
                 <S.OrderItems>
                   <strong>Itens:</strong>
-                  <ul>
-                    {order.items.map(item => (
-                      <li key={item.id}>
-                        {item.quantity}x {item.product.name}
-                      </li>
-                    ))}
-                  </ul>
+
+                  {order.items.map((item) => (
+                    <S.OrderItem key={item.id}>
+                      <S.ItemThumbnail src={item.product.thumbnail} />
+                      <S.ItemDetails>
+                        <span>
+                          {item.quantity}x <strong>{item.product.name}</strong>
+                        </span>
+                        <span>{item.note}</span>
+                      </S.ItemDetails>
+                    </S.OrderItem>
+                  ))}
                 </S.OrderItems>
                 <S.StatusSelect
                   value={order.status}
-                  onChange={e => handleStatusChange(order, e.target.value)}
-                  disabled={updatingId === order.id}
+                  onChange={(e) => handleStatusChange(order, e.target.value)}
                 >
-                  {statuses.map(status => (
+                  {statuses.map((status) => (
                     <option key={status} value={status}>
                       {getStatusLabel(status)}
                     </option>
                   ))}
                 </S.StatusSelect>
+                {order.status === "completed" ||
+                order.status === "cancelled" ? (
+                  <S.FinishBtn onClick={() => handleFinishOrder(order)}>
+                    Finalizar
+                  </S.FinishBtn>
+                ) : null}
               </S.OrderCard>
             ))}
           </S.Column>

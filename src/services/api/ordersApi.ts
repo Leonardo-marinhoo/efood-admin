@@ -1,5 +1,5 @@
-import { createApi } from '@reduxjs/toolkit/query/react';
-import { baseQuery } from './baseApi';
+import { createApi } from "@reduxjs/toolkit/query/react";
+import { baseQuery } from "./baseApi";
 
 export type OrderItemProduct = {
   id: number;
@@ -31,6 +31,7 @@ export type OrderItem = {
   created_at: string;
   updated_at: string;
   product: OrderItemProduct;
+  note: string;
 };
 
 export type Order = {
@@ -61,53 +62,52 @@ export type CreateOrderRequest = {
 };
 
 export const ordersApi = createApi({
-  reducerPath: 'ordersApi',
+  reducerPath: "ordersApi",
   baseQuery,
-  tagTypes: ['Order'],
+  tagTypes: ["Order"],
   endpoints: (builder) => ({
     getOrders: builder.query<Order[], void>({
       query: () => ({
-        url: 'tenant/orders',
+        url: "tenant/orders",
         headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        }
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
       }),
       keepUnusedDataFor: 10, // dados expiram no time setado
-      providesTags: ['Order'],
+      providesTags: ["Order"],
     }),
     createOrder: builder.mutation<Order, CreateOrderRequest>({
       query: (body) => ({
-        url: 'tenant/orders',
-        method: 'POST',
+        url: "tenant/orders",
+        method: "POST",
         body,
         headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-          'Access-Control-Allow-Origin': '*',
-          'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
-          'Access-Control-Allow-Headers': 'Content-Type, Authorization'
-        }
+          Accept: "application/json",
+        },
       }),
-      invalidatesTags: ['Order'],
+      invalidatesTags: ["Order"],
     }),
     updateOrderStatus: builder.mutation<Order, { id: number; status: string }>({
       query: ({ id, status }) => ({
         url: `tenant/orders/${id}/status`,
-        method: 'PATCH',
+        method: "PATCH",
         body: { status },
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        }
       }),
-      invalidatesTags: ['Order'],
+      invalidatesTags: ["Order"],
+    }),
+    finishOrder: builder.mutation<any, { id: number }>({
+      query: ({ id }) => ({
+        url: `tenant/orders/${id}/finish`,
+        method: "PATCH",
+      }),
     }),
   }),
 });
 
-export const { 
-  useGetOrdersQuery, 
+export const {
+  useGetOrdersQuery,
   useCreateOrderMutation,
-  useUpdateOrderStatusMutation 
+  useUpdateOrderStatusMutation,
+  useFinishOrderMutation,
 } = ordersApi;

@@ -1,5 +1,5 @@
-import styled from 'styled-components';
-import { theme } from '../../styles/theme';
+import styled from "styled-components";
+import { theme } from "../../styles/theme";
 
 const Container = styled.div`
   max-width: 1400px;
@@ -77,9 +77,30 @@ const OrderInfo = styled.div`
   color: ${theme.colors.textSecondary};
 `;
 
-const OrderItems = styled.div`
+const OrderItems = styled.ul`
   margin-top: ${theme.spacing.sm};
   font-size: 0.9rem;
+  list-style: none;
+`;
+
+export const OrderItem = styled.li`
+  display: flex;
+  width: 100%;
+  height: fit-content;
+  border: 1px solid ${theme.colors.border};
+  padding: 0.5rem;
+`;
+export const ItemThumbnail = styled.img`
+  height: 40px;
+  width: 40px;
+  border-radius: ${theme.borderRadius.sm};
+`;
+export const ItemDetails = styled.div`
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin-left: 0.5rem;
 `;
 
 const StatusSelect = styled.select`
@@ -104,6 +125,18 @@ const LoadingMessage = styled.div`
   margin: ${theme.spacing.xl} 0;
 `;
 
+export const FinishBtn = styled.button`
+  /* display: flex; */
+  text-transform: uppercase;
+  margin-top: 1rem;
+  border-radius: ${theme.borderRadius.sm};
+  border: none;
+  color: white;
+  width: 100%;
+  height: 1.5rem;
+  background: ${theme.colors.success};
+`;
+
 export {
   Container,
   KanbanBoard,
@@ -118,4 +151,4 @@ export {
   StatusSelect,
   ErrorMessage,
   LoadingMessage,
-}; 
+};
