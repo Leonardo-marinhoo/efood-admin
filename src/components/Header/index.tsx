@@ -1,8 +1,8 @@
-import { Link, useNavigate } from 'react-router-dom';
-import * as S from './styles';
-import { theme } from '../../styles/theme';
-import { useAuth } from '../../contexts/AuthContext';
-import { useState, useRef, useEffect } from 'react';
+import { Link, useNavigate } from "react-router-dom";
+import * as S from "./styles";
+import { theme } from "../../styles/theme";
+import { useAuth } from "../../contexts/AuthContext";
+import { useState, useRef, useEffect } from "react";
 
 export function Header() {
   const { signOut } = useAuth();
@@ -13,7 +13,7 @@ export function Header() {
 
   const handleSignOut = () => {
     signOut();
-    navigate('/login');
+    navigate("/login");
     setMobileMenuOpen(false);
   };
 
@@ -30,8 +30,8 @@ export function Header() {
         setMobileMenuOpen(false);
       }
     }
-    document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
   }, [mobileMenuOpen]);
 
   return (
@@ -41,18 +41,29 @@ export function Header() {
           Food<S.LogoIA>IA</S.LogoIA>
         </S.Logo>
         {/* Desktop Nav */}
-        <S.Nav style={{ display: 'none' }} className="desktop-nav">
-          <S.NavLink as={Link} to="/pdv">PDV</S.NavLink>
-          <S.NavLink as={Link} to="/products">Produtos</S.NavLink>
-          <S.NavLink as={Link} to="/categories">Categorias</S.NavLink>
-          <S.NavLink as={Link} to="/orders">Pedidos</S.NavLink>
+        <S.Nav style={{ display: "none" }} className="desktop-nav">
+          <S.NavLink as={Link} to="/pdv">
+            PDV
+          </S.NavLink>
+          <S.NavLink as={Link} to="/products">
+            Produtos
+          </S.NavLink>
+          <S.NavLink as={Link} to="/categories">
+            Categorias
+          </S.NavLink>
+          <S.NavLink as={Link} to="/orders">
+            Pedidos
+          </S.NavLink>
+          <S.NavLink as={Link} to="/establishment-info-edit">
+            Estabelecimento
+          </S.NavLink>
           <S.LogoutButton onClick={handleSignOut}>Sair</S.LogoutButton>
         </S.Nav>
         {/* Hamburger for mobile */}
         <S.Hamburger
           ref={hamburgerRef}
           aria-label="Abrir menu"
-          onClick={() => setMobileMenuOpen(v => !v)}
+          onClick={() => setMobileMenuOpen((v) => !v)}
           aria-expanded={mobileMenuOpen}
         >
           <S.HamburgerLines>
@@ -63,19 +74,51 @@ export function Header() {
         </S.Hamburger>
         {/* Mobile Dropdown Menu */}
         <S.MobileMenu open={mobileMenuOpen} ref={mobileMenuRef}>
-          <S.MobileNavLink as={Link} to="/pdv" onClick={() => setMobileMenuOpen(false)}>
+          <S.MobileNavLink
+            as={Link}
+            to="/pdv"
+            onClick={() => setMobileMenuOpen(false)}
+          >
             PDV
           </S.MobileNavLink>
-          <S.MobileNavLink as={Link} to="/products" onClick={() => setMobileMenuOpen(false)}>
+          <S.MobileNavLink
+            as={Link}
+            to="/products"
+            onClick={() => setMobileMenuOpen(false)}
+          >
             Produtos
           </S.MobileNavLink>
-          <S.MobileNavLink as={Link} to="/categories" onClick={() => setMobileMenuOpen(false)}>
+          <S.MobileNavLink
+            as={Link}
+            to="/categories"
+            onClick={() => setMobileMenuOpen(false)}
+          >
             Categorias
           </S.MobileNavLink>
-          <S.MobileNavLink as={Link} to="/orders" onClick={() => setMobileMenuOpen(false)}>
+          <S.MobileNavLink
+            as={Link}
+            to="/orders"
+            onClick={() => setMobileMenuOpen(false)}
+          >
             Pedidos
           </S.MobileNavLink>
-          <S.MobileNavLink as="button" onClick={handleSignOut} style={{ textAlign: 'left', background: 'none', border: 'none', color: theme.colors.error }}>
+          <S.MobileNavLink
+            as={Link}
+            to="/establishment-info-edit"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Estabelecimento
+          </S.MobileNavLink>
+          <S.MobileNavLink
+            as="button"
+            onClick={handleSignOut}
+            style={{
+              textAlign: "left",
+              background: "none",
+              border: "none",
+              color: theme.colors.error,
+            }}
+          >
             Sair
           </S.MobileNavLink>
         </S.MobileMenu>
@@ -88,4 +131,4 @@ export function Header() {
       `}</style>
     </S.HeaderContainer>
   );
-} 
+}

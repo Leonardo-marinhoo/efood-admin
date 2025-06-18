@@ -96,7 +96,7 @@ export const ordersApi = createApi({
       }),
       invalidatesTags: ["Order"],
     }),
-    finishOrder: builder.mutation<any, { id: number }>({
+    finishOrder: builder.mutation<void, { id: number }>({
       query: ({ id }) => ({
         url: `tenant/orders/${id}/finish`,
         method: "PATCH",
