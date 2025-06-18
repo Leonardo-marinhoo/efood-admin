@@ -7,6 +7,7 @@ import {
   useUpdateOrderStatusMutation,
 } from "../../services/api/ordersApi";
 import type { Order } from "../../services/api/ordersApi";
+import { FaWhatsapp } from "react-icons/fa";
 
 const notificationSound = new Audio("/notification.mp3");
 
@@ -141,6 +142,26 @@ export default function Orders() {
                   </div>
                   <div>
                     <strong>Telefone:</strong> {order.delivery_phone}
+                    {order.delivery_phone && (
+                      <button
+                        style={{
+                          marginLeft: "0.5rem",
+                          background: "none",
+                          border: "none",
+                          cursor: "pointer",
+                          padding: 0,
+                          display: "inline-flex",
+                          alignItems: "center",
+                        }}
+                        title="Abrir WhatsApp"
+                        onClick={() => {
+                          const phone = order.delivery_phone.replace(/\D/g, "");
+                          window.open(`https://wa.me/${phone}`, "_blank");
+                        }}
+                      >
+                        <FaWhatsapp size={20} color="#25D366" />
+                      </button>
+                    )}
                   </div>
                   <div>
                     <strong>Pagamento:</strong> {order.payment_method}
