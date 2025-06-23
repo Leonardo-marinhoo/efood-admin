@@ -1,7 +1,6 @@
 import React, { useEffect } from "react";
 import type { ReactNode } from "react";
 import styled from "styled-components";
-import { theme } from "../../styles/theme";
 
 interface ModalProps {
   open: boolean;

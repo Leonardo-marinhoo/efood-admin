@@ -155,31 +155,6 @@ export default function PDV() {
     notes: "",
   });
 
-  const handleAddToCart = (product: Product) => {
-    setCart((prevCart) => {
-      const existingItem = prevCart.find(
-        (item) => item.product_id === product.id
-      );
-      if (existingItem) {
-        return prevCart.map((item) =>
-          item.product_id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
-      return [
-        ...prevCart,
-        {
-          product_id: product.id,
-          quantity: 1,
-          name: product.name,
-          price: Number(product.price),
-          thumbnail: product.thumbnail,
-        },
-      ];
-    });
-  };
-
   const handleUpdateQuantity = (productId: number, change: number) => {
     setCart((prevCart) => {
       const updatedCart = prevCart.map((item) => {
