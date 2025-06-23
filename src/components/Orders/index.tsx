@@ -104,7 +104,9 @@ export default function Orders() {
     });
   };
 
-  const groupedOrders = orders.reduce((acc, order) => {
+  const activeOrders = orders.filter((order) => !order.finished);
+
+  const groupedOrders = activeOrders.reduce((acc, order) => {
     if (!acc[order.status]) {
       acc[order.status] = [];
     }

@@ -5,6 +5,7 @@ export const theme = {
     primaryLight: "#FF4D5A",
     background: "#F8F9FA",
     surface: "#FFFFFF",
+    darkSurface: "#27272a",
     text: "#1A1A1A",
     textSecondary: "#666666",
     textLight: "#999999",

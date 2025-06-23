@@ -1,16 +1,5 @@
 import React, { useState } from "react";
-import {
-  Flex,
-  Text,
-  Button,
-  TextField,
-  Avatar,
-  Card,
-  Heading,
-  Separator,
-  Box,
-} from "@radix-ui/themes";
-import * as Label from "@radix-ui/react-label";
+import * as S from "./styles";
 import {
   useGetTenantInfoQuery,
   useUpdateTenantInfoMutation,
@@ -137,90 +126,78 @@ export default function EstablishmentInfoEdit() {
 
   if (isLoading) {
     return (
-      <Box
-        style={{
-          padding: "24px",
-          maxWidth: "800px",
-          margin: "0 auto",
-          marginTop: "80px",
-        }}
-      >
-        <Card size="3" style={{ padding: "32px" }}>
-          <Flex direction="column" align="center" gap="4">
-            <Text size="4">Carregando informações...</Text>
-          </Flex>
-        </Card>
-      </Box>
+      <S.Container>
+        <S.StyledCard>
+          <S.Flex direction="column" align="center" gap="16px">
+            <S.Text size="4">Carregando informações...</S.Text>
+          </S.Flex>
+        </S.StyledCard>
+      </S.Container>
     );
   }
 
   if (error) {
     return (
-      <Box
-        style={{
-          padding: "24px",
-          maxWidth: "800px",
-          margin: "0 auto",
-          marginTop: "80px",
-        }}
-      >
-        <Card size="3" style={{ padding: "32px" }}>
-          <Flex direction="column" align="center" gap="4">
-            <Text size="4" color="red">
+      <S.Container>
+        <S.StyledCard>
+          <S.Flex direction="column" align="center" gap="16px">
+            <S.Text size="4" style={{ color: "red" }}>
               Erro ao carregar informações do estabelecimento
-            </Text>
-          </Flex>
-        </Card>
-      </Box>
+            </S.Text>
+          </S.Flex>
+        </S.StyledCard>
+      </S.Container>
     );
   }
 
   return (
-    <Box
-      style={{
-        padding: "24px",
-        maxWidth: "800px",
-        margin: "0 auto",
-        marginTop: "80px",
-      }}
-    >
-      <Card size="3" style={{ padding: "32px", opacity: isEditing ? 1 : 0.8 }}>
-        <Flex direction="column" gap="6">
-          <Flex direction="row" justify="between" align="center">
-            <Flex direction="column" gap="2">
-              <Heading size="6" weight="bold">
+    <S.Container>
+      <S.StyledCard $isEditing={isEditing}>
+        <S.Flex direction="column" gap="24px">
+          <S.Flex direction="column" gap="8px">
+            <S.Flex direction="row" justify="between" align="start">
+              <S.Heading size="6" weight="bold">
                 Configurações do Estabelecimento
-              </Heading>
-              <Text color="gray" size="3">
-                {isEditing
-                  ? "Edite as informações do seu estabelecimento"
-                  : "Visualize as informações do seu estabelecimento"}
-              </Text>
-            </Flex>
-            {!isEditing && (
-              <Button onClick={handleEdit} size="3">
-                Editar
-              </Button>
-            )}
-          </Flex>
+              </S.Heading>
+              <S.Flex align="center" gap="16px">
+                <S.Text weight="medium" size="2">
+                  Aceitando Pedidos
+                </S.Text>
+                <S.SwitchContainer>
+                  <S.SwitchInput />
+                  <S.SwitchSlider />
+                </S.SwitchContainer>
+                {!isEditing && (
+                  <S.Button onClick={handleEdit} size="3">
+                    Editar
+                  </S.Button>
+                )}
+              </S.Flex>
+            </S.Flex>
+            <S.Text color="gray" size="3">
+              {isEditing
+                ? "Edite as informações do seu estabelecimento"
+                : "Visualize as informações do seu estabelecimento"}
+            </S.Text>
+          </S.Flex>
 
-          <Separator size="4" />
+          <S.Separator />
 
           <form onSubmit={handleSubmit}>
-            <Flex direction="column" gap="5">
+            <S.Flex direction="column" gap="20px">
               {/* Informações Básicas */}
-              <Flex direction="column" gap="4">
-                <Heading size="4" weight="medium">
+              <S.Flex direction="column" gap="16px">
+                <S.Heading size="4" weight="medium">
                   Informações Básicas
-                </Heading>
+                </S.Heading>
 
-                <Flex direction="column" gap="2">
-                  <Label.Root htmlFor="name">
-                    <Text weight="medium" size="2">
+                <S.Flex direction="column" gap="8px">
+                  <S.Label htmlFor="name">
+                    <S.Text weight="medium" size="2">
                       Nome do Estabelecimento *
-                    </Text>
-                  </Label.Root>
-                  <TextField.Root
+                    </S.Text>
+                  </S.Label>
+                  <S.TextField
                     id="name"
                     name="name"
                     value={form.name}
@@ -228,261 +205,221 @@ export default function EstablishmentInfoEdit() {
                     required
                     maxLength={255}
                     placeholder="Digite o nome do seu estabelecimento"
-                    size="3"
                     disabled={!isEditing}
                   />
-                </Flex>
+                </S.Flex>
 
-                <Flex direction="column" gap="2">
-                  <Label.Root htmlFor="domain">
-                    <Text weight="medium" size="2">
+                <S.Flex direction="column" gap="8px">
+                  <S.Label htmlFor="domain">
+                    <S.Text weight="medium" size="2">
                       Domínio
-                    </Text>
-                  </Label.Root>
-                  <TextField.Root
+                    </S.Text>
+                  </S.Label>
+                  <S.TextField
                     id="domain"
                     name="domain"
                     value={form.domain}
                     onChange={handleChange}
                     maxLength={255}
                     placeholder="exemplo.com.br"
-                    size="3"
                     disabled={!isEditing}
                   />
-                </Flex>
+                </S.Flex>
 
-                <Flex direction="row" gap="3">
-                  <Flex direction="column" gap="2" style={{ flex: 2 }}>
-                    <Label.Root htmlFor="street">
-                      <Text weight="medium" size="2">
+                <S.Flex direction="row" gap="12px">
+                  <S.Flex direction="column" gap="8px" flex={2}>
+                    <S.Label htmlFor="street">
+                      <S.Text weight="medium" size="2">
                         Rua *
-                      </Text>
-                    </Label.Root>
-                    <TextField.Root
+                      </S.Text>
+                    </S.Label>
+                    <S.TextField
                       id="street"
                       name="street"
                       value={form.street}
                       onChange={handleChange}
                       required
                       placeholder="Rua"
-                      size="3"
                       disabled={!isEditing}
                     />
-                  </Flex>
-                  <Flex direction="column" gap="2" style={{ flex: 1 }}>
-                    <Label.Root htmlFor="number">
-                      <Text weight="medium" size="2">
+                  </S.Flex>
+                  <S.Flex direction="column" gap="8px" flex={1}>
+                    <S.Label htmlFor="number">
+                      <S.Text weight="medium" size="2">
                         Número *
-                      </Text>
-                    </Label.Root>
-                    <TextField.Root
+                      </S.Text>
+                    </S.Label>
+                    <S.TextField
                       id="number"
                       name="number"
                       value={form.number}
                       onChange={handleChange}
                       required
                       placeholder="N°"
-                      size="3"
                       disabled={!isEditing}
                     />
-                  </Flex>
-                  <Flex direction="column" gap="2" style={{ flex: 2 }}>
-                    <Label.Root htmlFor="neighborhood">
-                      <Text weight="medium" size="2">
+                  </S.Flex>
+                  <S.Flex direction="column" gap="8px" flex={2}>
+                    <S.Label htmlFor="neighborhood">
+                      <S.Text weight="medium" size="2">
                         Bairro *
-                      </Text>
-                    </Label.Root>
-                    <TextField.Root
+                      </S.Text>
+                    </S.Label>
+                    <S.TextField
                       id="neighborhood"
                       name="neighborhood"
                       value={form.neighborhood}
                       onChange={handleChange}
                       required
                       placeholder="Bairro"
-                      size="3"
                       disabled={!isEditing}
                     />
-                  </Flex>
-                </Flex>
+                  </S.Flex>
+                </S.Flex>
 
-                <Flex direction="row" gap="3">
-                  <Flex direction="column" gap="2" style={{ flex: 2 }}>
-                    <Label.Root htmlFor="city">
-                      <Text weight="medium" size="2">
+                <S.Flex direction="row" gap="12px">
+                  <S.Flex direction="column" gap="8px" flex={2}>
+                    <S.Label htmlFor="city">
+                      <S.Text weight="medium" size="2">
                         Cidade *
-                      </Text>
-                    </Label.Root>
-                    <TextField.Root
+                      </S.Text>
+                    </S.Label>
+                    <S.TextField
                       id="city"
                       name="city"
                       value={form.city}
                       onChange={handleChange}
                       required
                       placeholder="Cidade"
-                      size="3"
                       disabled={!isEditing}
                     />
-                  </Flex>
-                  <Flex direction="column" gap="2" style={{ flex: 2 }}>
-                    <Label.Root htmlFor="state">
-                      <Text weight="medium" size="2">
+                  </S.Flex>
+                  <S.Flex direction="column" gap="8px" flex={2}>
+                    <S.Label htmlFor="state">
+                      <S.Text weight="medium" size="2">
                         Estado *
-                      </Text>
-                    </Label.Root>
-                    <TextField.Root
+                      </S.Text>
+                    </S.Label>
+                    <S.TextField
                       id="state"
                       name="state"
                       value={form.state}
                       onChange={handleChange}
                       required
                       placeholder="Estado"
-                      size="3"
                       disabled={!isEditing}
                     />
-                  </Flex>
-                </Flex>
+                  </S.Flex>
+                </S.Flex>
 
-                <Flex direction="row" gap="3">
-                  <Flex direction="column" gap="2" style={{ flex: 2 }}>
-                    <Label.Root htmlFor="zip_code">
-                      <Text weight="medium" size="2">
+                <S.Flex direction="row" gap="12px">
+                  <S.Flex direction="column" gap="8px" flex={2}>
+                    <S.Label htmlFor="zip_code">
+                      <S.Text weight="medium" size="2">
                         CEP
-                      </Text>
-                    </Label.Root>
-                    <TextField.Root
+                      </S.Text>
+                    </S.Label>
+                    <S.TextField
                       id="zip_code"
                       name="zip_code"
                       value={form.zip_code}
                       onChange={handleChange}
                       placeholder="CEP"
-                      size="3"
                       disabled={!isEditing}
                     />
-                  </Flex>
-                  <Flex direction="column" gap="2" style={{ flex: 2 }}>
-                    <Label.Root htmlFor="country">
-                      <Text weight="medium" size="2">
+                  </S.Flex>
+                  <S.Flex direction="column" gap="8px" flex={2}>
+                    <S.Label htmlFor="country">
+                      <S.Text weight="medium" size="2">
                         País
-                      </Text>
-                    </Label.Root>
-                    <TextField.Root
+                      </S.Text>
+                    </S.Label>
+                    <S.TextField
                       id="country"
                       name="country"
                       value={form.country}
                       onChange={handleChange}
                       placeholder="País"
-                      size="3"
                       disabled={!isEditing}
                     />
-                  </Flex>
-                </Flex>
-              </Flex>
+                  </S.Flex>
+                </S.Flex>
+              </S.Flex>
 
-              <Separator size="4" />
+              <S.Separator />
 
               {/* Imagens */}
-              <Flex direction="column" gap="4">
-                <Heading size="4" weight="medium">
+              <S.Flex direction="column" gap="16px">
+                <S.Heading size="4" weight="medium">
                   Imagens
-                </Heading>
+                </S.Heading>
 
-                <Flex direction="column" gap="3">
-                  <Label.Root htmlFor="logo">
-                    <Text weight="medium" size="2">
+                <S.Flex direction="column" gap="12px">
+                  <S.Label htmlFor="logo">
+                    <S.Text weight="medium" size="2">
                       Logo do Estabelecimento
-                    </Text>
-                  </Label.Root>
-                  <Flex gap="3" align="center">
-                    <input
+                    </S.Text>
+                  </S.Label>
+                  <S.Flex gap="12px" align="center">
+                    <S.FileInput
                       id="logo"
                       name="logo"
-                      type="file"
                       accept="image/*"
                       onChange={handleChange}
                       disabled={!isEditing}
-                      style={{
-                        padding: "8px 12px",
-                        border: "1px solid var(--gray-7)",
-                        borderRadius: "6px",
-                        fontSize: "14px",
-                        opacity: isEditing ? 1 : 0.5,
-                        cursor: isEditing ? "pointer" : "not-allowed",
-                      }}
                     />
                     {logoPreview && (
-                      <Avatar
-                        src={logoPreview}
-                        fallback="Logo"
-                        size="4"
-                        style={{ border: "2px solid var(--gray-6)" }}
-                      />
+                      <S.Avatar src={logoPreview} alt="Logo preview" />
                     )}
-                  </Flex>
-                </Flex>
+                  </S.Flex>
+                </S.Flex>
 
-                <Flex direction="column" gap="3">
-                  <Label.Root htmlFor="banner">
-                    <Text weight="medium" size="2">
+                <S.Flex direction="column" gap="12px">
+                  <S.Label htmlFor="banner">
+                    <S.Text weight="medium" size="2">
                       Banner do Estabelecimento
-                    </Text>
-                  </Label.Root>
-                  <Flex gap="3" align="center">
-                    <input
+                    </S.Text>
+                  </S.Label>
+                  <S.Flex gap="12px" align="center">
+                    <S.FileInput
                       id="banner"
                       name="banner"
-                      type="file"
                       accept="image/*"
                       onChange={handleChange}
                       disabled={!isEditing}
-                      style={{
-                        padding: "8px 12px",
-                        border: "1px solid var(--gray-7)",
-                        borderRadius: "6px",
-                        fontSize: "14px",
-                        opacity: isEditing ? 1 : 0.5,
-                        cursor: isEditing ? "pointer" : "not-allowed",
-                      }}
                     />
                     {bannerPreview && (
-                      <img
+                      <S.BannerPreview
                         src={bannerPreview}
                         alt="Banner preview"
-                        style={{
-                          width: "120px",
-                          height: "60px",
-                          objectFit: "cover",
-                          borderRadius: "6px",
-                          border: "2px solid var(--gray-6)",
-                        }}
                       />
                     )}
-                  </Flex>
-                </Flex>
-              </Flex>
+                  </S.Flex>
+                </S.Flex>
+              </S.Flex>
 
-              <Separator size="4" />
+              <S.Separator />
 
               {/* Botões */}
               {isEditing && (
-                <Flex gap="3" justify="end">
-                  <Button
+                <S.Flex gap="12px" justify="end">
+                  <S.Button
                     type="button"
                     variant="soft"
-                    size="3"
                     onClick={handleCancel}
                     disabled={isUpdating}
                   >
                     Cancelar
-                  </Button>
-                  <Button type="submit" size="3" disabled={isUpdating}>
+                  </S.Button>
+                  <S.Button type="submit" disabled={isUpdating}>
                     {isUpdating ? "Salvando..." : "Salvar Alterações"}
-                  </Button>
-                </Flex>
+                  </S.Button>
+                </S.Flex>
               )}
-            </Flex>
+            </S.Flex>
           </form>
-        </Flex>
-      </Card>
-    </Box>
+        </S.Flex>
+      </S.StyledCard>
+    </S.Container>
   );
 }

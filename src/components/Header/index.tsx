@@ -42,6 +42,9 @@ export function Header() {
         </S.Logo>
         {/* Desktop Nav */}
         <S.Nav style={{ display: "none" }} className="desktop-nav">
+          <S.NavLink as={Link} to="/dashboard">
+            Dashboard
+          </S.NavLink>
           <S.NavLink as={Link} to="/pdv">
             PDV
           </S.NavLink>
@@ -74,6 +77,13 @@ export function Header() {
         </S.Hamburger>
         {/* Mobile Dropdown Menu */}
         <S.MobileMenu open={mobileMenuOpen} ref={mobileMenuRef}>
+          <S.MobileNavLink
+            as={Link}
+            to="/dashboard"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Dashboard
+          </S.MobileNavLink>
           <S.MobileNavLink
             as={Link}
             to="/pdv"

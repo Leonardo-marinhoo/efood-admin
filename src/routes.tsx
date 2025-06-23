@@ -6,6 +6,7 @@ import Categories from "./components/Categories";
 import Orders from "./components/Orders";
 import PDV from "./components/PDV";
 import EstablishmentInfoEdit from "./pages/EstablishmentInfoEdit";
+import Dashboard from "./pages/Dashboard";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
@@ -54,8 +55,20 @@ export function Routes() {
         }
       />
       <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
         path="/establishment-info-edit"
-        element={<EstablishmentInfoEdit />}
+        element={
+          <ProtectedRoute>
+            <EstablishmentInfoEdit />
+          </ProtectedRoute>
+        }
       />
       <Route path="/" element={<Navigate to="/pdv" replace />} />
     </RouterRoutes>

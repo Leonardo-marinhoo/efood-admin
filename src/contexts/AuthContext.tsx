@@ -1,6 +1,6 @@
-import { createContext, useContext, useState } from 'react';
-import type { ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { createContext, useContext, useState } from "react";
+import type { ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 
 interface User {
   id: string;
@@ -22,38 +22,41 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = async (email: string, password: string) => {
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/tenant/login`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Accept': 'application/json',
-        },
-        body: JSON.stringify({ email, password }),
-      });
+      const response = await fetch(
+        `${import.meta.env.VITE_API_BASE_URL}/tenant/login`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({ email, password }),
+        }
+      );
 
       if (!response.ok) {
-        throw new Error('Falha na autenticação');
+        throw new Error("Falha na autenticação");
       }
 
       const data = await response.json();
-      localStorage.setItem('token', data.token);
-      
+      localStorage.setItem("token", data.token);
+
       setUser({
         id: data.user.id,
         email: data.user.email,
-        name: data.user.name
+        name: data.user.name,
       });
-      
-      navigate('/pdv');
+
+      navigate("/pdv");
     } catch (error) {
-      throw new Error('Falha na autenticação');
+      throw new Error("Falha na autenticação");
     }
   };
 
   const signOut = () => {
-    localStorage.removeItem('token');
+    localStorage.removeItem("token");
     setUser(null);
-    navigate('/login');
+    navigate("/login");
   };
 
   return (
@@ -66,7 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 export function useAuth() {
   const context = useContext(AuthContext);
   if (context === undefined) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
-} 
+}

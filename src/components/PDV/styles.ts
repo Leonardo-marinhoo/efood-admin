@@ -1,5 +1,5 @@
-import styled from 'styled-components';
-import { theme } from '../../styles/theme';
+import styled from "styled-components";
+import { theme } from "../../styles/theme";
 
 const Container = styled.div`
   max-width: 1600px;
@@ -47,7 +47,7 @@ const ProductsGrid = styled.div`
   &::-webkit-scrollbar-thumb {
     background: ${theme.colors.border};
     border-radius: ${theme.borderRadius.sm};
-    
+
     &:hover {
       background: ${theme.colors.textLight};
     }
@@ -130,7 +130,7 @@ const CartItems = styled.div`
   &::-webkit-scrollbar-thumb {
     background: ${theme.colors.border};
     border-radius: ${theme.borderRadius.sm};
-    
+
     &:hover {
       background: ${theme.colors.textLight};
     }
@@ -143,6 +143,14 @@ const CartItem = styled.div`
   align-items: center;
   padding: ${theme.spacing.sm} 0;
   border-bottom: 1px solid ${theme.colors.border};
+  gap: ${theme.spacing.md};
+`;
+
+const CartItemThumbnail = styled.img`
+  width: 48px;
+  height: 48px;
+  border-radius: ${theme.borderRadius.md};
+  object-fit: cover;
 `;
 
 const CartItemInfo = styled.div`
@@ -301,6 +309,50 @@ const ErrorMessage = styled.div`
   border-radius: ${theme.borderRadius.sm};
 `;
 
+export const CategoriesNav = styled.nav`
+  display: flex;
+  gap: ${theme.spacing.md};
+  margin-bottom: ${theme.spacing.lg};
+  overflow-x: auto;
+  padding-bottom: ${theme.spacing.sm};
+  border-bottom: 2px solid ${theme.colors.border};
+  background: ${theme.colors.background};
+`;
+
+export const CategoryButton = styled.button<{ active?: boolean }>`
+  display: flex;
+  align-items: center;
+  gap: ${theme.spacing.xs};
+  background: ${({ active }) =>
+    active ? theme.colors.primary : "transparent"};
+  color: ${({ active }) => (active ? "white" : theme.colors.text)};
+  border: none;
+  border-radius: ${theme.borderRadius.md};
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  outline: none;
+  min-width: 120px;
+  box-shadow: ${({ active }) => (active ? theme.shadows.sm : "none")};
+
+  &:hover {
+    background: ${({ active }) =>
+      active ? theme.colors.primaryDark : theme.colors.surface};
+    color: ${({ active }) => (active ? "white" : theme.colors.primary)};
+  }
+
+  img {
+    width: 24px;
+    height: 24px;
+    object-fit: contain;
+    margin-right: ${theme.spacing.xs};
+    border-radius: 50%;
+    background: #fff;
+  }
+`;
+
 export {
   Container,
   ProductsGrid,
@@ -312,6 +364,7 @@ export {
   CartTitle,
   CartItems,
   CartItem,
+  CartItemThumbnail,
   CartItemInfo,
   CartItemName,
   CartItemPrice,
@@ -325,4 +378,4 @@ export {
   TextArea,
   SubmitButton,
   ErrorMessage,
-}; 
+};

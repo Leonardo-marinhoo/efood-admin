@@ -18,6 +18,7 @@ export type OrderItemProduct = {
     created_at: string;
     updated_at: string;
   };
+  note: string;
 };
 
 export type OrderItem = {
@@ -46,6 +47,7 @@ export type Order = {
   notes: string;
   created_at: string;
   updated_at: string;
+  finished: boolean | number;
   items: OrderItem[];
 };
 

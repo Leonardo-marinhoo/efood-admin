@@ -1,5 +1,4 @@
-import { createGlobalStyle } from 'styled-components';
-import { theme } from './theme';
+import { createGlobalStyle } from "styled-components";
 
 export const GlobalStyle = createGlobalStyle`
   * {
@@ -13,30 +12,29 @@ export const GlobalStyle = createGlobalStyle`
   }
 
   body {
-    font-family: ${theme.typography.fontFamily};
-    background-color: ${theme.colors.background};
-    color: ${theme.colors.text};
+    background-color: ${(props) => props.theme.colors.background};
+    color: ${(props) => props.theme.colors.text};
+    font-family: ${(props) => props.theme.typography.fontFamily};
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  button {
-    font-family: ${theme.typography.fontFamily};
+  button, input, textarea {
+    font-family: ${(props) => props.theme.typography.fontFamily};
   }
 
   input, textarea, select {
-    font-family: ${theme.typography.fontFamily};
-    font-size: ${theme.typography.fontSize.md};
+    font-size: ${(props) => props.theme.typography.fontSize.md};
   }
 
   a {
-    color: ${theme.colors.primary};
+    color: ${(props) => props.theme.colors.primary};
     text-decoration: none;
-    transition: color ${theme.transitions.default};
+    transition: color ${(props) => props.theme.transitions.default};
 
     &:hover {
-      color: ${theme.colors.primaryDark};
+      color: ${(props) => props.theme.colors.primaryDark};
     }
   }
 
@@ -46,16 +44,16 @@ export const GlobalStyle = createGlobalStyle`
   }
 
   ::-webkit-scrollbar-track {
-    background: ${theme.colors.background};
-    border-radius: ${theme.borderRadius.sm};
+    background: ${(props) => props.theme.colors.background};
+    border-radius: ${(props) => props.theme.borderRadius.sm};
   }
 
   ::-webkit-scrollbar-thumb {
-    background: ${theme.colors.border};
-    border-radius: ${theme.borderRadius.sm};
+    background: ${(props) => props.theme.colors.border};
+    border-radius: ${(props) => props.theme.borderRadius.sm};
     
     &:hover {
-      background: ${theme.colors.textLight};
+      background: ${(props) => props.theme.colors.textLight};
     }
   }
 
@@ -66,7 +64,7 @@ export const GlobalStyle = createGlobalStyle`
 
   /* Show outline for keyboard focus */
   :focus-visible {
-    outline: 2px solid ${theme.colors.primary};
+    outline: 2px solid ${(props) => props.theme.colors.primary};
     outline-offset: 2px;
   }
-`; 
+`;
