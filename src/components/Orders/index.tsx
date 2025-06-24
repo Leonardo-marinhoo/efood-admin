@@ -11,21 +11,6 @@ import { FaWhatsapp } from "react-icons/fa";
 
 const notificationSound = new Audio("/notification.mp3");
 
-const getStatusColor = (status: string) => {
-  switch (status) {
-    case "pending":
-      return theme.colors.warning;
-    case "processing":
-      return theme.colors.primary;
-    case "completed":
-      return theme.colors.success;
-    case "cancelled":
-      return theme.colors.error;
-    default:
-      return theme.colors.text;
-  }
-};
-
 const getStatusLabel = (status: string) => {
   switch (status) {
     case "pending":

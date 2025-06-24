@@ -46,8 +46,6 @@ const Label = S.Label;
 
 const Input = S.Input;
 
-const Select = S.Select;
-
 const TextArea = S.TextArea;
 
 const SubmitButton = S.SubmitButton;
