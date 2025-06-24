@@ -168,40 +168,47 @@ export default function Orders() {
                   </div>
                   <S.OrderInfo>
                     <div>
-                      <strong>Cliente:</strong> {order.delivery_name}
+                      <strong>Cliente:</strong>{" "}
+                      {order.table_session_id
+                        ? order.table_session?.table
+                        : order.delivery_name}
                     </div>
-                    <div>
-                      <strong>Endereço:</strong> {order.delivery_address}
-                    </div>
-                    <div>
-                      <strong>Telefone:</strong> {order.delivery_phone}
-                      {order.delivery_phone && (
-                        <button
-                          style={{
-                            marginLeft: "0.5rem",
-                            background: "none",
-                            border: "none",
-                            cursor: "pointer",
-                            padding: 0,
-                            display: "inline-flex",
-                            alignItems: "center",
-                          }}
-                          title="Abrir WhatsApp"
-                          onClick={() => {
-                            const phone = order.delivery_phone?.replace(
-                              /\D/g,
-                              ""
-                            );
-                            window.open(`https://wa.me/${phone}`, "_blank");
-                          }}
-                        >
-                          <FaWhatsapp size={20} color="#25D366" />
-                        </button>
-                      )}
-                    </div>
-                    <div>
-                      <strong>Pagamento:</strong> {order.payment_method}
-                    </div>
+                    {!order.table_session_id && (
+                      <>
+                        <div>
+                          <strong>Endereço:</strong> {order.delivery_address}
+                        </div>
+                        <div>
+                          <strong>Telefone:</strong> {order.delivery_phone}
+                          {order.delivery_phone && (
+                            <button
+                              style={{
+                                marginLeft: "0.5rem",
+                                background: "none",
+                                border: "none",
+                                cursor: "pointer",
+                                padding: 0,
+                                display: "inline-flex",
+                                alignItems: "center",
+                              }}
+                              title="Abrir WhatsApp"
+                              onClick={() => {
+                                const phone = order.delivery_phone?.replace(
+                                  /\D/g,
+                                  ""
+                                );
+                                window.open(`https://wa.me/${phone}`, "_blank");
+                              }}
+                            >
+                              <FaWhatsapp size={20} color="#25D366" />
+                            </button>
+                          )}
+                        </div>
+                        <div>
+                          <strong>Pagamento:</strong> {order.payment_method}
+                        </div>
+                      </>
+                    )}
                   </S.OrderInfo>
                   <S.OrderItems>
                     <strong>Itens:</strong>
