@@ -1,43 +1,54 @@
-import { useState } from 'react';
-import * as S from './styles';
-import type { CreateTenantType } from '../../../types';
+import { useState } from "react";
+import * as S from "./styles";
+import type { CreateTenantType } from "../../../types";
 
 interface CreateTenantFormProps {
   onSubmit: (data: FormData) => Promise<void>;
   onCancel: () => void;
 }
 
-
-
-export function CreateTenantForm({ onSubmit, onCancel }: CreateTenantFormProps) {
+export function CreateTenantForm({
+  onSubmit,
+  onCancel,
+}: CreateTenantFormProps) {
   const [formData, setFormData] = useState<CreateTenantType>({
-    name: '',
-    domain: '',
-    owner_name: '',
-    owner_email: '',
-    owner_password: '',
+    name: "",
+    domain: "",
+    owner_name: "",
+    owner_email: "",
+    owner_password: "",
+    street: "",
+    number: "",
+    neighborhood: "",
+    city: "",
+    state: "",
   });
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setIsLoading(true);
 
     try {
       const formDataToSend = new FormData();
-      formDataToSend.append('name', formData.name);
-      formDataToSend.append('domain', formData.domain);
-      formDataToSend.append('owner_name', formData.owner_name);
-      formDataToSend.append('owner_email', formData.owner_email);
-      formDataToSend.append('owner_password', formData.owner_password);
-      
+      formDataToSend.append("name", formData.name);
+      formDataToSend.append("domain", formData.domain);
+      formDataToSend.append("owner_name", formData.owner_name);
+      formDataToSend.append("owner_email", formData.owner_email);
+      formDataToSend.append("owner_password", formData.owner_password);
+      formDataToSend.append("street", formData.street);
+      formDataToSend.append("number", formData.number);
+      formDataToSend.append("neighborhood", formData.neighborhood);
+      formDataToSend.append("city", formData.city);
+      formDataToSend.append("state", formData.state);
+
       if (formData.logo) {
-        formDataToSend.append('logo', formData.logo);
+        formDataToSend.append("logo", formData.logo);
       }
       if (formData.banner) {
-        formDataToSend.append('banner', formData.banner);
+        formDataToSend.append("banner", formData.banner);
       }
 
       await onSubmit(formDataToSend);
@@ -46,7 +57,7 @@ export function CreateTenantForm({ onSubmit, onCancel }: CreateTenantFormProps) 
       if (error instanceof Error) {
         setError(error.message);
       } else {
-        setError('Erro ao criar cliente. Tente novamente.');
+        setError("Erro ao criar cliente. Tente novamente.");
       }
     } finally {
       setIsLoading(false);
@@ -55,7 +66,7 @@ export function CreateTenantForm({ onSubmit, onCancel }: CreateTenantFormProps) 
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, files } = e.target;
-    
+
     if (files && files[0]) {
       setFormData((prev) => ({ ...prev, [name]: files[0] }));
     } else {
@@ -128,9 +139,69 @@ export function CreateTenantForm({ onSubmit, onCancel }: CreateTenantFormProps) 
       </S.FormGroup>
 
       <S.FormGroup>
+        <S.Label htmlFor="street">Rua *</S.Label>
+        <S.Input
+          id="street"
+          name="street"
+          value={formData.street}
+          onChange={handleChange}
+          required
+          placeholder="Digite a rua"
+        />
+      </S.FormGroup>
+
+      <S.FormGroup>
+        <S.Label htmlFor="number">Número *</S.Label>
+        <S.Input
+          id="number"
+          name="number"
+          value={formData.number}
+          onChange={handleChange}
+          required
+          placeholder="Digite o número"
+        />
+      </S.FormGroup>
+
+      <S.FormGroup>
+        <S.Label htmlFor="neighborhood">Bairro *</S.Label>
+        <S.Input
+          id="neighborhood"
+          name="neighborhood"
+          value={formData.neighborhood}
+          onChange={handleChange}
+          required
+          placeholder="Digite o bairro"
+        />
+      </S.FormGroup>
+
+      <S.FormGroup>
+        <S.Label htmlFor="city">Cidade *</S.Label>
+        <S.Input
+          id="city"
+          name="city"
+          value={formData.city}
+          onChange={handleChange}
+          required
+          placeholder="Digite a cidade"
+        />
+      </S.FormGroup>
+
+      <S.FormGroup>
+        <S.Label htmlFor="state">Estado *</S.Label>
+        <S.Input
+          id="state"
+          name="state"
+          value={formData.state}
+          onChange={handleChange}
+          required
+          placeholder="Digite o estado"
+        />
+      </S.FormGroup>
+
+      <S.FormGroup>
         <S.Label htmlFor="logo">Logo (opcional)</S.Label>
         <S.FileInputLabel htmlFor="logo">
-          {formData.logo ? 'Alterar logo' : 'Selecionar logo'}
+          {formData.logo ? "Alterar logo" : "Selecionar logo"}
           <S.FileInput
             id="logo"
             name="logo"
@@ -145,7 +216,7 @@ export function CreateTenantForm({ onSubmit, onCancel }: CreateTenantFormProps) 
       <S.FormGroup>
         <S.Label htmlFor="banner">Banner (opcional)</S.Label>
         <S.FileInputLabel htmlFor="banner">
-          {formData.banner ? 'Alterar banner' : 'Selecionar banner'}
+          {formData.banner ? "Alterar banner" : "Selecionar banner"}
           <S.FileInput
             id="banner"
             name="banner"
@@ -164,9 +235,9 @@ export function CreateTenantForm({ onSubmit, onCancel }: CreateTenantFormProps) 
           Cancelar
         </S.Button>
         <S.Button type="submit" disabled={isLoading}>
-          {isLoading ? 'Criando...' : 'Criar Cliente'}
+          {isLoading ? "Criando..." : "Criar Cliente"}
         </S.Button>
       </S.ButtonGroup>
     </S.Form>
   );
-} 
+}
