@@ -41,6 +41,13 @@ const getStatusLabel = (status: string) => {
   }
 };
 
+// Enum para tipos de impressão
+const PrintType = {
+  DINEIN: "COMANDA",
+  DELIVERY: "DELIVERY",
+  // Adicione outros tipos se necessário
+} as const;
+
 export default function Orders() {
   const { data: orders = [], isLoading, refetch } = useGetOrdersQuery();
   const [updateOrderStatus] = useUpdateOrderStatusMutation();
@@ -104,6 +111,31 @@ export default function Orders() {
     });
   };
 
+  // Função para imprimir pedido
+  const handlePrintOrder = async (order: Order) => {
+    const payload = {
+      mesa: order.table_session?.table || order.delivery_name,
+      tipo: order.type === "dinein" ? PrintType.DINEIN : order.type,
+      items: order.items.map((item) => {
+        const obj: any = {
+          nome: item.product.name,
+          quantidade: item.quantity,
+        };
+        if (item.note) obj.note = item.note;
+        return obj;
+      }),
+    };
+    try {
+      await fetch("http://localhost:5169/print", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+    } catch (err) {
+      alert("Erro ao enviar para impressora");
+    }
+  };
+
   const activeOrders = orders.filter((order) => !order.finished);
 
   const groupedOrders = activeOrders.reduce((acc, order) => {
@@ -126,82 +158,119 @@ export default function Orders() {
       <S.KanbanBoard>
         {statuses.map((status) => (
           <S.Column key={status}>
-            <S.ColumnTitle style={{ color: getStatusColor(status) }}>
+            <S.StatusHeader status={status}>
               {getStatusLabel(status)} ({groupedOrders[status]?.length || 0})
-            </S.ColumnTitle>
-            {groupedOrders[status]?.map((order) => (
-              <S.OrderCard key={order.id}>
-                <S.OrderHeader>
-                  <S.OrderId>#{order.id}</S.OrderId>
-                  <S.OrderTotal>R$ {order.total_amount}</S.OrderTotal>
-                </S.OrderHeader>
-                <S.OrderInfo>
-                  <div>
-                    <strong>Cliente:</strong> {order.delivery_name}
+            </S.StatusHeader>
+            <S.OrderListWrapper>
+              {groupedOrders[status]?.map((order) => (
+                <S.OrderCard key={order.id}>
+                  <S.OrderHeader>
+                    <S.OrderId>#{order.id}</S.OrderId>
+                    <S.OrderTotal>R$ {order.total_amount}</S.OrderTotal>
+                  </S.OrderHeader>
+                  <div
+                    style={{
+                      margin: "4px 0 8px 0",
+                      fontWeight: 500,
+                      color: "#666",
+                    }}
+                  >
+                    Tipo:{" "}
+                    {order.type === "dinein"
+                      ? "Comanda"
+                      : order.type === "delivery"
+                      ? "Delivery"
+                      : order.type}
                   </div>
-                  <div>
-                    <strong>Endereço:</strong> {order.delivery_address}
-                  </div>
-                  <div>
-                    <strong>Telefone:</strong> {order.delivery_phone}
-                    {order.delivery_phone && (
-                      <button
-                        style={{
-                          marginLeft: "0.5rem",
-                          background: "none",
-                          border: "none",
-                          cursor: "pointer",
-                          padding: 0,
-                          display: "inline-flex",
-                          alignItems: "center",
-                        }}
-                        title="Abrir WhatsApp"
-                        onClick={() => {
-                          const phone = order.delivery_phone.replace(/\D/g, "");
-                          window.open(`https://wa.me/${phone}`, "_blank");
-                        }}
-                      >
-                        <FaWhatsapp size={20} color="#25D366" />
-                      </button>
-                    )}
-                  </div>
-                  <div>
-                    <strong>Pagamento:</strong> {order.payment_method}
-                  </div>
-                </S.OrderInfo>
-                <S.OrderItems>
-                  <strong>Itens:</strong>
+                  <S.OrderInfo>
+                    <div>
+                      <strong>Cliente:</strong> {order.delivery_name}
+                    </div>
+                    <div>
+                      <strong>Endereço:</strong> {order.delivery_address}
+                    </div>
+                    <div>
+                      <strong>Telefone:</strong> {order.delivery_phone}
+                      {order.delivery_phone && (
+                        <button
+                          style={{
+                            marginLeft: "0.5rem",
+                            background: "none",
+                            border: "none",
+                            cursor: "pointer",
+                            padding: 0,
+                            display: "inline-flex",
+                            alignItems: "center",
+                          }}
+                          title="Abrir WhatsApp"
+                          onClick={() => {
+                            const phone = order.delivery_phone?.replace(
+                              /\D/g,
+                              ""
+                            );
+                            window.open(`https://wa.me/${phone}`, "_blank");
+                          }}
+                        >
+                          <FaWhatsapp size={20} color="#25D366" />
+                        </button>
+                      )}
+                    </div>
+                    <div>
+                      <strong>Pagamento:</strong> {order.payment_method}
+                    </div>
+                  </S.OrderInfo>
+                  <S.OrderItems>
+                    <strong>Itens:</strong>
 
-                  {order.items.map((item) => (
-                    <S.OrderItem key={item.id}>
-                      <S.ItemThumbnail src={item.product.thumbnail} />
-                      <S.ItemDetails>
-                        <span>
-                          {item.quantity}x <strong>{item.product.name}</strong>
-                        </span>
-                        <span>{item.note}</span>
-                      </S.ItemDetails>
-                    </S.OrderItem>
-                  ))}
-                </S.OrderItems>
-                <S.StatusSelect
-                  value={order.status}
-                  onChange={(e) => handleStatusChange(order, e.target.value)}
-                >
-                  {statuses.map((status) => (
-                    <option key={status} value={status}>
-                      {getStatusLabel(status)}
-                    </option>
-                  ))}
-                </S.StatusSelect>
-                {order.status === "completed" ||
-                order.status === "cancelled" ? (
-                  <S.FinishBtn onClick={() => handleFinishOrder(order)}>
-                    Finalizar
-                  </S.FinishBtn>
-                ) : null}
-              </S.OrderCard>
-            ))}
+                    {order.items.map((item) => (
+                      <S.OrderItem key={item.id}>
+                        <S.ItemThumbnail src={item.product.thumbnail} />
+                        <S.ItemDetails>
+                          <span>
+                            {item.quantity}x{" "}
+                            <strong>{item.product.name}</strong>
+                          </span>
+                          <span>{item.note}</span>
+                        </S.ItemDetails>
+                      </S.OrderItem>
+                    ))}
+                  </S.OrderItems>
+                  <S.StatusSelect
+                    value={order.status}
+                    onChange={(e) => handleStatusChange(order, e.target.value)}
+                  >
+                    {statuses.map((status) => (
+                      <option key={status} value={status}>
+                        {getStatusLabel(status)}
+                      </option>
+                    ))}
+                  </S.StatusSelect>
+                  {/* Botão de imprimir */}
+                  <button
+                    style={{
+                      marginTop: "0.75rem",
+                      width: "100%",
+                      background: "#222",
+                      color: "#fff",
+                      border: "none",
+                      borderRadius: 6,
+                      padding: "0.5rem",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                    }}
+                    onClick={() => handlePrintOrder(order)}
+                  >
+                    Imprimir
+                  </button>
+                  {order.status === "completed" ||
+                  order.status === "cancelled" ? (
+                    <S.FinishBtn onClick={() => handleFinishOrder(order)}>
+                      Finalizar
+                    </S.FinishBtn>
+                  ) : null}
+                </S.OrderCard>
+              ))}
+            </S.OrderListWrapper>
           </S.Column>
         ))}
       </S.KanbanBoard>

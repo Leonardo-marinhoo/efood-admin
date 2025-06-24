@@ -27,7 +27,6 @@ const KanbanBoard = styled.div`
 const Column = styled.div`
   background: ${theme.colors.surface};
   border-radius: ${theme.borderRadius.md};
-  padding: ${theme.spacing.md};
   min-height: 500px;
   box-shadow: ${theme.shadows.sm};
 `;
@@ -135,6 +134,40 @@ export const FinishBtn = styled.button`
   width: 100%;
   height: 1.5rem;
   background: ${theme.colors.success};
+`;
+
+export const StatusHeader = styled.div<{
+  status: string;
+}>`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px 16px 0 0;
+  padding: 16px 0 8px 0;
+  margin-bottom: 16px;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: bold;
+  background: ${({ status, theme }) => {
+    switch (status) {
+      case "pending":
+        return theme.colors.warning;
+      case "processing":
+        return theme.colors.primary;
+      case "completed":
+        return theme.colors.success;
+      case "cancelled":
+        return theme.colors.error;
+      default:
+        return theme.colors.textSecondary;
+    }
+  }};
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+`;
+
+export const OrderListWrapper = styled.div`
+  padding: ${theme.spacing.md};
 `;
 
 export {

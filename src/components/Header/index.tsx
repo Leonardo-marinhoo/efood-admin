@@ -57,6 +57,9 @@ export function Header() {
           <S.NavLink as={Link} to="/orders">
             Pedidos
           </S.NavLink>
+          <S.NavLink as={Link} to="/comandas">
+            Comandas
+          </S.NavLink>
           <S.NavLink as={Link} to="/establishment-info-edit">
             Estabelecimento
           </S.NavLink>
@@ -111,6 +114,13 @@ export function Header() {
             onClick={() => setMobileMenuOpen(false)}
           >
             Pedidos
+          </S.MobileNavLink>
+          <S.MobileNavLink
+            as={Link}
+            to="/comandas"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Comandas
           </S.MobileNavLink>
           <S.MobileNavLink
             as={Link}

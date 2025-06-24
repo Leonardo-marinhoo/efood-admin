@@ -7,6 +7,7 @@ import Orders from "./components/Orders";
 import PDV from "./components/PDV";
 import EstablishmentInfoEdit from "./pages/EstablishmentInfoEdit";
 import Dashboard from "./pages/Dashboard";
+import TableSessions from "./pages/TableSessions";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user } = useAuth();
@@ -67,6 +68,14 @@ export function Routes() {
         element={
           <ProtectedRoute>
             <EstablishmentInfoEdit />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/comandas"
+        element={
+          <ProtectedRoute>
+            <TableSessions />
           </ProtectedRoute>
         }
       />

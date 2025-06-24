@@ -1,5 +1,6 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
 import { baseQuery } from "./baseApi";
+import type { TableSession } from "./tableSessionsApi";
 
 export type OrderItemProduct = {
   id: number;
@@ -40,26 +41,27 @@ export type Order = {
   user_id: number | null;
   status: string;
   total_amount: string;
-  payment_method: string;
-  delivery_name: string;
-  delivery_address: string;
-  delivery_phone: string;
-  notes: string;
+  payment_method: string | null;
+  delivery_name: string | null;
+  delivery_address: string | null;
+  delivery_phone: string | null;
+  notes: string | null;
   created_at: string;
   updated_at: string;
   finished: boolean | number;
   items: OrderItem[];
+  type: string;
+  table_session_id?: number;
+  table_session?: TableSession;
 };
 
 export type CreateOrderRequest = {
-  payment_method: string;
-  delivery_name: string;
-  delivery_address: string;
-  delivery_phone: string;
+  table: string;
   notes?: string;
   items: {
     product_id: number;
     quantity: number;
+    note?: string;
   }[];
 };
 

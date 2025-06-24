@@ -148,10 +148,7 @@ export default function PDV() {
   const [modalQuantity, setModalQuantity] = useState(1);
 
   const [formData, setFormData] = useState({
-    payment_method: "pix",
-    delivery_name: "",
-    delivery_address: "",
-    delivery_phone: "",
+    table: "",
     notes: "",
   });
 
@@ -204,10 +201,7 @@ export default function PDV() {
       await createOrder(orderData).unwrap();
       setCart([]);
       setFormData({
-        payment_method: "pix",
-        delivery_name: "",
-        delivery_address: "",
-        delivery_phone: "",
+        table: "",
         notes: "",
       });
     } catch {
@@ -361,51 +355,14 @@ export default function PDV() {
         ) : (
           <form onSubmit={handleSubmit}>
             <FormGroup>
-              <Label>Nome do Cliente</Label>
+              <Label>Nome da comanda / Mesa</Label>
               <Input
                 type="text"
-                name="delivery_name"
-                value={formData.delivery_name}
+                name="table"
+                value={formData.table}
                 onChange={handleInputChange}
                 required
               />
-            </FormGroup>
-
-            <FormGroup>
-              <Label>Endereço de Entrega</Label>
-              <Input
-                type="text"
-                name="delivery_address"
-                value={formData.delivery_address}
-                onChange={handleInputChange}
-                required
-              />
-            </FormGroup>
-
-            <FormGroup>
-              <Label>Telefone</Label>
-              <Input
-                type="tel"
-                name="delivery_phone"
-                value={formData.delivery_phone}
-                onChange={handleInputChange}
-                required
-              />
-            </FormGroup>
-
-            <FormGroup>
-              <Label>Método de Pagamento</Label>
-              <Select
-                name="payment_method"
-                value={formData.payment_method}
-                onChange={handleInputChange}
-                required
-              >
-                <option value="pix">PIX</option>
-                <option value="credit_card">Cartão de Crédito</option>
-                <option value="debit_card">Cartão de Débito</option>
-                <option value="cash">Dinheiro</option>
-              </Select>
             </FormGroup>
 
             <FormGroup>
@@ -414,7 +371,7 @@ export default function PDV() {
                 name="notes"
                 value={formData.notes}
                 onChange={handleInputChange}
-                placeholder="Ex: Chamar no interfone, não tocar a campainha, etc."
+                placeholder="Ex: servir refrigerante somente com o lanche."
               />
             </FormGroup>
 
