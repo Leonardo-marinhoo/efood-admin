@@ -9,7 +9,9 @@ const Container = styled.div`
   display: grid;
   grid-template-columns: 1fr 400px;
   gap: ${theme.spacing.lg};
-  height: calc(100vh - 80px);
+  height: calc(100dvh - 80px);
+  max-height: 100dvh;
+  overflow: hidden;
 
   @media (max-width: 600px) {
     display: flex;
@@ -20,13 +22,22 @@ const Container = styled.div`
   }
 `;
 
+export const ProductsContainer = styled.div`
+  display: grid;
+  grid-template-columns: 1/2;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+`;
+
 const ProductsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: ${theme.spacing.md};
-  overflow-y: auto;
   padding-right: ${theme.spacing.md};
   height: 100%;
+  overflow-y: auto;
+  padding-bottom: 1rem;
 
   @media (max-width: 600px) {
     grid-template-columns: 1fr;
@@ -102,6 +113,9 @@ const CartContainer = styled.div`
   height: 100%;
   display: flex;
   flex-direction: column;
+  /* position: fixed;
+  right: 2rem;
+  width: 25vw; */
 `;
 
 const CartTitle = styled.h2`

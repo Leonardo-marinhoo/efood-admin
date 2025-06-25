@@ -265,7 +265,7 @@ export default function PDV() {
 
   return (
     <Container>
-      <div style={{ gridColumn: "1/2", width: "100%" }}>
+      <S.ProductsContainer>
         <CategoriesNav>
           <CategoryButton
             active={selectedCategory === null}
@@ -298,7 +298,7 @@ export default function PDV() {
             </ProductCard>
           ))}
         </ProductsGrid>
-      </div>
+      </S.ProductsContainer>
 
       <CartContainer>
         <CartTitle>Carrinho</CartTitle>
