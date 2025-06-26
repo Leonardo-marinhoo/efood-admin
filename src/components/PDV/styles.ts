@@ -5,7 +5,7 @@ const Container = styled.div`
   width: 100%;
   margin: 0 auto;
   padding: ${theme.spacing.lg};
-  padding-top: calc(80px + ${theme.spacing.lg});
+  padding-top: ${theme.contentPaddingTop}px;
   display: grid;
   grid-template-columns: 1fr 400px;
   gap: ${theme.spacing.lg};
@@ -19,6 +19,7 @@ const Container = styled.div`
     padding: ${theme.spacing.sm};
     height: auto;
     gap: ${theme.spacing.md};
+    padding-top: ${theme.contentPaddingTop}px;
   }
 `;
 
