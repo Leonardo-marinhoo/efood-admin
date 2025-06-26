@@ -1,5 +1,5 @@
-import styled from 'styled-components';
-import { theme } from '../../styles/theme';
+import styled from "styled-components";
+import { theme } from "../../styles/theme";
 
 const HeaderContainer = styled.header`
   background: ${theme.colors.surface};
@@ -12,7 +12,7 @@ const HeaderContainer = styled.header`
   z-index: 1000;
 
   @media (max-width: 600px) {
-    padding: ${theme.spacing.sm} ${theme.spacing.sm};
+    padding: ${theme.spacing.sm} 0;
   }
 `;
 
@@ -142,7 +142,7 @@ const MobileMenu = styled.div<{ open: boolean }>`
   display: none;
 
   @media (max-width: 600px) {
-    display: ${({ open }) => (open ? 'flex' : 'none')};
+    display: ${({ open }) => (open ? "flex" : "none")};
     flex-direction: column;
     position: absolute;
     top: 100%;
@@ -168,7 +168,8 @@ const MobileNavLink = styled.a`
   width: 100%;
   text-align: left;
 
-  &:hover, &.active {
+  &:hover,
+  &.active {
     background: ${theme.colors.background};
     color: ${theme.colors.primary};
   }
@@ -186,4 +187,4 @@ export {
   HamburgerLines,
   MobileMenu,
   MobileNavLink,
-}; 
+};

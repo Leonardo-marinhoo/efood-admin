@@ -5,7 +5,7 @@ export const Container = styled.div`
   max-width: 1600px;
   margin: 0 auto;
   padding: ${theme.spacing.lg};
-  padding-top: calc(80px + ${theme.spacing.lg});
+  padding-top: ${theme.contentPaddingTop}px;
 `;
 
 export const Title = styled.h1`

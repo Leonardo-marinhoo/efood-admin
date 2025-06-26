@@ -2,7 +2,7 @@ import styled from "styled-components";
 import { theme } from "../../styles/theme";
 
 const Container = styled.div`
-  max-width: 1600px;
+  width: 100%;
   margin: 0 auto;
   padding: ${theme.spacing.lg};
   padding-top: calc(80px + ${theme.spacing.lg});
@@ -23,10 +23,9 @@ const Container = styled.div`
 `;
 
 export const ProductsContainer = styled.div`
-  display: grid;
-  grid-template-columns: 1/2;
   width: 100%;
   height: 100%;
+  padding-right: 8px;
   overflow-y: auto;
 `;
 

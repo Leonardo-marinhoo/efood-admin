@@ -64,4 +64,6 @@ export const theme = {
     fast: "0.1s ease",
     slow: "0.3s ease",
   },
+  headerHeight: 70,
+  contentPaddingTop: 32,
 } as const;

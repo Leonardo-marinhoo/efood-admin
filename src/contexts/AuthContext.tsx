@@ -6,6 +6,7 @@ interface User {
   id: string;
   email: string;
   name: string;
+  logoUrl?: string;
 }
 
 export type AuthContextType = {
@@ -45,6 +46,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         id: data.user.id,
         email: data.user.email,
         name: data.user.name,
+        logoUrl: data.user.logoUrl,
       });
 
       navigate("/pdv");

@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import * as S from './styles';
+import { useState, useEffect } from "react";
+import * as S from "./styles";
 import {
   useGetProductsQuery,
   useGetProductQuery,
@@ -9,75 +9,47 @@ import {
   useDeleteProductMutation,
   useAddProductImagesMutation,
   useDeleteProductImageMutation,
-} from '../../services/api/productsApi';
-import type { Product, ProductImage } from '../../services/api/productsApi';
-import { useGetCategoriesQuery } from '../../services/api/productCategoriesApi';
-
-const Container = S.Container;
-
-const Table = S.Table;
-
-const Button = S.Button;
-
-const Modal = S.Modal;
-
-const ModalContent = S.ModalContent;
-
-const Form = S.Form;
-
-const Input = S.Input;
-
-const Select = S.Select;
-
-const TextArea = S.TextArea;
-
-const ErrorMessage = S.ErrorMessage;
-
-const ImagePreview = S.ImagePreview;
-
-const ImageContainer = S.ImageContainer;
-
-const ImageCheckbox = S.ImageCheckbox;
-
-const DeleteButton = S.DeleteButton;
-
-const ProductImage = S.ProductImage;
-
-const LoadingOverlay = S.LoadingOverlay;
-
-const Thumbnail = S.Thumbnail;
-
-const Label = S.Label;
+} from "../../services/api/productsApi";
+import type { Product, ProductImage } from "../../services/api/productsApi";
+import { useGetCategoriesQuery } from "../../services/api/productCategoriesApi";
+import Swal from "sweetalert2";
 
 export default function Products() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [formData, setFormData] = useState({
-    name: '',
-    description: '',
-    price: '',
-    stock_quantity: '',
-    category_id: '',
+    name: "",
+    description: "",
+    price: "",
+    stock_quantity: "",
+    category_id: "",
     images: [] as File[],
   });
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [imagePreviews, setImagePreviews] = useState<string[]>([]);
   const [existingImages, setExistingImages] = useState<ProductImage[]>([]);
-  const [updatingPrimaryImage, setUpdatingPrimaryImage] = useState<number | null>(null);
+  const [updatingPrimaryImage, setUpdatingPrimaryImage] = useState<
+    number | null
+  >(null);
   const [deletingImageId, setDeletingImageId] = useState<number | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState("");
 
-  const { data: products = [], isLoading: isLoadingProducts } = useGetProductsQuery();
-  const { data: categories = [], isLoading: isLoadingCategories } = useGetCategoriesQuery();
-  const { data: productDetails, isLoading: isLoadingProductDetails } = useGetProductQuery(
-    editingProduct?.id || 0,
-    { skip: !editingProduct }
-  );
+  const { data: products = [], isLoading: isLoadingProducts } =
+    useGetProductsQuery();
+  const { data: categories = [], isLoading: isLoadingCategories } =
+    useGetCategoriesQuery();
+  const { data: productDetails, isLoading: isLoadingProductDetails } =
+    useGetProductQuery(editingProduct?.id || 0, { skip: !editingProduct });
   const [createProduct] = useCreateProductMutation();
   const [updateProduct] = useUpdateProductMutation();
   const [setPrimaryImage] = useSetPrimaryImageMutation();
   const [addProductImages] = useAddProductImagesMutation();
   const [deleteProductImage] = useDeleteProductImageMutation();
   const [deleteProduct] = useDeleteProductMutation();
+
+  const filteredProducts = selectedCategory
+    ? products.filter((p) => p.category_id?.toString() === selectedCategory)
+    : products;
 
   // Atualizar as imagens quando os detalhes do produto forem carregados
   useEffect(() => {
@@ -90,7 +62,7 @@ export default function Products() {
     if (editingProduct) {
       setFormData({
         name: editingProduct.name,
-        description: editingProduct.description || '',
+        description: editingProduct.description || "",
         price: editingProduct.price.toString(),
         stock_quantity: editingProduct.stock_quantity.toString(),
         category_id: editingProduct.category_id.toString(),
@@ -100,20 +72,24 @@ export default function Products() {
     }
   }, [editingProduct]);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<
+      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+    >
+  ) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     if (!e.target.files || !e.target.files.length) return;
 
     const files = Array.from(e.target.files);
-    setFormData(prev => ({ ...prev, images: files }));
+    setFormData((prev) => ({ ...prev, images: files }));
 
     // Create previews
     const previews = await Promise.all(
-      files.map(file => {
+      files.map((file) => {
         return new Promise<string>((resolve) => {
           const reader = new FileReader();
           reader.onloadend = () => resolve(reader.result as string);
@@ -128,13 +104,13 @@ export default function Products() {
       try {
         const result = await addProductImages({
           productId: editingProduct.id,
-          images: files
+          images: files,
         }).unwrap();
 
         setExistingImages(result.images || []);
         setImagePreviews([]);
       } catch (error) {
-        setError('Failed to upload images');
+        setError("Failed to upload images");
       }
     }
   };
@@ -142,7 +118,7 @@ export default function Products() {
   // Limpar as previews quando o componente for desmontado
   useEffect(() => {
     return () => {
-      imagePreviews.forEach(preview => URL.revokeObjectURL(preview));
+      imagePreviews.forEach((preview) => URL.revokeObjectURL(preview));
     };
   }, [imagePreviews]);
 
@@ -153,14 +129,14 @@ export default function Products() {
       setUpdatingPrimaryImage(imageId);
       const result = await setPrimaryImage({
         productId: editingProduct.id,
-        imageId: imageId
+        imageId: imageId,
       }).unwrap();
-      
+
       // Atualizar o estado com o produto atualizado
       setExistingImages(result.images || []);
     } catch (error) {
-      console.error('Error updating primary image:', error);
-      setError('Failed to update primary image');
+      console.error("Error updating primary image:", error);
+      setError("Failed to update primary image");
     } finally {
       setUpdatingPrimaryImage(null);
     }
@@ -169,7 +145,7 @@ export default function Products() {
   const handleDeleteImage = async (imageId: number) => {
     if (!editingProduct) return;
 
-    if (!window.confirm('Are you sure you want to delete this image?')) {
+    if (!window.confirm("Are you sure you want to delete this image?")) {
       return;
     }
 
@@ -178,13 +154,13 @@ export default function Products() {
     try {
       const result = await deleteProductImage({
         productId: editingProduct.id,
-        imageId
+        imageId,
       }).unwrap();
 
       setExistingImages(result.images || []);
     } catch (error) {
-      console.error('Error deleting image:', error);
-      setError('Failed to delete image');
+      console.error("Error deleting image:", error);
+      setError("Failed to delete image");
     } finally {
       setDeletingImageId(null);
     }
@@ -192,56 +168,69 @@ export default function Products() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     // Validate required fields
-    if (!formData.name || !formData.price || !formData.stock_quantity || !formData.category_id) {
-      setError('Please fill in all required fields');
+    if (
+      !formData.name ||
+      !formData.price ||
+      !formData.stock_quantity ||
+      !formData.category_id
+    ) {
+      setError("Please fill in all required fields");
       return;
     }
 
     try {
       const submitData = new FormData();
-      submitData.append('name', formData.name);
-      submitData.append('description', formData.description);
-      submitData.append('price', formData.price);
-      submitData.append('stock_quantity', formData.stock_quantity);
-      submitData.append('category_id', formData.category_id);
+      submitData.append("name", formData.name);
+      submitData.append("description", formData.description);
+      submitData.append("price", formData.price);
+      submitData.append("stock_quantity", formData.stock_quantity);
+      submitData.append("category_id", formData.category_id);
 
       // Adicionar imagens ao FormData se estiver criando um novo produto
       if (!editingProduct && formData.images.length > 0) {
-        formData.images.forEach(image => {
-          submitData.append('images[]', image);
+        formData.images.forEach((image) => {
+          submitData.append("images[]", image);
         });
       }
 
       if (editingProduct) {
-        const result = await updateProduct({ 
-          id: editingProduct.id, 
-          data: submitData 
+        const result = await updateProduct({
+          id: editingProduct.id,
+          data: submitData,
         }).unwrap();
 
         setExistingImages(result.images || []);
       } else {
         const result = await createProduct(submitData).unwrap();
         setExistingImages(result.images || []);
+        // SweetAlert2 feedback
+        Swal.fire({
+          icon: "success",
+          title: "Produto adicionado!",
+          text: "O produto foi cadastrado com sucesso.",
+          timer: 1800,
+          showConfirmButton: false,
+        });
       }
 
       setIsModalOpen(false);
       setFormData({
-        name: '',
-        description: '',
-        price: '',
-        stock_quantity: '',
-        category_id: '',
+        name: "",
+        description: "",
+        price: "",
+        stock_quantity: "",
+        category_id: "",
         images: [],
       });
       setImagePreviews([]);
       setExistingImages([]);
       setEditingProduct(null);
     } catch (error) {
-      console.error('Error saving product:', error);
-      setError('Failed to save product');
+      console.error("Error saving product:", error);
+      setError("Failed to save product");
     }
   };
 
@@ -251,11 +240,11 @@ export default function Products() {
   };
 
   const handleDelete = async (id: number) => {
-    if (window.confirm('Are you sure you want to delete this product?')) {
+    if (window.confirm("Are you sure you want to delete this product?")) {
       try {
         await deleteProduct(id).unwrap();
       } catch {
-        setError('Failed to delete product');
+        setError("Failed to delete product");
       }
     }
   };
@@ -265,64 +254,100 @@ export default function Products() {
   }
 
   return (
-    <Container>
-      <h1>Products</h1>
-      <Button className="primary" onClick={() => setIsModalOpen(true)}>
-        Add Product
-      </Button>
-
-      <Table>
+    <S.Container>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          gap: 16,
+          marginBottom: 32,
+        }}
+      >
+        <div style={{ flex: 1, maxWidth: 320 }}>
+          <S.Select
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+          >
+            <option value="">Filtrar por categoria</option>
+            {categories.map((category) => (
+              <option key={category.id} value={category.id}>
+                {category.name}
+              </option>
+            ))}
+          </S.Select>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", height: "100%" }}>
+          <S.Button className="primary" onClick={() => setIsModalOpen(true)}>
+            Adicionar produto
+          </S.Button>
+        </div>
+      </div>
+      <h2
+        style={{
+          fontSize: "1.3rem",
+          fontWeight: 600,
+          color: "#181818",
+          marginBottom: 24,
+        }}
+      >
+        Gerencie seus produtos
+      </h2>
+      <S.Table>
         <thead>
           <tr>
-            <th>Image</th>
-            <th>Name</th>
-            <th>Category</th>
-            <th>Price</th>
-            <th>Stock</th>
-            <th>Actions</th>
+            <th>Imagem</th>
+            <th>Nome</th>
+            <th>Categoria</th>
+            <th>Preço</th>
+            <th>Estoque</th>
+            <th>Ações</th>
           </tr>
         </thead>
         <tbody>
-          {products.map((product) => (
+          {filteredProducts.map((product) => (
             <tr key={product.id}>
               <td>
                 {product.thumbnail && (
-                  <Thumbnail
+                  <S.Thumbnail
                     src={product.thumbnail}
                     alt={product.name}
                     onError={(e) => {
                       const target = e.target as HTMLImageElement;
-                      target.src = 'https://via.placeholder.com/50?text=No+Image';
+                      target.src =
+                        "https://via.placeholder.com/50?text=Sem+Imagem";
                     }}
                   />
                 )}
               </td>
               <td>{product.name}</td>
               <td>{product.category_name}</td>
-              <td>${product.price}</td>
+              <td>R$ {product.price}</td>
               <td>{product.stock_quantity}</td>
               <td>
-                <Button onClick={() => handleEdit(product)}>Edit</Button>
-                <Button className="danger" onClick={() => handleDelete(product.id)}>
-                  Delete
-                </Button>
+                <S.Button onClick={() => handleEdit(product)}>Editar</S.Button>
+                <S.Button
+                  className="danger"
+                  onClick={() => handleDelete(product.id)}
+                >
+                  Excluir
+                </S.Button>
               </td>
             </tr>
           ))}
         </tbody>
-      </Table>
+      </S.Table>
 
       {isModalOpen && (
-        <Modal>
-          <ModalContent>
-            <h2>{editingProduct ? 'Edit Product' : 'Add Product'}</h2>
+        <S.Modal>
+          <S.ModalContent>
+            <h2>{editingProduct ? "Edit Product" : "Add Product"}</h2>
             {isLoadingProductDetails && editingProduct ? (
               <div>Loading product details...</div>
             ) : (
-              <Form onSubmit={handleSubmit}>
+              <S.Form onSubmit={handleSubmit}>
                 <div>
-                  <Label>Name *</Label>
-                  <Input
+                  <S.Label>Name *</S.Label>
+                  <S.Input
                     type="text"
                     name="name"
                     value={formData.name}
@@ -332,8 +357,8 @@ export default function Products() {
                 </div>
 
                 <div>
-                  <Label>Description</Label>
-                  <TextArea
+                  <S.Label>Description</S.Label>
+                  <S.TextArea
                     name="description"
                     value={formData.description}
                     onChange={handleInputChange}
@@ -342,8 +367,8 @@ export default function Products() {
                 </div>
 
                 <div>
-                  <Label>Price *</Label>
-                  <Input
+                  <S.Label>Price *</S.Label>
+                  <S.Input
                     type="number"
                     name="price"
                     value={formData.price}
@@ -355,8 +380,8 @@ export default function Products() {
                 </div>
 
                 <div>
-                  <Label>Stock Quantity *</Label>
-                  <Input
+                  <S.Label>Stock Quantity *</S.Label>
+                  <S.Input
                     type="number"
                     name="stock_quantity"
                     value={formData.stock_quantity}
@@ -367,8 +392,8 @@ export default function Products() {
                 </div>
 
                 <div>
-                  <Label>Category *</Label>
-                  <Select
+                  <S.Label>Category *</S.Label>
+                  <S.Select
                     name="category_id"
                     value={formData.category_id}
                     onChange={handleInputChange}
@@ -379,68 +404,76 @@ export default function Products() {
                         {category.name}
                       </option>
                     ))}
-                  </Select>
+                  </S.Select>
                 </div>
 
                 <div>
-                  <Label>Images</Label>
-                  <Input
+                  <S.Label>Images</S.Label>
+                  <S.Input
                     type="file"
                     accept="image/*"
                     multiple
                     onChange={handleImageChange}
                   />
-                  <ImagePreview>
+                  <S.ImagePreview>
                     {/* Mostrar imagens existentes quando estiver editando */}
                     {existingImages.map((image) => (
-                      <ImageContainer key={`existing-${image.id}`}>
-                        <ImageCheckbox
+                      <S.ImageContainer key={`existing-${image.id}`}>
+                        <S.ImageCheckbox
                           type="checkbox"
                           checked={image.is_primary === 1}
                           onChange={() => handlePrimaryImageChange(image.id)}
-                          disabled={updatingPrimaryImage === image.id || deletingImageId === image.id}
+                          disabled={
+                            updatingPrimaryImage === image.id ||
+                            deletingImageId === image.id
+                          }
                         />
-                        <DeleteButton
+                        <S.DeleteButton
                           onClick={() => handleDeleteImage(image.id)}
-                          disabled={updatingPrimaryImage === image.id || deletingImageId === image.id}
+                          disabled={
+                            updatingPrimaryImage === image.id ||
+                            deletingImageId === image.id
+                          }
                         >
                           ×
-                        </DeleteButton>
-                        <ProductImage
+                        </S.DeleteButton>
+                        <S.ProductImage
                           src={image.full_file_path}
                           alt={`Existing ${image.id}`}
                           isPrimary={image.is_primary === 1}
                           onError={(e) => {
                             const target = e.target as HTMLImageElement;
-                            target.src = 'https://via.placeholder.com/100?text=Error';
+                            target.src =
+                              "https://via.placeholder.com/100?text=Error";
                           }}
                         />
-                        {(updatingPrimaryImage === image.id || deletingImageId === image.id) && (
-                          <LoadingOverlay>
+                        {(updatingPrimaryImage === image.id ||
+                          deletingImageId === image.id) && (
+                          <S.LoadingOverlay>
                             <div>Updating...</div>
-                          </LoadingOverlay>
+                          </S.LoadingOverlay>
                         )}
-                      </ImageContainer>
+                      </S.ImageContainer>
                     ))}
-                  </ImagePreview>
+                  </S.ImagePreview>
                 </div>
 
-                {error && <ErrorMessage>{error}</ErrorMessage>}
+                {error && <S.ErrorMessage>{error}</S.ErrorMessage>}
 
                 <div>
-                  <Button type="submit" className="primary">
-                    {editingProduct ? 'Update' : 'Create'}
-                  </Button>
-                  <Button
+                  <S.Button type="submit" className="primary">
+                    {editingProduct ? "Update" : "Create"}
+                  </S.Button>
+                  <S.Button
                     type="button"
                     onClick={() => {
                       setIsModalOpen(false);
                       setFormData({
-                        name: '',
-                        description: '',
-                        price: '',
-                        stock_quantity: '',
-                        category_id: '',
+                        name: "",
+                        description: "",
+                        price: "",
+                        stock_quantity: "",
+                        category_id: "",
                         images: [],
                       });
                       setImagePreviews([]);
@@ -449,13 +482,13 @@ export default function Products() {
                     }}
                   >
                     Cancel
-                  </Button>
+                  </S.Button>
                 </div>
-              </Form>
+              </S.Form>
             )}
-          </ModalContent>
-        </Modal>
+          </S.ModalContent>
+        </S.Modal>
       )}
-    </Container>
+    </S.Container>
   );
-} 
+}

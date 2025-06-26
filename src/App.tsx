@@ -1,19 +1,134 @@
-import { BrowserRouter as Router } from "react-router-dom";
+import { BrowserRouter as Router, useLocation } from "react-router-dom";
 import { theme } from "./styles/theme";
-import { AuthProvider } from "./contexts/AuthContext";
+import { AuthProvider, useAuth } from "./contexts/AuthContext";
 import { Routes } from "./routes";
 import { GlobalStyle } from "./styles/globalStyles";
-import { Header } from "./components/Header";
+import { Sidebar } from "./components/Sidebar";
 import styled from "styled-components";
+import { useState } from "react";
+import { useGetTenantInfoQuery } from "./services/api/tenantApi";
+
+const HEADER_HEIGHT = theme.headerHeight;
+const HEADER_PADDING_TOP = 16;
 
 const AppContainer = styled.div`
   min-height: 100vh;
   background-color: ${theme.colors.background};
 `;
 
-const MainContent = styled.main`
-  padding-top: 80px; // Height of the header
+const Header = styled.header`
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: ${HEADER_HEIGHT}px;
+  /* background: #fff; */
+  border-bottom: 1px solid #ececec;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 40px;
+  padding-right: 40px;
+  padding-top: ${HEADER_PADDING_TOP}px;
+  background: none;
+  z-index: 1100;
+  margin-bottom: ${theme.contentPaddingTop}px;
 `;
+
+const PageTitle = styled.h2`
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #181818;
+  margin: 0;
+`;
+
+const UserInfo = styled.div`
+  display: flex;
+  align-items: center;
+  font-size: 1rem;
+  color: #67748e;
+  font-weight: 500;
+  gap: 12px;
+`;
+
+const UserAvatar = styled.div`
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #f3f3f3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+`;
+
+const MainContent = styled.main<{ hideSidebar?: boolean; collapsed?: boolean }>`
+  padding-top: ${HEADER_HEIGHT}px;
+  padding-left: ${({ hideSidebar, collapsed }) =>
+    hideSidebar ? 0 : collapsed ? "80px" : "250px"};
+`;
+
+function getPageTitle(pathname: string) {
+  switch (pathname) {
+    case "/dashboard":
+      return "Dashboard";
+    case "/pdv":
+      return "PDV";
+    case "/products":
+      return "Produtos";
+    case "/categories":
+      return "Categorias";
+    case "/orders":
+      return "Pedidos";
+    case "/comandas":
+      return "Comandas";
+    case "/establishment-info-edit":
+      return "Estabelecimento";
+    default:
+      return "";
+  }
+}
+
+function AppContent() {
+  const location = useLocation();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const hideSidebar = location.pathname === "/login";
+  const { data: tenantInfo } = useGetTenantInfoQuery();
+  const pageTitle = getPageTitle(location.pathname);
+  return (
+    <AppContainer>
+      {!hideSidebar && (
+        <Sidebar
+          collapsed={sidebarCollapsed}
+          setCollapsed={setSidebarCollapsed}
+        />
+      )}
+      {!hideSidebar && (
+        <Header
+          style={{
+            left: sidebarCollapsed ? 80 : 250,
+            width: `calc(100% - ${sidebarCollapsed ? 80 : 250}px)`,
+          }}
+        >
+          <PageTitle>{pageTitle}</PageTitle>
+          <UserInfo>
+            <UserAvatar>
+              <img
+                src={tenantInfo?.logo || "/public/vite.svg"}
+                alt="Logo do usuário"
+                style={{ width: 32, height: 32, objectFit: "cover" }}
+              />
+            </UserAvatar>
+            {tenantInfo?.name}
+          </UserInfo>
+        </Header>
+      )}
+      <MainContent hideSidebar={hideSidebar} collapsed={sidebarCollapsed}>
+        <Routes />
+      </MainContent>
+    </AppContainer>
+  );
+}
 
 export default function App() {
   return (
@@ -21,12 +136,7 @@ export default function App() {
       <GlobalStyle />
       <Router>
         <AuthProvider>
-          <AppContainer>
-            <Header />
-            <MainContent>
-              <Routes />
-            </MainContent>
-          </AppContainer>
+          <AppContent />
         </AuthProvider>
       </Router>
     </>

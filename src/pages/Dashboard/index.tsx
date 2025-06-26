@@ -113,7 +113,7 @@ export default function Dashboard() {
 
   return (
     <S.Container>
-      <S.Title>Dashboard</S.Title>
+      <S.Title>Métricas</S.Title>
       <S.FilterContainer>
         <S.FilterButton
           active={period === "today"}

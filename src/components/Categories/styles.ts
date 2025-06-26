@@ -5,12 +5,12 @@ const Container = styled.div`
   max-width: 1600px;
   margin: 0 auto;
   padding: ${theme.spacing.lg};
-  padding-top: calc(80px + ${theme.spacing.lg});
+  padding-top: ${theme.contentPaddingTop}px;
 
   @media (max-width: 600px) {
     padding: ${theme.spacing.sm};
     max-width: 100vw;
-    padding-top: 80px;
+    padding-top: ${theme.contentPaddingTop}px;
   }
 `;
 
