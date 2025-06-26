@@ -1,5 +1,5 @@
-import styled from 'styled-components';
-import { theme } from '../../styles/theme';
+import styled from "styled-components";
+import { theme } from "../../styles/theme";
 
 const Container = styled.div`
   max-width: 1600px;
@@ -22,7 +22,7 @@ const Header = styled.div`
 `;
 
 const Title = styled.h1`
-  font-size: ${theme.typography.fontSize['2xl']};
+  font-size: ${theme.typography.fontSize["2xl"]};
   font-weight: ${theme.typography.fontWeight.bold};
   color: ${theme.colors.text};
 `;
@@ -84,6 +84,7 @@ const BannerImage = styled.img`
 
 const CardContent = styled.div`
   padding: ${theme.spacing.lg};
+  position: relative;
 `;
 
 const CardHeader = styled.div`
@@ -113,10 +114,11 @@ const CardIcon = styled.div`
   border-radius: ${theme.borderRadius.md};
   border: 2px solid ${theme.colors.surface};
   position: absolute;
-  bottom: -25px;
+  /* z-index: 100000000000; */
+  top: -30px;
   left: ${theme.spacing.lg};
   box-shadow: ${theme.shadows.sm};
-  overflow: hidden;
+  /* overflow: hidden; */
   background: ${theme.colors.background};
 `;
 
@@ -252,7 +254,7 @@ const ImagePreview = styled.div`
   display: flex;
   gap: ${theme.spacing.sm};
   margin-top: ${theme.spacing.sm};
-  
+
   img {
     width: 100px;
     height: 100px;
@@ -355,4 +357,4 @@ export {
   ImageButton,
   SubmitButton,
   ErrorMessage,
-}; 
+};

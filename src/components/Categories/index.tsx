@@ -1,12 +1,15 @@
-import { useState, useEffect } from 'react';
-import * as S from './styles';
+import { useState, useEffect } from "react";
+import * as S from "./styles";
 import {
   useGetCategoriesQuery,
   useCreateCategoryMutation,
   useUpdateCategoryMutation,
   useDeleteCategoryMutation,
-} from '../../services/api/productCategoriesApi';
-import type { Category, UpdateCategoryRequest } from '../../services/api/productCategoriesApi';
+} from "../../services/api/productCategoriesApi";
+import type {
+  Category,
+  UpdateCategoryRequest,
+} from "../../services/api/productCategoriesApi";
 
 const Container = S.Container;
 
@@ -81,18 +84,22 @@ export default function Categories() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [formData, setFormData] = useState({
-    name: '',
-    description: '',
+    name: "",
+    description: "",
     bannerFile: null as File | null,
     iconFile: null as File | null,
   });
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [bannerPreview, setBannerPreview] = useState<string | null>(null);
   const [iconPreview, setIconPreview] = useState<string | null>(null);
 
   // Estados para controlar a visibilidade das imagens do card
-  const [bannerLoadError, setBannerLoadError] = useState<{[key: number]: boolean}>({});
-  const [iconLoadError, setIconLoadError] = useState<{[key: number]: boolean}>({});
+  const [bannerLoadError, setBannerLoadError] = useState<{
+    [key: number]: boolean;
+  }>({});
+  const [iconLoadError, setIconLoadError] = useState<{
+    [key: number]: boolean;
+  }>({});
 
   // Resetar os estados de erro quando as categorias mudarem
   useEffect(() => {
@@ -100,11 +107,11 @@ export default function Categories() {
     setIconLoadError({});
   }, [categories]);
 
-  const handleImageError = (categoryId: number, type: 'banner' | 'icon') => {
-    if (type === 'banner') {
-      setBannerLoadError(prev => ({ ...prev, [categoryId]: true }));
+  const handleImageError = (categoryId: number, type: "banner" | "icon") => {
+    if (type === "banner") {
+      setBannerLoadError((prev) => ({ ...prev, [categoryId]: true }));
     } else {
-      setIconLoadError(prev => ({ ...prev, [categoryId]: true }));
+      setIconLoadError((prev) => ({ ...prev, [categoryId]: true }));
     }
   };
 
@@ -113,7 +120,7 @@ export default function Categories() {
       setEditingCategory(category);
       setFormData({
         name: category.name,
-        description: category.description || '',
+        description: category.description || "",
         bannerFile: null,
         iconFile: null,
       });
@@ -122,8 +129,8 @@ export default function Categories() {
     } else {
       setEditingCategory(null);
       setFormData({
-        name: '',
-        description: '',
+        name: "",
+        description: "",
         bannerFile: null,
         iconFile: null,
       });
@@ -137,31 +144,36 @@ export default function Categories() {
     setIsModalOpen(false);
     setEditingCategory(null);
     setFormData({
-      name: '',
-      description: '',
+      name: "",
+      description: "",
       bannerFile: null,
       iconFile: null,
     });
     setBannerPreview(null);
     setIconPreview(null);
-    setError('');
+    setError("");
   };
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>, type: 'bannerFile' | 'iconFile') => {
+  const handleImageChange = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    type: "bannerFile" | "iconFile"
+  ) => {
     if (!e.target.files || !e.target.files[0]) return;
 
     const file = e.target.files[0];
-    setFormData(prev => ({ ...prev, [type]: file }));
+    setFormData((prev) => ({ ...prev, [type]: file }));
 
     // Create preview
     const reader = new FileReader();
     reader.onloadend = () => {
-      if (type === 'bannerFile') {
+      if (type === "bannerFile") {
         setBannerPreview(reader.result as string);
       } else {
         setIconPreview(reader.result as string);
@@ -172,7 +184,7 @@ export default function Categories() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
 
     try {
       if (editingCategory) {
@@ -206,16 +218,16 @@ export default function Categories() {
       handleCloseModal();
     } catch (error) {
       console.log(error);
-      setError('Erro ao salvar categoria. Tente novamente.');
+      setError("Erro ao salvar categoria. Tente novamente.");
     }
   };
 
   const handleDelete = async (id: number) => {
-    if (window.confirm('Tem certeza que deseja excluir esta categoria?')) {
+    if (window.confirm("Tem certeza que deseja excluir esta categoria?")) {
       try {
         await deleteCategory(id).unwrap();
       } catch {
-        setError('Erro ao excluir categoria. Tente novamente.');
+        setError("Erro ao excluir categoria. Tente novamente.");
       }
     }
   };
@@ -230,38 +242,41 @@ export default function Categories() {
       </Header>
 
       <Grid>
-        {categories.map(category => (
+        {categories.map((category) => (
           <Card key={category.id}>
             <CardBanner>
               {category.banner_image && !bannerLoadError[category.id] && (
-                <BannerImage 
-                  src={category.banner_image} 
+                <BannerImage
+                  src={category.banner_image}
                   alt={`${category.name} banner`}
                   onError={() => {
-                    handleImageError(category.id, 'banner');
+                    handleImageError(category.id, "banner");
                   }}
                 />
               )}
+            </CardBanner>
+            <CardContent>
               {category.icon_image && !iconLoadError[category.id] && (
                 <CardIcon>
-                  <IconImage 
-                    src={category.icon_image} 
+                  <IconImage
+                    src={category.icon_image}
                     alt={`${category.name} icon`}
                     onError={() => {
-                      handleImageError(category.id, 'icon');
+                      handleImageError(category.id, "icon");
                     }}
                   />
                 </CardIcon>
               )}
-            </CardBanner>
-            <CardContent>
               <CardHeader>
                 <CardTitle>{category.name}</CardTitle>
                 <CardActions>
                   <ActionButton onClick={() => handleOpenModal(category)}>
                     Editar
                   </ActionButton>
-                  <ActionButton className="delete" onClick={() => handleDelete(category.id)}>
+                  <ActionButton
+                    className="delete"
+                    onClick={() => handleDelete(category.id)}
+                  >
                     Excluir
                   </ActionButton>
                 </CardActions>
@@ -279,7 +294,7 @@ export default function Categories() {
           <ModalContent>
             <ModalHeader>
               <ModalTitle>
-                {editingCategory ? 'Editar Categoria' : 'Nova Categoria'}
+                {editingCategory ? "Editar Categoria" : "Nova Categoria"}
               </ModalTitle>
               <CloseButton onClick={handleCloseModal}>×</CloseButton>
             </ModalHeader>
@@ -316,7 +331,7 @@ export default function Categories() {
                     <ImageInput
                       type="file"
                       accept="image/jpeg,image/png,image/jpg"
-                      onChange={(e) => handleImageChange(e, 'bannerFile')}
+                      onChange={(e) => handleImageChange(e, "bannerFile")}
                     />
                   </ImageButton>
                   {bannerPreview && (
@@ -335,7 +350,7 @@ export default function Categories() {
                     <ImageInput
                       type="file"
                       accept="image/jpeg,image/png,image/jpg"
-                      onChange={(e) => handleImageChange(e, 'iconFile')}
+                      onChange={(e) => handleImageChange(e, "iconFile")}
                     />
                   </ImageButton>
                   {iconPreview && (
@@ -349,7 +364,7 @@ export default function Categories() {
               {error && <ErrorMessage>{error}</ErrorMessage>}
 
               <SubmitButton type="submit">
-                {editingCategory ? 'Salvar' : 'Criar'}
+                {editingCategory ? "Salvar" : "Criar"}
               </SubmitButton>
             </Form>
           </ModalContent>
@@ -357,4 +372,4 @@ export default function Categories() {
       )}
     </Container>
   );
-} 
+}
