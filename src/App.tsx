@@ -1,6 +1,6 @@
 import { BrowserRouter as Router, useLocation } from "react-router-dom";
 import { theme } from "./styles/theme";
-import { AuthProvider, useAuth } from "./contexts/AuthContext";
+import { AuthProvider } from "./contexts/AuthContext";
 import { Routes } from "./routes";
 import { GlobalStyle } from "./styles/globalStyles";
 import { Sidebar } from "./components/Sidebar";
