@@ -331,6 +331,7 @@ export const CategoriesNav = styled.nav`
   padding-bottom: ${theme.spacing.sm};
   border-bottom: 2px solid ${theme.colors.border};
   background: ${theme.colors.background};
+  height: 3rem;
 `;
 
 export const CategoryButton = styled.button<{ active?: boolean }>`
