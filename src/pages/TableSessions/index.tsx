@@ -10,6 +10,36 @@ import { useState } from "react";
 import Swal from "sweetalert2";
 import * as S from "./styles";
 
+// Função para traduzir o status do pedido
+const getStatusLabel = (status: string) => {
+  switch (status) {
+    case "pending":
+      return "Pendente";
+    case "processing":
+      return "Processando";
+    case "completed":
+      return "Concluído";
+    case "cancelled":
+      return "Cancelado";
+    default:
+      return status;
+  }
+};
+
+// Função para traduzir o status de pagamento
+const getPaymentStatusLabel = (paymentStatus: string) => {
+  switch (paymentStatus) {
+    case "pending":
+      return "Pendente";
+    case "paid":
+      return "Pago";
+    case "cancelled":
+      return "Cancelado";
+    default:
+      return paymentStatus;
+  }
+};
+
 export default function TableSessions() {
   const {
     data: sessions,
@@ -102,7 +132,9 @@ export default function TableSessions() {
             <S.SessionCard key={session.id}>
               <S.SessionHeader>
                 <S.SessionTable>{session.table}</S.SessionTable>
-                <S.SessionStatus>{session.status}</S.SessionStatus>
+                <S.SessionStatus>
+                  {session.status === "open" ? "Aberta" : session.status}
+                </S.SessionStatus>
               </S.SessionHeader>
               <S.OrdersList>
                 {session.orders.map((order) => (
@@ -113,8 +145,14 @@ export default function TableSessions() {
                         R$ {Number(order.total_amount).toFixed(2)}
                       </S.OrderTotal>
                     </S.OrderHeader>
-                    <span>Status: {order.status}</span>
-                    <span>Payment Status: {order.payment_status}</span>
+                    <div style={{ marginBottom: 8 }}>
+                      <span>Status: {getStatusLabel(order.status)}</span>
+                    </div>
+                    <div style={{ marginBottom: 8 }}>
+                      <span>
+                        Pagamento: {getPaymentStatusLabel(order.payment_status)}
+                      </span>
+                    </div>
                     {order.items && order.items.length > 0 && (
                       <div style={{ marginTop: 12 }}>
                         <strong>Itens:</strong>

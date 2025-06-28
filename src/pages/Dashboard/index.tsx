@@ -15,7 +15,21 @@ type Period = "today" | "7d" | "30d" | "all";
 
 // Função para formatar a data para o input type="date"
 const formatDateForInput = (date: Date) => {
-  return format(date, "yyyy-MM-dd");
+  return date.toISOString().split("T")[0];
+};
+
+// Função para traduzir o status de pagamento
+const getPaymentStatusLabel = (paymentStatus: string) => {
+  switch (paymentStatus) {
+    case "pending":
+      return "Pendente";
+    case "paid":
+      return "Pago";
+    case "cancelled":
+      return "Cancelado";
+    default:
+      return paymentStatus;
+  }
 };
 
 export default function Dashboard() {
@@ -35,10 +49,15 @@ export default function Dashboard() {
     });
   };
 
-  // Lógica para os cards de métricas
+  // Filtrar apenas orders pagas
+  const paidOrders = useMemo(() => {
+    return orders.filter((order) => order.payment_status === "paid");
+  }, [orders]);
+
+  // Lógica para os cards de métricas - apenas orders pagas
   const filteredOrdersForCards = useMemo(() => {
     if (period === "all") {
-      return orders;
+      return paidOrders;
     }
     const now = new Date();
     let start: Date;
@@ -49,45 +68,39 @@ export default function Dashboard() {
     } else {
       start = subDays(now, 29);
     }
-    return orders.filter((order) =>
+    return paidOrders.filter((order) =>
       isWithinInterval(new Date(order.created_at), {
         start: startOfDay(start),
         end: endOfDay(now),
       })
     );
-  }, [orders, period]);
+  }, [paidOrders, period]);
 
-  // Lógica para a tabela de histórico
+  // Lógica para a tabela de histórico - apenas orders pagas
   const filteredOrdersForTable = useMemo(() => {
     if (!startDate || !endDate) return [];
 
-    return orders.filter(
-      (order) =>
-        order.status === "completed" &&
-        order.finished == 1 &&
-        isWithinInterval(new Date(order.created_at), {
-          start: startOfDay(startDate),
-          end: endOfDay(endDate),
-        })
+    return paidOrders.filter((order) =>
+      isWithinInterval(new Date(order.created_at), {
+        start: startOfDay(startDate),
+        end: endOfDay(endDate),
+      })
     );
-  }, [orders, startDate, endDate]);
+  }, [paidOrders, startDate, endDate]);
 
   const stats = useMemo(() => {
-    const completedOrders = filteredOrdersForCards.filter(
-      (order) => order.status === "completed" && order.finished == 1
-    );
-    const totalRevenue = completedOrders.reduce(
+    // Usar diretamente as orders filtradas (já são apenas pagas)
+    const totalRevenue = filteredOrdersForCards.reduce(
       (acc, order) => acc + Number(order.total_amount),
       0
     );
     const totalOrdersInPeriod = filteredOrdersForCards.length;
-    const completedOrdersCount = completedOrders.length;
     const averageTicket =
-      completedOrdersCount > 0 ? totalRevenue / completedOrdersCount : 0;
+      totalOrdersInPeriod > 0 ? totalRevenue / totalOrdersInPeriod : 0;
     return { totalRevenue, totalOrders: totalOrdersInPeriod, averageTicket };
   }, [filteredOrdersForCards]);
 
-  // Preparar dados para exportação CSV
+  // Preparar dados para exportação CSV - apenas orders pagas
   const csvData = useMemo(() => {
     const data = filteredOrdersForTable.map((order) => ({
       orderId: order.id,
@@ -97,6 +110,7 @@ export default function Dashboard() {
         .join(", "),
       total: formatCurrency(Number(order.total_amount)),
       paymentMethod: order.payment_method,
+      paymentStatus: getPaymentStatusLabel(order.payment_status),
     }));
     return data;
   }, [filteredOrdersForTable]);
@@ -107,13 +121,14 @@ export default function Dashboard() {
     { label: "Itens", key: "items" },
     { label: "Valor Total", key: "total" },
     { label: "Método de Pagamento", key: "paymentMethod" },
+    { label: "Status de Pagamento", key: "paymentStatus" },
   ];
 
   if (isLoading) return <div>Carregando dados...</div>;
 
   return (
     <S.Container>
-      <S.Title>Métricas</S.Title>
+      <S.Title>Métricas - Pedidos Pagos</S.Title>
       <S.FilterContainer>
         <S.FilterButton
           active={period === "today"}
@@ -145,28 +160,28 @@ export default function Dashboard() {
           <S.IconWrapper>
             <FaDollarSign />
           </S.IconWrapper>
-          <S.MetricTitle>Receita Total</S.MetricTitle>
+          <S.MetricTitle>Receita Total (Pagos)</S.MetricTitle>
           <S.MetricValue>{formatCurrency(stats.totalRevenue)}</S.MetricValue>
         </S.BentoBox>
         <S.BentoBox variant="dark">
           <S.IconWrapper>
             <FaReceipt />
           </S.IconWrapper>
-          <S.MetricTitle>Total de Pedidos</S.MetricTitle>
+          <S.MetricTitle>Total de Pedidos (Pagos)</S.MetricTitle>
           <S.MetricValue>{stats.totalOrders}</S.MetricValue>
         </S.BentoBox>
         <S.BentoBox variant="dark">
           <S.IconWrapper>
             <FaChartLine />
           </S.IconWrapper>
-          <S.MetricTitle>Ticket Médio</S.MetricTitle>
+          <S.MetricTitle>Ticket Médio (Pagos)</S.MetricTitle>
           <S.MetricValue>{formatCurrency(stats.averageTicket)}</S.MetricValue>
         </S.BentoBox>
       </S.BentoGrid>
 
       {/* Seção do Histórico de Pedidos */}
       <S.TableContainer>
-        <S.SectionTitle>Histórico de Vendas</S.SectionTitle>
+        <S.SectionTitle>Histórico de Vendas - Pedidos Pagos</S.SectionTitle>
         <S.DateFilterContainer>
           <S.DateInput
             type="date"
@@ -182,7 +197,7 @@ export default function Dashboard() {
           <CSVLink
             data={csvData}
             headers={csvHeaders}
-            filename={"historico_vendas.csv"}
+            filename={"historico_vendas_pagos.csv"}
             style={{ textDecoration: "none", marginLeft: "auto" }}
           >
             <S.ExportButton>Exportar</S.ExportButton>
@@ -196,6 +211,7 @@ export default function Dashboard() {
               <th>Itens</th>
               <th>Valor Total</th>
               <th>Pagamento</th>
+              <th>Status</th>
             </tr>
           </thead>
           <tbody>
@@ -212,6 +228,17 @@ export default function Dashboard() {
                 </td>
                 <td>{formatCurrency(Number(order.total_amount))}</td>
                 <td>{order.payment_method}</td>
+                <td>
+                  <span
+                    style={{
+                      color: "#28a745",
+                      fontWeight: "600",
+                      fontSize: "0.9rem",
+                    }}
+                  >
+                    ✅ Pago
+                  </span>
+                </td>
               </tr>
             ))}
           </tbody>
