@@ -1,13 +1,7 @@
 import { useState, useMemo } from "react";
 import * as S from "./styles";
 import { useGetOrdersQuery } from "../../services/api/ordersApi";
-import {
-  subDays,
-  isWithinInterval,
-  startOfDay,
-  endOfDay,
-  format,
-} from "date-fns";
+import { subDays, isWithinInterval, startOfDay, endOfDay } from "date-fns";
 import { CSVLink } from "react-csv";
 import { FaDollarSign, FaReceipt, FaChartLine } from "react-icons/fa";
 
