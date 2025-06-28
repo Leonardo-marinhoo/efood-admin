@@ -7,7 +7,6 @@ import {
   useUpdateOrderStatusMutation,
 } from "../../services/api/ordersApi";
 import { useState } from "react";
-import { theme } from "../../styles/theme";
 import Swal from "sweetalert2";
 import * as S from "./styles";
 
