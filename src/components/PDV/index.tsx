@@ -1,10 +1,15 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import * as S from "./styles";
 import { theme } from "../../styles/theme";
 import { useGetProductsQuery } from "../../services/api/productsApi";
-import { useCreateOrderMutation } from "../../services/api/ordersApi";
+import {
+  useCreateOrderMutation,
+  useAddOrderToSessionMutation,
+} from "../../services/api/ordersApi";
 import { useGetCategoriesQuery } from "../../services/api/productCategoriesApi";
+import { useGetTableSessionsQuery } from "../../services/api/tableSessionsApi";
 import type { Product } from "../../services/api/productsApi";
+import type { TableSession } from "../../services/api/tableSessionsApi";
 import Modal from "../ui/Modal";
 import styled from "styled-components";
 
@@ -55,6 +60,8 @@ const ErrorMessage = S.ErrorMessage;
 const CategoryButton = S.CategoryButton;
 
 const CategoriesNav = S.CategoriesNav;
+
+const CartItemThumbnail = S.CartItemThumbnail;
 
 const ModalProductImage = styled.img`
   width: 220px;
@@ -120,7 +127,95 @@ const AddToCartButton = styled.button`
   }
 `;
 
-const CartItemThumbnail = S.CartItemThumbnail;
+const SelectionButton = styled.button<{ variant?: "primary" | "secondary" }>`
+  background: ${(props) =>
+    props.variant === "secondary"
+      ? theme.colors.background
+      : theme.colors.primary};
+  color: ${(props) =>
+    props.variant === "secondary" ? theme.colors.text : "#fff"};
+  border: 2px solid
+    ${(props) =>
+      props.variant === "secondary"
+        ? theme.colors.border
+        : theme.colors.primary};
+  border-radius: ${theme.borderRadius.lg};
+  padding: ${theme.spacing.lg};
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all ${theme.transitions.default};
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: ${theme.spacing.md};
+  min-height: 80px;
+  width: 100%;
+
+  &:hover {
+    background: ${(props) =>
+      props.variant === "secondary"
+        ? theme.colors.border
+        : theme.colors.primaryDark};
+    transform: translateY(-2px);
+    box-shadow: ${theme.shadows.lg};
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+`;
+
+const SessionSelectionContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.md};
+  height: 100%;
+  overflow-y: auto;
+  flex: 1;
+`;
+
+const SessionName = styled.div`
+  font-weight: 600;
+  font-size: 1.1rem;
+  margin-bottom: 4px;
+`;
+
+const SessionInfo = styled.div`
+  font-size: 0.9rem;
+  color: ${theme.colors.textSecondary};
+`;
+
+const BackButton = styled.button`
+  background: ${theme.colors.background};
+  color: ${theme.colors.text};
+  border: 1px solid ${theme.colors.border};
+  border-radius: ${theme.borderRadius.md};
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  cursor: pointer;
+  transition: all ${theme.transitions.default};
+  font-size: 0.9rem;
+
+  &:hover {
+    background: ${theme.colors.border};
+  }
+`;
+
+const CartHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: ${theme.spacing.md};
+`;
+
+const CartMode = styled.div`
+  background: ${theme.colors.primary};
+  color: #fff;
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  border-radius: ${theme.borderRadius.md};
+  font-size: 0.8rem;
+  font-weight: 600;
+`;
 
 type CartItem = {
   product_id: number;
@@ -131,11 +226,19 @@ type CartItem = {
   thumbnail: string;
 };
 
+type PDVMode = "selection" | "new-session" | "existing-session" | "cart";
+
 export default function PDV() {
   const { data: products = [], isLoading } = useGetProductsQuery();
   const { data: categories = [], isLoading: isLoadingCategories } =
     useGetCategoriesQuery();
+  const {
+    data: tableSessions = [],
+    isLoading: isLoadingSessions,
+    refetch: refetchTableSessions,
+  } = useGetTableSessionsQuery();
   const [createOrder] = useCreateOrderMutation();
+  const [addOrderToSession] = useAddOrderToSessionMutation();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -144,6 +247,10 @@ export default function PDV() {
   const [modalProduct, setModalProduct] = useState<Product | null>(null);
   const [productNote, setProductNote] = useState("");
   const [modalQuantity, setModalQuantity] = useState(1);
+  const [pdvMode, setPdvMode] = useState<PDVMode>("selection");
+  const [selectedSession, setSelectedSession] = useState<TableSession | null>(
+    null
+  );
 
   const [formData, setFormData] = useState({
     table: "",
@@ -196,13 +303,35 @@ export default function PDV() {
         })),
       };
 
-      await createOrder(orderData).unwrap();
+      // Verificar se é nova comanda
+      if (pdvMode === "new-session") {
+        await createOrder(orderData).unwrap();
+        // Refetch das comandas após criar uma nova
+        await refetchTableSessions();
+      }
+      // Verificar se é adição a comanda existente
+      else if (selectedSession) {
+        const sessionData = {
+          sessionId: selectedSession.id,
+          body: {
+            notes: formData.notes,
+            items: orderData.items,
+          },
+        };
+        await addOrderToSession(sessionData).unwrap();
+      } else {
+        throw new Error("Modo inválido ou sessão não selecionada");
+      }
+
       setCart([]);
       setFormData({
         table: "",
         notes: "",
       });
-    } catch {
+      setPdvMode("selection");
+      setSelectedSession(null);
+      setShowForm(false);
+    } catch (error) {
       setError("Erro ao criar pedido. Tente novamente.");
     } finally {
       setIsSubmitting(false);
@@ -215,6 +344,34 @@ export default function PDV() {
 
   const handleBack = () => {
     setShowForm(false);
+  };
+
+  const handleModeSelection = (mode: "new-session" | "existing-session") => {
+    setPdvMode(mode);
+    if (mode === "new-session") {
+      setShowForm(false);
+    } else if (mode === "existing-session") {
+      // Fazer refetch das comandas quando selecionar esta opção
+      refetchTableSessions();
+    }
+  };
+
+  const handleSessionSelection = (session: TableSession) => {
+    setSelectedSession(session);
+    setPdvMode("cart");
+    setShowForm(false);
+  };
+
+  const handleBackToSelection = () => {
+    setPdvMode("selection");
+    setSelectedSession(null);
+    setCart([]);
+    setFormData({
+      table: "",
+      notes: "",
+    });
+    // Fazer refetch das comandas quando voltar para a seleção
+    refetchTableSessions();
   };
 
   // Filtrar produtos pela categoria selecionada
@@ -260,7 +417,18 @@ export default function PDV() {
     }
   };
 
-  if (isLoading || isLoadingCategories)
+  useEffect(() => {
+    if (pdvMode === "selection") {
+      refetchTableSessions();
+    }
+  }, [pdvMode, refetchTableSessions]);
+
+  // Refetch das comandas quando o componente for montado
+  useEffect(() => {
+    refetchTableSessions();
+  }, [refetchTableSessions]);
+
+  if (isLoading || isLoadingCategories || isLoadingSessions)
     return <div>Carregando produtos...</div>;
 
   return (
@@ -301,96 +469,239 @@ export default function PDV() {
       </S.ProductsContainer>
 
       <CartContainer>
-        <CartTitle>Carrinho</CartTitle>
-        {!showForm ? (
+        {pdvMode === "selection" ? (
           <>
-            <CartItems>
-              {cart.map((item) => (
-                <CartItem key={item.product_id + (item.note || "")}>
-                  <CartItemThumbnail src={item.thumbnail} alt={item.name} />
-                  <CartItemInfo>
-                    <CartItemName>{item.name}</CartItemName>
-                    {item.note && (
-                      <div
-                        style={{
-                          fontSize: "0.85rem",
-                          color: "#888",
-                          margin: "2px 0 0 0",
-                          fontStyle: "italic",
-                        }}
-                      >
-                        {item.note}
-                      </div>
-                    )}
-                    <CartItemPrice>R$ {item.price.toFixed(2)}</CartItemPrice>
-                  </CartItemInfo>
-                  <CartItemQuantity>
-                    <QuantityButton
-                      onClick={() => handleUpdateQuantity(item.product_id, -1)}
-                    >
-                      -
-                    </QuantityButton>
-                    <span>{item.quantity}</span>
-                    <QuantityButton
-                      onClick={() => handleUpdateQuantity(item.product_id, 1)}
-                    >
-                      +
-                    </QuantityButton>
-                  </CartItemQuantity>
-                </CartItem>
-              ))}
-            </CartItems>
+            <CartTitle>Selecionar Ação</CartTitle>
 
-            <CartTotal>
-              <span>Total:</span>
-              <span>R$ {calculateTotal().toFixed(2)}</span>
-            </CartTotal>
+            <SelectionButton
+              onClick={() => handleModeSelection("new-session")}
+              style={{ marginBottom: theme.spacing.md }}
+            >
+              🆕 Abrir Nova Comanda
+            </SelectionButton>
 
-            <SubmitButton onClick={handleContinue} disabled={cart.length === 0}>
-              Continuar Pedido
-            </SubmitButton>
-          </>
-        ) : (
-          <form onSubmit={handleSubmit}>
-            <FormGroup>
-              <Label>Nome da comanda / Mesa</Label>
-              <Input
-                type="text"
-                name="table"
-                value={formData.table}
-                onChange={handleInputChange}
-                required
-              />
-            </FormGroup>
-
-            <FormGroup>
-              <Label>Observações</Label>
-              <TextArea
-                name="notes"
-                value={formData.notes}
-                onChange={handleInputChange}
-                placeholder="Ex: servir refrigerante somente com o lanche."
-              />
-            </FormGroup>
-
-            {error && <ErrorMessage>{error}</ErrorMessage>}
-
-            <SubmitButton type="submit" disabled={isSubmitting}>
-              {isSubmitting ? "Enviando..." : "Finalizar Pedido"}
-            </SubmitButton>
-
-            <SubmitButton
-              type="button"
-              onClick={handleBack}
+            <div
               style={{
-                background: theme.colors.background,
-                color: theme.colors.text,
-                border: `1px solid ${theme.colors.border}`,
+                marginBottom: theme.spacing.lg,
+                display: "flex",
+                flexDirection: "column",
+                height: "100%",
+                flex: 1,
               }}
             >
-              Voltar ao Carrinho
-            </SubmitButton>
-          </form>
+              <h3
+                style={{
+                  fontSize: "1rem",
+                  fontWeight: "600",
+                  marginBottom: theme.spacing.sm,
+                  color: theme.colors.text,
+                }}
+              >
+                Comandas Abertas
+              </h3>
+
+              {tableSessions.filter((s) => s.status === "open").length === 0 ? (
+                <div
+                  style={{
+                    textAlign: "center",
+                    color: theme.colors.textSecondary,
+                    padding: theme.spacing.md,
+                    fontSize: "0.9rem",
+                    flex: 1,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  Nenhuma comanda aberta
+                </div>
+              ) : (
+                <SessionSelectionContainer>
+                  {tableSessions
+                    .filter((s) => s.status === "open")
+                    .sort(
+                      (a, b) =>
+                        new Date(b.opened_at).getTime() -
+                        new Date(a.opened_at).getTime()
+                    )
+                    .map((session) => (
+                      <div
+                        key={session.id}
+                        onClick={() => handleSessionSelection(session)}
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          padding: theme.spacing.md,
+                          marginBottom: theme.spacing.sm,
+                          background: theme.colors.background,
+                          border: `1px solid ${theme.colors.border}`,
+                          borderRadius: theme.borderRadius.md,
+                          cursor: "pointer",
+                          transition: "all 0.2s ease",
+                        }}
+                      >
+                        <div>
+                          <SessionName>{session.table}</SessionName>
+                          <SessionInfo>
+                            Aberta em:{" "}
+                            {new Date(session.opened_at).toLocaleString(
+                              "pt-BR"
+                            )}
+                          </SessionInfo>
+                        </div>
+                        <button
+                          style={{
+                            background: theme.colors.primary,
+                            color: "#fff",
+                            border: "none",
+                            borderRadius: theme.borderRadius.sm,
+                            padding: `${theme.spacing.sm} ${theme.spacing.md}`,
+                            fontSize: "0.8rem",
+                            fontWeight: "600",
+                            cursor: "pointer",
+                          }}
+                        >
+                          Novo Pedido
+                        </button>
+                      </div>
+                    ))}
+                </SessionSelectionContainer>
+              )}
+            </div>
+          </>
+        ) : (
+          <>
+            <CartHeader>
+              <CartTitle>Carrinho</CartTitle>
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: theme.spacing.sm,
+                }}
+              >
+                <CartMode>
+                  {pdvMode === "new-session"
+                    ? "🆕 Nova Comanda"
+                    : `📋 ${selectedSession?.table}`}
+                </CartMode>
+                <BackButton onClick={handleBackToSelection}>
+                  ← Voltar
+                </BackButton>
+              </div>
+            </CartHeader>
+
+            {!showForm ? (
+              <>
+                <CartItems>
+                  {cart.map((item) => (
+                    <CartItem key={item.product_id + (item.note || "")}>
+                      <CartItemThumbnail src={item.thumbnail} alt={item.name} />
+                      <CartItemInfo>
+                        <CartItemName>{item.name}</CartItemName>
+                        {item.note && (
+                          <div
+                            style={{
+                              fontSize: "0.85rem",
+                              color: "#888",
+                              margin: "2px 0 0 0",
+                              fontStyle: "italic",
+                            }}
+                          >
+                            {item.note}
+                          </div>
+                        )}
+                        <CartItemPrice>
+                          R$ {item.price.toFixed(2)}
+                        </CartItemPrice>
+                      </CartItemInfo>
+                      <CartItemQuantity>
+                        <QuantityButton
+                          onClick={() =>
+                            handleUpdateQuantity(item.product_id, -1)
+                          }
+                        >
+                          -
+                        </QuantityButton>
+                        <span>{item.quantity}</span>
+                        <QuantityButton
+                          onClick={() =>
+                            handleUpdateQuantity(item.product_id, 1)
+                          }
+                        >
+                          +
+                        </QuantityButton>
+                      </CartItemQuantity>
+                    </CartItem>
+                  ))}
+                </CartItems>
+
+                <CartTotal>
+                  <span>Total:</span>
+                  <span>R$ {calculateTotal().toFixed(2)}</span>
+                </CartTotal>
+
+                <SubmitButton
+                  onClick={handleContinue}
+                  disabled={cart.length === 0}
+                >
+                  Continuar Pedido
+                </SubmitButton>
+              </>
+            ) : (
+              (() => {
+                return (
+                  <form onSubmit={handleSubmit}>
+                    {pdvMode === "new-session" && (
+                      <FormGroup>
+                        <Label>Nome da comanda / Mesa</Label>
+                        <Input
+                          type="text"
+                          name="table"
+                          value={formData.table}
+                          onChange={handleInputChange}
+                          required
+                        />
+                      </FormGroup>
+                    )}
+
+                    <FormGroup>
+                      <Label>Observações</Label>
+                      <TextArea
+                        name="notes"
+                        value={formData.notes}
+                        onChange={handleInputChange}
+                        placeholder="Ex: servir refrigerante somente com o lanche."
+                      />
+                    </FormGroup>
+
+                    {error && <ErrorMessage>{error}</ErrorMessage>}
+
+                    <SubmitButton type="submit" disabled={isSubmitting}>
+                      {isSubmitting
+                        ? "Enviando..."
+                        : pdvMode === "new-session"
+                        ? "Finalizar Pedido"
+                        : "Adicionar à Comanda"}
+                    </SubmitButton>
+
+                    <SubmitButton
+                      type="button"
+                      onClick={handleBack}
+                      style={{
+                        background: theme.colors.background,
+                        color: theme.colors.text,
+                        border: `1px solid ${theme.colors.border}`,
+                      }}
+                    >
+                      Voltar ao Carrinho
+                    </SubmitButton>
+                  </form>
+                );
+              })()
+            )}
+          </>
         )}
       </CartContainer>
 

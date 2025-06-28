@@ -1,8 +1,89 @@
-import { useGetTableSessionsQuery } from "../../services/api/tableSessionsApi";
+import {
+  useGetTableSessionsQuery,
+  useCloseTableSessionMutation,
+} from "../../services/api/tableSessionsApi";
+import {
+  useUpdatePaymentStatusMutation,
+  useUpdateOrderStatusMutation,
+} from "../../services/api/ordersApi";
+import { useState } from "react";
+import { theme } from "../../styles/theme";
+import Swal from "sweetalert2";
 import * as S from "./styles";
 
 export default function TableSessions() {
-  const { data: sessions, isLoading, isError } = useGetTableSessionsQuery();
+  const {
+    data: sessions,
+    isLoading,
+    isError,
+    refetch: refetchTableSessions,
+  } = useGetTableSessionsQuery();
+  const [updatePaymentStatus] = useUpdatePaymentStatusMutation();
+  const [updateOrderStatus] = useUpdateOrderStatusMutation();
+  const [closeTableSession] = useCloseTableSessionMutation();
+  const [updatingOrderId, setUpdatingOrderId] = useState<number | null>(null);
+  const [closingSessionId, setClosingSessionId] = useState<number | null>(null);
+
+  const handleUpdatePaymentStatus = async (
+    orderId: number,
+    paymentStatus: "paid"
+  ) => {
+    try {
+      setUpdatingOrderId(orderId);
+      await updatePaymentStatus({
+        id: orderId,
+        payment_status: paymentStatus,
+      }).unwrap();
+      await refetchTableSessions();
+    } catch (error) {
+      console.error("Erro ao atualizar status do pedido:", error);
+    } finally {
+      setUpdatingOrderId(null);
+    }
+  };
+
+  const handleCancelOrder = async (orderId: number) => {
+    try {
+      setUpdatingOrderId(orderId);
+      await updateOrderStatus({ id: orderId, status: "cancelled" }).unwrap();
+      await refetchTableSessions();
+    } catch (error) {
+      console.error("Erro ao cancelar pedido:", error);
+    } finally {
+      setUpdatingOrderId(null);
+    }
+  };
+
+  const handleCloseSession = async (session: any) => {
+    const hasUnpaidOrders = session.orders.some((order: any) => {
+      const isCancelled =
+        order.status === "cancelled" || order.payment_status === "cancelled";
+      const isPaid = order.payment_status === "paid";
+      return !isCancelled && !isPaid;
+    });
+
+    if (hasUnpaidOrders) {
+      Swal.fire({
+        title: "Atenção!",
+        text: "Existem pedidos na comanda que não foram pagos ou cancelados",
+        icon: "warning",
+        timer: 3000,
+        timerProgressBar: true,
+        showConfirmButton: false,
+      });
+      return;
+    }
+
+    try {
+      setClosingSessionId(session.id);
+      await closeTableSession({ sessionId: session.id }).unwrap();
+      await refetchTableSessions();
+    } catch (error) {
+      console.error("Erro ao fechar comanda:", error);
+    } finally {
+      setClosingSessionId(null);
+    }
+  };
 
   if (isLoading) {
     return <div>Carregando comandas...</div>;
@@ -34,6 +115,7 @@ export default function TableSessions() {
                       </S.OrderTotal>
                     </S.OrderHeader>
                     <span>Status: {order.status}</span>
+                    <span>Payment Status: {order.payment_status}</span>
                     {order.items && order.items.length > 0 && (
                       <div style={{ marginTop: 12 }}>
                         <strong>Itens:</strong>
@@ -63,9 +145,81 @@ export default function TableSessions() {
                         </ul>
                       </div>
                     )}
+
+                    {/* Botões de ação - lógica baseada no payment_status da order */}
+                    {order.payment_status === "pending" &&
+                      order.status !== "cancelled" && (
+                        <S.OrderActions>
+                          <S.ActionButton
+                            variant="success"
+                            onClick={() =>
+                              handleUpdatePaymentStatus(order.id, "paid")
+                            }
+                            disabled={updatingOrderId === order.id}
+                          >
+                            {updatingOrderId === order.id
+                              ? "Atualizando..."
+                              : "Marcar como Pago"}
+                          </S.ActionButton>
+                          <S.ActionButton
+                            variant="danger"
+                            onClick={() => handleCancelOrder(order.id)}
+                            disabled={updatingOrderId === order.id}
+                          >
+                            {updatingOrderId === order.id
+                              ? "Cancelando..."
+                              : "Cancelar Pedido"}
+                          </S.ActionButton>
+                        </S.OrderActions>
+                      )}
+
+                    {/* Mostrar status atual se o pedido foi pago ou cancelado */}
+                    {order.payment_status === "paid" && (
+                      <div
+                        style={{
+                          marginTop: 16,
+                          padding: 8,
+                          borderRadius: 4,
+                          backgroundColor: "#d4edda",
+                          color: "#155724",
+                          textAlign: "center",
+                          fontWeight: "600",
+                        }}
+                      >
+                        ✅ Pedido da comanda já foi pago
+                      </div>
+                    )}
+
+                    {(order.payment_status === "cancelled" ||
+                      order.status === "cancelled") && (
+                      <div
+                        style={{
+                          marginTop: 16,
+                          padding: 8,
+                          borderRadius: 4,
+                          backgroundColor: "#f8d7da",
+                          color: "#721c24",
+                          textAlign: "center",
+                          fontWeight: "600",
+                        }}
+                      >
+                        ❌ Pedido Cancelado
+                      </div>
+                    )}
                   </S.OrderCard>
                 ))}
               </S.OrdersList>
+              <S.SessionActions>
+                <S.ActionButton
+                  variant="secondary"
+                  onClick={() => handleCloseSession(session)}
+                  disabled={closingSessionId === session.id}
+                >
+                  {closingSessionId === session.id
+                    ? "Fechando..."
+                    : "Fechar Comanda"}
+                </S.ActionButton>
+              </S.SessionActions>
             </S.SessionCard>
           ))}
       </S.SessionsGrid>

@@ -40,6 +40,7 @@ export type Order = {
   id: number;
   user_id: number | null;
   status: string;
+  payment_status: PaymentStatus;
   total_amount: string;
   payment_method: string | null;
   delivery_name: string | null;
@@ -65,10 +66,25 @@ export type CreateOrderRequest = {
   }[];
 };
 
+export type AddOrderToSessionRequest = {
+  notes?: string;
+  items: {
+    product_id: number;
+    quantity: number;
+    note?: string;
+  }[];
+};
+
+export type PaymentStatus = "pending" | "paid" | "cancelled";
+
+export type UpdatePaymentStatusRequest = {
+  payment_status: PaymentStatus;
+};
+
 export const ordersApi = createApi({
   reducerPath: "ordersApi",
   baseQuery,
-  tagTypes: ["Order"],
+  tagTypes: ["Order", "TableSession"],
   endpoints: (builder) => ({
     getOrders: builder.query<Order[], void>({
       query: () => ({
@@ -90,7 +106,21 @@ export const ordersApi = createApi({
           Accept: "application/json",
         },
       }),
-      invalidatesTags: ["Order"],
+      invalidatesTags: ["Order", "TableSession"],
+    }),
+    addOrderToSession: builder.mutation<
+      Order,
+      { sessionId: number; body: AddOrderToSessionRequest }
+    >({
+      query: ({ sessionId, body }) => ({
+        url: `tenant/table-session/${sessionId}/order`,
+        method: "POST",
+        body,
+        headers: {
+          Accept: "application/json",
+        },
+      }),
+      invalidatesTags: ["Order", "TableSession"],
     }),
     updateOrderStatus: builder.mutation<Order, { id: number; status: string }>({
       query: ({ id, status }) => ({
@@ -99,6 +129,17 @@ export const ordersApi = createApi({
         body: { status },
       }),
       invalidatesTags: ["Order"],
+    }),
+    updatePaymentStatus: builder.mutation<
+      Order,
+      { id: number; payment_status: PaymentStatus }
+    >({
+      query: ({ id, payment_status }) => ({
+        url: `tenant/orders/${id}/payment-status`,
+        method: "PATCH",
+        body: { payment_status },
+      }),
+      invalidatesTags: ["Order", "TableSession"],
     }),
     finishOrder: builder.mutation<void, { id: number }>({
       query: ({ id }) => ({
@@ -112,6 +153,8 @@ export const ordersApi = createApi({
 export const {
   useGetOrdersQuery,
   useCreateOrderMutation,
+  useAddOrderToSessionMutation,
   useUpdateOrderStatusMutation,
+  useUpdatePaymentStatusMutation,
   useFinishOrderMutation,
 } = ordersApi;

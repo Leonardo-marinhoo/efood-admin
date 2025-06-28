@@ -28,8 +28,20 @@ export const tableSessionsApi = createApi({
         },
       }),
       keepUnusedDataFor: 5,
+      providesTags: ["TableSession"],
+    }),
+    closeTableSession: builder.mutation<TableSession, { sessionId: number }>({
+      query: ({ sessionId }) => ({
+        url: `tenant/table-session/${sessionId}/close`,
+        method: "PATCH",
+        headers: {
+          Accept: "application/json",
+        },
+      }),
+      invalidatesTags: ["TableSession"],
     }),
   }),
 });
 
-export const { useGetTableSessionsQuery } = tableSessionsApi;
+export const { useGetTableSessionsQuery, useCloseTableSessionMutation } =
+  tableSessionsApi;
