@@ -63,41 +63,9 @@ export default function TableSessions() {
   const [closingSessionId, setClosingSessionId] = useState<number | null>(null);
   const [showPaymentModal, setShowPaymentModal] = useState(false);
   const [selectedSession, setSelectedSession] = useState<any | null>(null);
-  const [selectedPaymentMethod, setSelectedPaymentMethod] =
-    useState<PaymentMethod | null>(null);
   const [orderPaymentMethod, setOrderPaymentMethod] = useState<{
     [orderId: number]: PaymentMethod | "";
   }>({});
-
-  const handleUpdatePaymentStatus = async (
-    orderId: number,
-    paymentStatus: "paid"
-  ) => {
-    try {
-      setUpdatingOrderId(orderId);
-      await updatePaymentStatus({
-        id: orderId,
-        payment_status: paymentStatus,
-      }).unwrap();
-      await refetchTableSessions();
-    } catch (error) {
-      console.error("Erro ao atualizar status do pedido:", error);
-    } finally {
-      setUpdatingOrderId(null);
-    }
-  };
-
-  const handleCancelOrder = async (orderId: number) => {
-    try {
-      setUpdatingOrderId(orderId);
-      await updateOrderStatus({ id: orderId, status: "cancelled" }).unwrap();
-      await refetchTableSessions();
-    } catch (error) {
-      console.error("Erro ao cancelar pedido:", error);
-    } finally {
-      setUpdatingOrderId(null);
-    }
-  };
 
   const handleCloseSession = async (session: any) => {
     const hasUnpaidOrders = session.orders.some((order: any) => {
@@ -409,7 +377,7 @@ export default function TableSessions() {
                       badge = (
                         <span
                           style={{
-                            background: theme.colors.success,
+                            background: "#28A745",
                             color: "#fff",
                             borderRadius: theme.borderRadius.sm,
                             padding: "2px 10px",
@@ -428,7 +396,7 @@ export default function TableSessions() {
                       badge = (
                         <span
                           style={{
-                            background: theme.colors.error,
+                            background: "#DC3545",
                             color: "#fff",
                             borderRadius: theme.borderRadius.sm,
                             padding: "2px 10px",
