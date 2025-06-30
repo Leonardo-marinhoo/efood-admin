@@ -3,6 +3,7 @@ import * as S from "./styles";
 import {
   useGetTenantInfoQuery,
   useUpdateTenantInfoMutation,
+  useUpdateTenantStatusMutation,
 } from "../../services/api/tenantApi";
 
 const initialState = {
@@ -28,6 +29,20 @@ export default function EstablishmentInfoEdit() {
   const { data: tenantInfo, isLoading, error } = useGetTenantInfoQuery();
   const [updateTenantInfo, { isLoading: isUpdating }] =
     useUpdateTenantInfoMutation();
+  const [updateTenantStatus, { isLoading: isUpdatingStatus }] =
+    useUpdateTenantStatusMutation();
+
+  // Determinar se está recebendo pedidos baseado no status do tenant
+  const isReceivingOrders = tenantInfo?.status === "online";
+
+  const handleToggleReceivingOrders = async () => {
+    try {
+      const newStatus = isReceivingOrders ? "offline" : "online";
+      await updateTenantStatus({ status: newStatus }).unwrap();
+    } catch (error) {
+      console.error("Erro ao atualizar status:", error);
+    }
+  };
 
   // Carregar dados do tenant quando disponíveis
   React.useEffect(() => {
@@ -164,7 +179,12 @@ export default function EstablishmentInfoEdit() {
                   Aceitando Pedidos
                 </S.Text>
                 <S.SwitchContainer>
-                  <S.SwitchInput />
+                  <S.SwitchInput
+                    type="checkbox"
+                    checked={isReceivingOrders}
+                    onChange={handleToggleReceivingOrders}
+                    disabled={isUpdatingStatus}
+                  />
                   <S.SwitchSlider />
                 </S.SwitchContainer>
                 {!isEditing && (

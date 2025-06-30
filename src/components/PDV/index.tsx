@@ -13,6 +13,7 @@ import type { TableSession } from "../../services/api/tableSessionsApi";
 import Modal from "../ui/Modal";
 import styled from "styled-components";
 import { handlePrintOrder } from "../../utils/print";
+import Swal from "sweetalert2";
 
 const Container = S.Container;
 
@@ -326,6 +327,13 @@ export default function PDV() {
               type: "dinein",
             };
             handlePrintOrder(orderForPrint as any);
+            Swal.fire({
+              icon: "success",
+              title: "Pedido enviado!",
+              showConfirmButton: false,
+              timer: 1800,
+              timerProgressBar: true,
+            });
           }
           setCart([]);
           setFormData({
@@ -357,6 +365,13 @@ export default function PDV() {
         setPdvMode("selection");
         setSelectedSession(null);
         setShowForm(false);
+        Swal.fire({
+          icon: "success",
+          title: "Pedido enviado!",
+          showConfirmButton: false,
+          timer: 1800,
+          timerProgressBar: true,
+        });
       } else {
         throw new Error("Modo inválido ou sessão não selecionada");
       }

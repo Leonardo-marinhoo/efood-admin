@@ -1,11 +1,23 @@
 import { useState, useMemo } from "react";
 import * as S from "./styles";
-import { useGetOrdersQuery } from "../../services/api/ordersApi";
+import {
+  useGetOrdersQuery,
+  useUpdatePaymentStatusMutation,
+} from "../../services/api/ordersApi";
 import { subDays, isWithinInterval, startOfDay, endOfDay } from "date-fns";
 import { CSVLink } from "react-csv";
-import { FaDollarSign, FaReceipt, FaChartLine } from "react-icons/fa";
+import { FaDollarSign, FaReceipt, FaChartLine, FaEdit } from "react-icons/fa";
+import Swal from "sweetalert2";
 
 type Period = "today" | "7d" | "30d" | "all";
+
+// Enum para métodos de pagamento
+export enum PaymentMethod {
+  Pix = "pix",
+  Debit = "debit",
+  Credit = "credit",
+  Money = "money",
+}
 
 // Função para formatar a data para o input type="date"
 const formatDateForInput = (date: Date) => {
@@ -28,7 +40,13 @@ const getPaymentStatusLabel = (paymentStatus: string) => {
 
 export default function Dashboard() {
   const { data: orders = [], isLoading } = useGetOrdersQuery();
+  const [updatePaymentStatus] = useUpdatePaymentStatusMutation();
   const [period, setPeriod] = useState<Period>("all");
+  const [showEditModal, setShowEditModal] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<any | null>(null);
+  const [selectedPaymentMethod, setSelectedPaymentMethod] =
+    useState<PaymentMethod | null>(null);
+  const [updatingOrderId, setUpdatingOrderId] = useState<number | null>(null);
 
   // State para o filtro de data do histórico
   const [startDate, setStartDate] = useState<Date | null>(
@@ -118,6 +136,38 @@ export default function Dashboard() {
     { label: "Status de Pagamento", key: "paymentStatus" },
   ];
 
+  const handleEditPaymentClick = (order: any) => {
+    setSelectedOrder(order);
+    setSelectedPaymentMethod(order.payment_method as PaymentMethod);
+    setShowEditModal(true);
+  };
+
+  const handleConfirmPaymentUpdate = async () => {
+    if (!selectedOrder || !selectedPaymentMethod) return;
+    try {
+      setUpdatingOrderId(selectedOrder.id);
+      await updatePaymentStatus({
+        id: selectedOrder.id,
+        payment_status: "paid",
+        payment_method: selectedPaymentMethod,
+      }).unwrap();
+      Swal.fire({
+        icon: "success",
+        title: "Método de pagamento atualizado com sucesso!",
+        showConfirmButton: false,
+        timer: 1800,
+        timerProgressBar: true,
+      });
+      setShowEditModal(false);
+      setSelectedOrder(null);
+      setSelectedPaymentMethod(null);
+    } catch (error) {
+      console.error("Erro ao atualizar método de pagamento:", error);
+    } finally {
+      setUpdatingOrderId(null);
+    }
+  };
+
   if (isLoading) return <div>Carregando dados...</div>;
 
   return (
@@ -206,6 +256,7 @@ export default function Dashboard() {
               <th>Valor Total</th>
               <th>Pagamento</th>
               <th>Status</th>
+              <th>Ações</th>
             </tr>
           </thead>
           <tbody>
@@ -233,10 +284,144 @@ export default function Dashboard() {
                     ✅ Pago
                   </span>
                 </td>
+                <td>
+                  <button
+                    onClick={() => handleEditPaymentClick(order)}
+                    style={{
+                      background: "#007bff",
+                      color: "#fff",
+                      border: "none",
+                      borderRadius: "4px",
+                      padding: "6px 12px",
+                      cursor: "pointer",
+                      fontSize: "0.9rem",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "4px",
+                    }}
+                  >
+                    <FaEdit size={14} />
+                    Editar
+                  </button>
+                </td>
               </tr>
             ))}
           </tbody>
         </S.OrderTable>
+        {/* Modal de edição de método de pagamento */}
+        {showEditModal && selectedOrder && (
+          <div
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "100vw",
+              height: "100vh",
+              background: "rgba(0,0,0,0.4)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              zIndex: 1050,
+            }}
+          >
+            <div
+              style={{
+                background: "#fff",
+                borderRadius: "8px",
+                padding: "32px",
+                minWidth: 400,
+                boxShadow: "0 2px 16px rgba(0,0,0,0.15)",
+                display: "flex",
+                flexDirection: "column",
+                gap: "16px",
+              }}
+            >
+              <h2 style={{ color: "#EA1D2C", marginBottom: "16px" }}>
+                Editar Método de Pagamento
+              </h2>
+              <div style={{ marginBottom: "16px" }}>
+                <strong>Pedido:</strong> #{selectedOrder.id}
+              </div>
+              <div style={{ marginBottom: "16px" }}>
+                <strong>Valor:</strong>{" "}
+                {formatCurrency(Number(selectedOrder.total_amount))}
+              </div>
+              <div style={{ marginBottom: "16px" }}>
+                <label
+                  style={{
+                    display: "block",
+                    marginBottom: "8px",
+                    fontWeight: "600",
+                  }}
+                >
+                  Método de Pagamento:
+                </label>
+                <select
+                  value={selectedPaymentMethod || ""}
+                  onChange={(e) =>
+                    setSelectedPaymentMethod(e.target.value as PaymentMethod)
+                  }
+                  style={{
+                    width: "100%",
+                    padding: "12px",
+                    fontSize: "16px",
+                    borderRadius: "4px",
+                    border: "1px solid #ccc",
+                  }}
+                >
+                  <option value={PaymentMethod.Pix}>Pix</option>
+                  <option value={PaymentMethod.Debit}>Débito</option>
+                  <option value={PaymentMethod.Credit}>Crédito</option>
+                  <option value={PaymentMethod.Money}>Dinheiro</option>
+                </select>
+              </div>
+              <div
+                style={{
+                  display: "flex",
+                  gap: "12px",
+                  justifyContent: "flex-end",
+                }}
+              >
+                <button
+                  onClick={() => {
+                    setShowEditModal(false);
+                    setSelectedOrder(null);
+                    setSelectedPaymentMethod(null);
+                  }}
+                  style={{
+                    padding: "8px 16px",
+                    borderRadius: "4px",
+                    border: "1px solid #ccc",
+                    background: "#eee",
+                    cursor: "pointer",
+                  }}
+                >
+                  Cancelar
+                </button>
+                <button
+                  onClick={handleConfirmPaymentUpdate}
+                  disabled={
+                    !selectedPaymentMethod ||
+                    updatingOrderId === selectedOrder.id
+                  }
+                  style={{
+                    padding: "8px 16px",
+                    borderRadius: "4px",
+                    border: "none",
+                    background: "#EA1D2C",
+                    color: "#fff",
+                    cursor: "pointer",
+                    fontWeight: "600",
+                  }}
+                >
+                  {updatingOrderId === selectedOrder.id
+                    ? "Atualizando..."
+                    : "Confirmar"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </S.TableContainer>
     </S.Container>
   );

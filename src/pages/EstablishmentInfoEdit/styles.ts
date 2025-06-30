@@ -2,17 +2,36 @@ import styled from "styled-components";
 
 export const Container = styled.div`
   padding: 24px;
-  max-width: 800px;
-  margin: 80px auto 0;
+  max-width: 1200px;
+  margin: 0 auto 0;
+
+  @media (max-width: ${(props) => props.theme.breakpoints.lg}) {
+    max-width: 1000px;
+    padding: 20px;
+  }
+
+  @media (max-width: ${(props) => props.theme.breakpoints.md}) {
+    max-width: 100%;
+    padding: 16px;
+    margin: 60px auto 0;
+  }
 `;
 
 export const StyledCard = styled.div<{ $isEditing?: boolean }>`
-  padding: 32px;
+  padding: 40px;
   background-color: ${(props) => props.theme.colors.surface};
   border-radius: ${(props) => props.theme.borderRadius.lg};
   box-shadow: ${(props) => props.theme.shadows.md};
   opacity: ${(props) => (props.$isEditing ? 1 : 0.8)};
   transition: opacity ${(props) => props.theme.transitions.default};
+
+  @media (max-width: ${(props) => props.theme.breakpoints.md}) {
+    padding: 24px;
+  }
+
+  @media (max-width: ${(props) => props.theme.breakpoints.sm}) {
+    padding: 20px;
+  }
 `;
 
 export const Flex = styled.div<{
@@ -126,18 +145,20 @@ export const Label = styled.label`
 
 export const TextField = styled.input`
   width: 100%;
-  padding: 12px;
+  padding: 16px;
   font-size: ${(props) => props.theme.typography.fontSize.md};
   border-radius: ${(props) => props.theme.borderRadius.md};
   border: 1px solid ${(props) => props.theme.colors.border};
   background-color: ${(props) => props.theme.colors.surface};
   color: ${(props) => props.theme.colors.text};
   box-sizing: border-box;
+  transition: all ${(props) => props.theme.transitions.default};
 
   &:focus {
     outline: none;
     border-color: ${(props) => props.theme.colors.primary};
-    box-shadow: 0 0 0 1px ${(props) => props.theme.colors.primary};
+    box-shadow: 0 0 0 2px ${(props) => props.theme.colors.primary}20;
+    transform: translateY(-1px);
   }
 
   &::placeholder {
@@ -149,35 +170,76 @@ export const TextField = styled.input`
     cursor: not-allowed;
     opacity: 0.7;
   }
+
+  @media (max-width: ${(props) => props.theme.breakpoints.sm}) {
+    padding: 14px;
+    font-size: ${(props) => props.theme.typography.fontSize.sm};
+  }
 `;
 
 export const FileInput = styled.input.attrs({ type: "file" })`
-  padding: 8px 12px;
+  padding: 12px 16px;
   border: 1px solid ${(props) => props.theme.colors.border};
   border-radius: ${(props) => props.theme.borderRadius.md};
-  font-size: 14px;
+  font-size: ${(props) => props.theme.typography.fontSize.md};
   background-color: ${(props) => props.theme.colors.surface};
+  cursor: pointer;
+  transition: all ${(props) => props.theme.transitions.default};
+
+  &:hover {
+    border-color: ${(props) => props.theme.colors.primary};
+    background-color: ${(props) => props.theme.colors.background};
+  }
 
   &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
+
+  @media (max-width: ${(props) => props.theme.breakpoints.sm}) {
+    padding: 10px 14px;
+    font-size: ${(props) => props.theme.typography.fontSize.sm};
+  }
 `;
 
 export const Avatar = styled.img`
-  width: 48px;
-  height: 48px;
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
   object-fit: cover;
   border: 2px solid ${(props) => props.theme.colors.border};
+  box-shadow: ${(props) => props.theme.shadows.sm};
+  transition: all ${(props) => props.theme.transitions.default};
+
+  &:hover {
+    transform: scale(1.05);
+    box-shadow: ${(props) => props.theme.shadows.md};
+  }
+
+  @media (max-width: ${(props) => props.theme.breakpoints.sm}) {
+    width: 60px;
+    height: 60px;
+  }
 `;
 
 export const BannerPreview = styled.img`
-  width: 120px;
-  height: 60px;
+  width: 200px;
+  height: 100px;
   object-fit: cover;
   border-radius: ${(props) => props.theme.borderRadius.md};
   border: 2px solid ${(props) => props.theme.colors.border};
+  box-shadow: ${(props) => props.theme.shadows.sm};
+  transition: all ${(props) => props.theme.transitions.default};
+
+  &:hover {
+    transform: scale(1.02);
+    box-shadow: ${(props) => props.theme.shadows.md};
+  }
+
+  @media (max-width: ${(props) => props.theme.breakpoints.sm}) {
+    width: 150px;
+    height: 75px;
+  }
 `;
 
 export const SwitchContainer = styled.label`

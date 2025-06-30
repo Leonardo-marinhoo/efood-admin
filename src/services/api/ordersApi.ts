@@ -79,6 +79,7 @@ export type PaymentStatus = "pending" | "paid" | "cancelled";
 
 export type UpdatePaymentStatusRequest = {
   payment_status: PaymentStatus;
+  payment_method?: string;
 };
 
 export const ordersApi = createApi({
@@ -132,12 +133,14 @@ export const ordersApi = createApi({
     }),
     updatePaymentStatus: builder.mutation<
       Order,
-      { id: number; payment_status: PaymentStatus }
+      { id: number; payment_status: PaymentStatus; payment_method?: string }
     >({
-      query: ({ id, payment_status }) => ({
+      query: ({ id, payment_status, payment_method }) => ({
         url: `tenant/orders/${id}/payment-status`,
         method: "PATCH",
-        body: { payment_status },
+        body: payment_method
+          ? { payment_status, payment_method }
+          : { payment_status },
       }),
       invalidatesTags: ["Order", "TableSession"],
     }),

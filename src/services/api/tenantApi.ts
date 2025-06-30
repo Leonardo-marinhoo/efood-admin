@@ -14,6 +14,7 @@ export type TenantInfo = {
   country?: string;
   logo?: string;
   banner?: string;
+  status?: string;
   created_at: string;
   updated_at: string;
 };
@@ -32,6 +33,10 @@ export type UpdateTenantInfoRequest = {
   country?: string;
 };
 
+export type UpdateTenantStatusRequest = {
+  status: string;
+};
+
 export const tenantApi = createApi({
   reducerPath: "tenantApi",
   baseQuery,
@@ -48,6 +53,20 @@ export const tenantApi = createApi({
       keepUnusedDataFor: 10,
       providesTags: ["TenantInfo"],
     }),
+    updateTenantStatus: builder.mutation<TenantInfo, UpdateTenantStatusRequest>(
+      {
+        query: (body) => ({
+          url: "tenant/infos/status",
+          method: "PATCH",
+          body: { status: body.status },
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+        }),
+        invalidatesTags: ["TenantInfo"],
+      }
+    ),
     updateTenantInfo: builder.mutation<TenantInfo, UpdateTenantInfoRequest>({
       query: (body) => {
         const formData = new FormData();
@@ -93,4 +112,8 @@ export const tenantApi = createApi({
   }),
 });
 
-export const { useGetTenantInfoQuery, useUpdateTenantInfoMutation } = tenantApi;
+export const {
+  useGetTenantInfoQuery,
+  useUpdateTenantInfoMutation,
+  useUpdateTenantStatusMutation,
+} = tenantApi;
