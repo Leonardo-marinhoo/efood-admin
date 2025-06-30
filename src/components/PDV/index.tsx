@@ -306,18 +306,38 @@ export default function PDV() {
 
       // Verificar se é nova comanda
       if (pdvMode === "new-session") {
-        const createdOrder = await createOrder(orderData).unwrap();
-        if (createdOrder) {
-          handlePrintOrder(createdOrder);
+        try {
+          const createdOrder = await createOrder(orderData).unwrap();
+          if (createdOrder) {
+            const orderForPrint = {
+              ...createdOrder,
+              total_amount: calculateTotal().toFixed(2),
+              payment_method: "",
+              items: cart.map((cartItem) => ({
+                quantity: cartItem.quantity,
+                note: cartItem.note,
+                product: {
+                  name: cartItem.name,
+                },
+              })),
+              table_session: {
+                table: formData.table,
+              },
+              type: "dinein",
+            };
+            handlePrintOrder(orderForPrint as any);
+          }
+          setCart([]);
+          setFormData({
+            table: "",
+            notes: "",
+          });
+          setPdvMode("selection");
+          setSelectedSession(null);
+          setShowForm(false);
+        } catch (error) {
+          setError("Erro ao criar pedido. Tente novamente.");
         }
-        setCart([]);
-        setFormData({
-          table: "",
-          notes: "",
-        });
-        setPdvMode("selection");
-        setSelectedSession(null);
-        setShowForm(false);
       }
       // Verificar se é adição a comanda existente
       else if (selectedSession) {
