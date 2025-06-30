@@ -26,13 +26,6 @@ const getStatusLabel = (status: string) => {
   }
 };
 
-// Enum para tipos de impressão
-const PrintType = {
-  DINEIN: "COMANDA",
-  DELIVERY: "DELIVERY",
-  // Adicione outros tipos se necessário
-} as const;
-
 export default function Orders() {
   const { data: orders = [], isLoading, refetch } = useGetOrdersQuery();
   const [updateOrderStatus] = useUpdateOrderStatusMutation();
