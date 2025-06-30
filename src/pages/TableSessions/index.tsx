@@ -366,14 +366,14 @@ export default function TableSessions() {
                   }}
                 >
                   {selectedSession.orders.map((order: any) => {
-                    let borderColor = theme.colors.primary;
+                    let borderColor: string = theme.colors.primary;
                     let badge = null;
                     if (order.payment_status === "paid") {
                       borderColor = theme.colors.success;
                       badge = (
                         <span
                           style={{
-                            background: theme.colors.success as string,
+                            background: theme.colors.success,
                             color: "#fff",
                             borderRadius: theme.borderRadius.sm,
                             padding: "2px 10px",
@@ -392,7 +392,7 @@ export default function TableSessions() {
                       badge = (
                         <span
                           style={{
-                            background: theme.colors.error as string,
+                            background: theme.colors.error,
                             color: "#fff",
                             borderRadius: theme.borderRadius.sm,
                             padding: "2px 10px",
