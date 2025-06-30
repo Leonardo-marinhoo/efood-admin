@@ -97,7 +97,7 @@ export default function Orders() {
 
   // Função para imprimir pedido
   const handlePrintOrder = async (order: Order) => {
-    const payload = {
+    const payload: any = {
       mesa: order.table_session?.table || order.delivery_name,
       tipo: order.type === "dinein" ? PrintType.DINEIN : order.type,
       items: order.items.map((item) => {
@@ -109,6 +109,11 @@ export default function Orders() {
         return obj;
       }),
     };
+
+    if (order.type === "delivery") {
+      payload.endereco = order.delivery_address;
+    }
+
     try {
       await fetch("http://localhost:5169/print", {
         method: "POST",
