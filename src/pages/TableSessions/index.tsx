@@ -2,10 +2,7 @@ import {
   useGetTableSessionsQuery,
   useCloseTableSessionMutation,
 } from "../../services/api/tableSessionsApi";
-import {
-  useUpdatePaymentStatusMutation,
-  useUpdateOrderStatusMutation,
-} from "../../services/api/ordersApi";
+import { useUpdatePaymentStatusMutation } from "../../services/api/ordersApi";
 import { useState } from "react";
 import Swal from "sweetalert2";
 import * as S from "./styles";
@@ -57,7 +54,6 @@ export default function TableSessions() {
     refetch: refetchTableSessions,
   } = useGetTableSessionsQuery();
   const [updatePaymentStatus] = useUpdatePaymentStatusMutation();
-  const [updateOrderStatus] = useUpdateOrderStatusMutation();
   const [closeTableSession] = useCloseTableSessionMutation();
   const [updatingOrderId, setUpdatingOrderId] = useState<number | null>(null);
   const [closingSessionId, setClosingSessionId] = useState<number | null>(null);
@@ -377,7 +373,7 @@ export default function TableSessions() {
                       badge = (
                         <span
                           style={{
-                            background: "#28A745",
+                            background: theme.colors.success as string,
                             color: "#fff",
                             borderRadius: theme.borderRadius.sm,
                             padding: "2px 10px",
@@ -396,7 +392,7 @@ export default function TableSessions() {
                       badge = (
                         <span
                           style={{
-                            background: "#DC3545",
+                            background: theme.colors.error as string,
                             color: "#fff",
                             borderRadius: theme.borderRadius.sm,
                             padding: "2px 10px",
