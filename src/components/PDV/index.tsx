@@ -12,6 +12,7 @@ import type { Product } from "../../services/api/productsApi";
 import type { TableSession } from "../../services/api/tableSessionsApi";
 import Modal from "../ui/Modal";
 import styled from "styled-components";
+import { handlePrintOrder } from "../../utils/print";
 
 const Container = S.Container;
 
@@ -305,9 +306,18 @@ export default function PDV() {
 
       // Verificar se é nova comanda
       if (pdvMode === "new-session") {
-        await createOrder(orderData).unwrap();
-        // Refetch das comandas após criar uma nova
-        await refetchTableSessions();
+        const createdOrder = await createOrder(orderData).unwrap();
+        if (createdOrder) {
+          handlePrintOrder(createdOrder);
+        }
+        setCart([]);
+        setFormData({
+          table: "",
+          notes: "",
+        });
+        setPdvMode("selection");
+        setSelectedSession(null);
+        setShowForm(false);
       }
       // Verificar se é adição a comanda existente
       else if (selectedSession) {
@@ -319,18 +329,17 @@ export default function PDV() {
           },
         };
         await addOrderToSession(sessionData).unwrap();
+        setCart([]);
+        setFormData({
+          table: "",
+          notes: "",
+        });
+        setPdvMode("selection");
+        setSelectedSession(null);
+        setShowForm(false);
       } else {
         throw new Error("Modo inválido ou sessão não selecionada");
       }
-
-      setCart([]);
-      setFormData({
-        table: "",
-        notes: "",
-      });
-      setPdvMode("selection");
-      setSelectedSession(null);
-      setShowForm(false);
     } catch (error) {
       setError("Erro ao criar pedido. Tente novamente.");
     } finally {

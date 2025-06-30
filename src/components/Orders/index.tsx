@@ -7,6 +7,7 @@ import {
 } from "../../services/api/ordersApi";
 import type { Order } from "../../services/api/ordersApi";
 import { FaWhatsapp } from "react-icons/fa";
+import { handlePrintOrder } from "../../utils/print";
 
 const notificationSound = new Audio("/notification.mp3");
 
@@ -93,38 +94,6 @@ export default function Orders() {
     finishOrder({
       id: order.id,
     });
-  };
-
-  // Função para imprimir pedido
-  const handlePrintOrder = async (order: Order) => {
-    const payload: any = {
-      mesa: order.table_session?.table || order.delivery_name,
-      tipo: order.type === "dinein" ? PrintType.DINEIN : order.type,
-      items: order.items.map((item) => {
-        const obj: any = {
-          nome: item.product.name,
-          quantidade: item.quantity,
-        };
-        if (item.note) obj.note = item.note;
-        return obj;
-      }),
-    };
-
-    if (order.type === "delivery") {
-      payload.endereco = order.delivery_address;
-      payload.pagamento = order.payment_method;
-      payload.total = order.total_amount;
-    }
-
-    try {
-      await fetch("http://localhost:5169/print", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-    } catch (err) {
-      alert("Erro ao enviar para impressora");
-    }
   };
 
   const activeOrders = orders.filter((order) => !order.finished);
