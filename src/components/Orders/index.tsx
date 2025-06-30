@@ -112,6 +112,8 @@ export default function Orders() {
 
     if (order.type === "delivery") {
       payload.endereco = order.delivery_address;
+      payload.pagamento = order.payment_method;
+      payload.total = order.total_amount;
     }
 
     try {
