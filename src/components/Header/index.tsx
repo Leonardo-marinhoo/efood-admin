@@ -3,6 +3,7 @@ import * as S from "./styles";
 import { theme } from "../../styles/theme";
 import { useAuth } from "../../contexts/AuthContext";
 import { useState, useRef, useEffect } from "react";
+import logo from "../../assets/logo.png";
 
 export function Header() {
   const { signOut } = useAuth();
@@ -38,7 +39,7 @@ export function Header() {
     <S.HeaderContainer>
       <S.HeaderContent>
         <S.Logo as={Link} to="/">
-          Food<S.LogoIA>IA</S.LogoIA>
+          <S.LogoImage src={logo} alt="FoodIA Logo" />
         </S.Logo>
         {/* Desktop Nav */}
         <S.Nav style={{ display: "none" }} className="desktop-nav">

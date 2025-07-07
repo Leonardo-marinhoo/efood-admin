@@ -31,6 +31,18 @@ export const Logo = styled.div<{ $collapsed?: boolean }>`
   margin-bottom: ${({ theme }) => theme.contentPaddingTop}px;
 `;
 
+export const LogoImage = styled.img`
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+`;
+
+export const LogoImageCollapsed = styled.img`
+  height: 32px;
+  width: auto;
+  object-fit: contain;
+`;
+
 export const LogoText = styled.span<{ $collapsed?: boolean }>`
   display: ${({ $collapsed }) => ($collapsed ? "none" : "flex")};
   align-items: center;

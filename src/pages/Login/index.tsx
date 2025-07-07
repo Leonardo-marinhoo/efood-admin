@@ -1,7 +1,8 @@
-import { useState } from 'react';
-import styled from 'styled-components';
-import { theme } from '../../styles/theme';
-import { useAuth } from '../../contexts/AuthContext';
+import { useState } from "react";
+import styled from "styled-components";
+import { theme } from "../../styles/theme";
+import { useAuth } from "../../contexts/AuthContext";
+import logo from "../../assets/logo.png";
 
 const Container = styled.div`
   min-height: 100vh;
@@ -24,23 +25,17 @@ const LoginCard = styled.div`
 const Logo = styled.div`
   text-align: center;
   margin-bottom: ${theme.spacing.xl};
-  font-size: ${theme.typography.fontSize['3xl']};
-  font-weight: ${theme.typography.fontWeight.bold};
-  color: ${theme.colors.text};
 `;
 
-const LogoIA = styled.span`
-  background: ${theme.colors.primary};
-  color: white;
-  padding: 2px 8px;
-  border-radius: ${theme.borderRadius.sm};
-  margin-left: 4px;
-  font-size: ${theme.typography.fontSize['2xl']};
+const LogoImage = styled.img`
+  height: 90px;
+  width: auto;
+  object-fit: contain;
 `;
 
 const Title = styled.h1`
   font-size: ${theme.typography.fontSize.xl};
-  font-weight: ${theme.typography.fontWeight.semibold};
+  font-weight: normal;
   color: ${theme.colors.text};
   margin-bottom: ${theme.spacing.lg};
   text-align: center;
@@ -113,21 +108,21 @@ const ErrorMessage = styled.div`
 `;
 
 export default function Login() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const { signIn } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setIsLoading(true);
 
     try {
       await signIn(email, password);
     } catch {
-      setError('Email ou senha inválidos');
+      setError("Email ou senha inválidos");
     } finally {
       setIsLoading(false);
     }
@@ -137,9 +132,9 @@ export default function Login() {
     <Container>
       <LoginCard>
         <Logo>
-          Food<LogoIA>IA</LogoIA>
+          <LogoImage src={logo} alt="FoodIA Logo" />
         </Logo>
-        <Title>Bem-vindo de volta</Title>
+        <Title>Seja bem vindo</Title>
         <Form onSubmit={handleSubmit}>
           <FormGroup>
             <Label htmlFor="email">Email</Label>
@@ -165,10 +160,10 @@ export default function Login() {
           </FormGroup>
           {error && <ErrorMessage>{error}</ErrorMessage>}
           <Button type="submit" disabled={isLoading}>
-            {isLoading ? 'Entrando...' : 'Entrar'}
+            {isLoading ? "Entrando..." : "Entrar"}
           </Button>
         </Form>
       </LoginCard>
     </Container>
   );
-} 
+}

@@ -47,6 +47,12 @@ const Logo = styled.a`
   }
 `;
 
+const LogoImage = styled.img`
+  height: 40px;
+  width: auto;
+  object-fit: contain;
+`;
+
 const LogoIA = styled.span`
   background: ${theme.colors.primary};
   color: white;
@@ -179,6 +185,7 @@ export {
   HeaderContainer,
   HeaderContent,
   Logo,
+  LogoImage,
   LogoIA,
   Nav,
   NavLink,

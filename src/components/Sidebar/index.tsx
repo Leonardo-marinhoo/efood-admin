@@ -1,6 +1,7 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import * as S from "./styles";
+import logo from "../../assets/logo.png";
 import {
   MdDashboard,
   MdPointOfSale,
@@ -105,11 +106,9 @@ export function Sidebar({
         </S.CollapseButtonWrapper>
         <a href="#" style={{ textDecoration: "none" }}>
           {collapsed ? (
-            <S.LogoIcon>IA</S.LogoIcon>
+            <S.LogoImageCollapsed src={logo} alt="FoodIA Logo" />
           ) : (
-            <S.LogoText $collapsed={collapsed}>
-              Food <S.LogoIcon>IA</S.LogoIcon>
-            </S.LogoText>
+            <S.LogoImage src={logo} alt="FoodIA Logo" />
           )}
         </a>
         <S.Divider />
