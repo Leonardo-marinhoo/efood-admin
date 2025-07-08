@@ -73,9 +73,19 @@ const ModalProductImage = styled.img`
   margin-bottom: ${theme.spacing.lg};
   background: ${theme.colors.background};
   box-shadow: ${theme.shadows.sm};
-  @media (max-width: 600px) {
+
+  @media (max-width: ${theme.breakpoints.md}) {
+    width: 180px;
+    height: 120px;
+  }
+
+  @media (max-width: ${theme.breakpoints.sm}) {
     width: 100%;
     height: 120px;
+  }
+
+  @media (max-width: 480px) {
+    height: 100px;
   }
 `;
 
@@ -84,6 +94,15 @@ const ModalDescription = styled.div`
   color: ${theme.colors.textSecondary};
   text-align: center;
   font-size: ${theme.typography.fontSize.md};
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    font-size: ${theme.typography.fontSize.sm};
+    margin-bottom: ${theme.spacing.sm};
+  }
+
+  @media (max-width: 480px) {
+    font-size: ${theme.typography.fontSize.xs};
+  }
 `;
 
 const ModalTextarea = styled.textarea`
@@ -95,6 +114,17 @@ const ModalTextarea = styled.textarea`
   margin-bottom: ${theme.spacing.md};
   font-size: ${theme.typography.fontSize.md};
   resize: vertical;
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    min-height: 80px;
+    padding: ${theme.spacing.md};
+    font-size: ${theme.typography.fontSize.sm};
+  }
+
+  @media (max-width: 480px) {
+    min-height: 70px;
+    padding: ${theme.spacing.sm};
+  }
 `;
 
 const QuantityRow = styled.div`
@@ -103,6 +133,15 @@ const QuantityRow = styled.div`
   justify-content: center;
   gap: ${theme.spacing.md};
   margin-bottom: ${theme.spacing.md};
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    gap: ${theme.spacing.sm};
+    margin-bottom: ${theme.spacing.sm};
+  }
+
+  @media (max-width: 480px) {
+    gap: ${theme.spacing.xs};
+  }
 `;
 
 const QuantityValue = styled.span`
@@ -110,6 +149,16 @@ const QuantityValue = styled.span`
   font-weight: 600;
   min-width: 32px;
   text-align: center;
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    font-size: 1.1rem;
+    min-width: 28px;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 1rem;
+    min-width: 24px;
+  }
 `;
 
 const AddToCartButton = styled.button`
@@ -124,8 +173,21 @@ const AddToCartButton = styled.button`
   width: 100%;
   margin-top: ${theme.spacing.md};
   transition: background ${theme.transitions.default};
+
   &:hover {
     background: ${theme.colors.primaryDark};
+  }
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.md};
+    font-size: 1rem;
+    min-height: 48px;
+  }
+
+  @media (max-width: 480px) {
+    padding: ${theme.spacing.sm};
+    font-size: 0.95rem;
+    min-height: 44px;
   }
 `;
 
@@ -166,6 +228,26 @@ const SelectionButton = styled.button<{ variant?: "primary" | "secondary" }>`
   &:active {
     transform: translateY(0);
   }
+
+  @media (max-width: ${theme.breakpoints.md}) {
+    padding: ${theme.spacing.md};
+    font-size: 1rem;
+    min-height: 70px;
+    gap: ${theme.spacing.sm};
+  }
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.sm};
+    font-size: 0.95rem;
+    min-height: 60px;
+    gap: ${theme.spacing.xs};
+  }
+
+  @media (max-width: 480px) {
+    padding: ${theme.spacing.sm};
+    font-size: 0.9rem;
+    min-height: 55px;
+  }
 `;
 
 const SessionSelectionContainer = styled.div`
@@ -175,17 +257,42 @@ const SessionSelectionContainer = styled.div`
   height: 100%;
   overflow-y: auto;
   flex: 1;
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    gap: ${theme.spacing.sm};
+    max-height: 300px;
+  }
+
+  @media (max-width: 480px) {
+    gap: ${theme.spacing.xs};
+  }
 `;
 
 const SessionName = styled.div`
   font-weight: 600;
   font-size: 1.1rem;
   margin-bottom: 4px;
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    font-size: 1rem;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 0.9rem;
+  }
 `;
 
 const SessionInfo = styled.div`
   font-size: 0.9rem;
   color: ${theme.colors.textSecondary};
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 0.8rem;
+  }
 `;
 
 const BackButton = styled.button`
@@ -201,6 +308,16 @@ const BackButton = styled.button`
   &:hover {
     background: ${theme.colors.border};
   }
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.xs} ${theme.spacing.sm};
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 480px) {
+    padding: ${theme.spacing.xs};
+    font-size: 0.8rem;
+  }
 `;
 
 const CartHeader = styled.div`
@@ -208,6 +325,13 @@ const CartHeader = styled.div`
   align-items: center;
   justify-content: space-between;
   margin-bottom: ${theme.spacing.md};
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: ${theme.spacing.sm};
+    margin-bottom: ${theme.spacing.sm};
+  }
 `;
 
 const CartMode = styled.div`
@@ -217,6 +341,16 @@ const CartMode = styled.div`
   border-radius: ${theme.borderRadius.md};
   font-size: 0.8rem;
   font-weight: 600;
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.xs} ${theme.spacing.sm};
+    font-size: 0.75rem;
+  }
+
+  @media (max-width: 480px) {
+    padding: ${theme.spacing.xs};
+    font-size: 0.7rem;
+  }
 `;
 
 type CartItem = {

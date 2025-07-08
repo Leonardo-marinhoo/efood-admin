@@ -4,9 +4,10 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { Routes } from "./routes";
 import { GlobalStyle } from "./styles/globalStyles";
 import { Sidebar } from "./components/Sidebar";
+import { MobileHeader } from "./components/Header";
 import styled from "styled-components";
-import { useState } from "react";
 import { useGetTenantInfoQuery } from "./services/api/tenantApi";
+import { useState } from "react";
 
 const HEADER_HEIGHT = theme.headerHeight;
 const HEADER_PADDING_TOP = 16;
@@ -16,13 +17,18 @@ const AppContainer = styled.div`
   background-color: ${theme.colors.background};
 `;
 
-const Header = styled.header`
+const DesktopSidebar = styled.div`
+  @media (max-width: ${theme.breakpoints.sm}) {
+    display: none;
+  }
+`;
+
+const DesktopHeader = styled.header`
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   height: ${HEADER_HEIGHT}px;
-  /* background: #fff; */
   border-bottom: 1px solid #ececec;
   display: flex;
   align-items: center;
@@ -33,6 +39,18 @@ const Header = styled.header`
   background: none;
   z-index: 1100;
   margin-bottom: ${theme.contentPaddingTop}px;
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    display: none;
+  }
+`;
+
+const MobileHeaderWrapper = styled.div`
+  display: none;
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    display: block;
+  }
 `;
 
 const PageTitle = styled.h2`
@@ -66,6 +84,11 @@ const MainContent = styled.main<{ hideSidebar?: boolean; collapsed?: boolean }>`
   padding-top: ${HEADER_HEIGHT}px;
   padding-left: ${({ hideSidebar, collapsed }) =>
     hideSidebar ? 0 : collapsed ? "80px" : "250px"};
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding-left: 0;
+    padding-top: ${theme.headerHeight}px;
+  }
 `;
 
 function getPageTitle(pathname: string) {
@@ -97,14 +120,19 @@ function AppContent() {
   const pageTitle = getPageTitle(location.pathname);
   return (
     <AppContainer>
+      {/* Desktop Sidebar - apenas em telas grandes */}
       {!hideSidebar && (
-        <Sidebar
-          collapsed={sidebarCollapsed}
-          setCollapsed={setSidebarCollapsed}
-        />
+        <DesktopSidebar>
+          <Sidebar
+            collapsed={sidebarCollapsed}
+            setCollapsed={setSidebarCollapsed}
+          />
+        </DesktopSidebar>
       )}
+
+      {/* Desktop Header - apenas em telas grandes */}
       {!hideSidebar && (
-        <Header
+        <DesktopHeader
           style={{
             left: sidebarCollapsed ? 80 : 250,
             width: `calc(100% - ${sidebarCollapsed ? 80 : 250}px)`,
@@ -121,8 +149,16 @@ function AppContent() {
             </UserAvatar>
             {tenantInfo?.name}
           </UserInfo>
-        </Header>
+        </DesktopHeader>
       )}
+
+      {/* Mobile Header - apenas em telas pequenas */}
+      {!hideSidebar && (
+        <MobileHeaderWrapper>
+          <MobileHeader />
+        </MobileHeaderWrapper>
+      )}
+
       <MainContent hideSidebar={hideSidebar} collapsed={sidebarCollapsed}>
         <Routes />
       </MainContent>

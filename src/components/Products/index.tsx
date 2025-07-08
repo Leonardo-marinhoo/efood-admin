@@ -110,7 +110,7 @@ export default function Products() {
         setExistingImages(result.images || []);
         setImagePreviews([]);
       } catch (error) {
-        setError("Failed to upload images");
+        setError("Falha ao fazer upload das imagens");
       }
     }
   };
@@ -136,7 +136,7 @@ export default function Products() {
       setExistingImages(result.images || []);
     } catch (error) {
       console.error("Error updating primary image:", error);
-      setError("Failed to update primary image");
+      setError("Falha ao atualizar imagem principal");
     } finally {
       setUpdatingPrimaryImage(null);
     }
@@ -145,7 +145,7 @@ export default function Products() {
   const handleDeleteImage = async (imageId: number) => {
     if (!editingProduct) return;
 
-    if (!window.confirm("Are you sure you want to delete this image?")) {
+    if (!window.confirm("Tem certeza que deseja excluir esta imagem?")) {
       return;
     }
 
@@ -160,7 +160,7 @@ export default function Products() {
       setExistingImages(result.images || []);
     } catch (error) {
       console.error("Error deleting image:", error);
-      setError("Failed to delete image");
+      setError("Falha ao excluir imagem");
     } finally {
       setDeletingImageId(null);
     }
@@ -177,7 +177,7 @@ export default function Products() {
       !formData.stock_quantity ||
       !formData.category_id
     ) {
-      setError("Please fill in all required fields");
+      setError("Por favor, preencha todos os campos obrigatórios");
       return;
     }
 
@@ -230,7 +230,7 @@ export default function Products() {
       setEditingProduct(null);
     } catch (error) {
       console.error("Error saving product:", error);
-      setError("Failed to save product");
+      setError("Falha ao salvar produto");
     }
   };
 
@@ -240,30 +240,23 @@ export default function Products() {
   };
 
   const handleDelete = async (id: number) => {
-    if (window.confirm("Are you sure you want to delete this product?")) {
+    if (window.confirm("Tem certeza que deseja excluir este produto?")) {
       try {
         await deleteProduct(id).unwrap();
       } catch {
-        setError("Failed to delete product");
+        setError("Falha ao excluir produto");
       }
     }
   };
 
   if (isLoadingProducts || isLoadingCategories) {
-    return <div>Loading...</div>;
+    return <div>Carregando...</div>;
   }
 
   return (
     <S.Container>
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 16,
-          marginBottom: 32,
-        }}
-      >
-        <div style={{ flex: 1, maxWidth: 320 }}>
+      <S.FilterContainer>
+        <S.FilterWrapper>
           <S.Select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
@@ -275,24 +268,17 @@ export default function Products() {
               </option>
             ))}
           </S.Select>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", height: "100%" }}>
+        </S.FilterWrapper>
+        <S.ButtonWrapper>
           <S.Button className="primary" onClick={() => setIsModalOpen(true)}>
             Adicionar produto
           </S.Button>
-        </div>
-      </div>
-      <h2
-        style={{
-          fontSize: "1.3rem",
-          fontWeight: 600,
-          color: "#181818",
-          marginBottom: 24,
-        }}
-      >
-        Gerencie seus produtos
-      </h2>
-      <S.Table>
+        </S.ButtonWrapper>
+      </S.FilterContainer>
+      <S.Title>Gerencie seus produtos</S.Title>
+
+      {/* Desktop Table */}
+      <S.DesktopTable>
         <thead>
           <tr>
             <th>Imagem</th>
@@ -324,63 +310,111 @@ export default function Products() {
               <td>R$ {product.price}</td>
               <td>{product.stock_quantity}</td>
               <td>
-                <S.Button onClick={() => handleEdit(product)}>Editar</S.Button>
-                <S.Button
-                  className="danger"
-                  onClick={() => handleDelete(product.id)}
-                >
-                  Excluir
-                </S.Button>
+                <S.ActionButtons>
+                  <S.Button onClick={() => handleEdit(product)}>
+                    Editar
+                  </S.Button>
+                  <S.Button
+                    className="danger"
+                    onClick={() => handleDelete(product.id)}
+                  >
+                    Excluir
+                  </S.Button>
+                </S.ActionButtons>
               </td>
             </tr>
           ))}
         </tbody>
-      </S.Table>
+      </S.DesktopTable>
+
+      {/* Mobile Cards */}
+      <S.MobileCards>
+        {filteredProducts.map((product) => (
+          <S.ProductCard key={product.id}>
+            <S.CardImage>
+              {product.thumbnail && (
+                <S.Thumbnail
+                  className="card-image"
+                  src={product.thumbnail}
+                  alt={product.name}
+                  onError={(e) => {
+                    const target = e.target as HTMLImageElement;
+                    target.src =
+                      "https://via.placeholder.com/100?text=Sem+Imagem";
+                  }}
+                />
+              )}
+            </S.CardImage>
+            <S.CardContent>
+              <S.CardHeader>
+                <S.CardTitle>{product.name}</S.CardTitle>
+                <S.CardDescription>
+                  {product.description || "Sem descrição disponível"}
+                </S.CardDescription>
+              </S.CardHeader>
+              <S.CardInfo>
+                <S.Badge variant="category">{product.category_name}</S.Badge>
+                <S.Badge variant="price">R$ {product.price}</S.Badge>
+                <S.Badge variant="stock">{product.stock_quantity} un</S.Badge>
+              </S.CardInfo>
+            </S.CardContent>
+            <S.CardActions>
+              <S.Button onClick={() => handleEdit(product)}>Editar</S.Button>
+              <S.Button
+                className="danger"
+                onClick={() => handleDelete(product.id)}
+              >
+                Excluir
+              </S.Button>
+            </S.CardActions>
+          </S.ProductCard>
+        ))}
+      </S.MobileCards>
 
       {isModalOpen && (
         <S.Modal>
           <S.ModalContent>
-            <h2>{editingProduct ? "Edit Product" : "Add Product"}</h2>
+            <h2>{editingProduct ? "Editar Produto" : "Adicionar Produto"}</h2>
             {isLoadingProductDetails && editingProduct ? (
-              <div>Loading product details...</div>
+              <div>Carregando detalhes do produto...</div>
             ) : (
               <S.Form onSubmit={handleSubmit}>
                 <div>
-                  <S.Label>Name *</S.Label>
+                  <S.Label>Nome *</S.Label>
                   <S.Input
                     type="text"
                     name="name"
                     value={formData.name}
                     onChange={handleInputChange}
-                    placeholder="Product name"
+                    placeholder="Nome do produto"
                   />
                 </div>
 
                 <div>
-                  <S.Label>Description</S.Label>
+                  <S.Label>Descrição</S.Label>
                   <S.TextArea
                     name="description"
                     value={formData.description}
                     onChange={handleInputChange}
-                    placeholder="Product description"
+                    placeholder="Descrição do produto"
                   />
                 </div>
 
                 <div>
-                  <S.Label>Price *</S.Label>
+                  <S.Label>Preço *</S.Label>
                   <S.Input
                     type="number"
                     name="price"
                     value={formData.price}
                     onChange={handleInputChange}
-                    placeholder="0.00"
+                    placeholder="0,00"
                     step="0.01"
                     min="0"
                   />
                 </div>
 
                 <div>
-                  <S.Label>Stock Quantity *</S.Label>
+                  <S.Label>Quantidade em Estoque *</S.Label>
                   <S.Input
                     type="number"
                     name="stock_quantity"
@@ -392,13 +426,13 @@ export default function Products() {
                 </div>
 
                 <div>
-                  <S.Label>Category *</S.Label>
+                  <S.Label>Categoria *</S.Label>
                   <S.Select
                     name="category_id"
                     value={formData.category_id}
                     onChange={handleInputChange}
                   >
-                    <option value="">Select a category</option>
+                    <option value="">Selecione uma categoria</option>
                     {categories.map((category) => (
                       <option key={category.id} value={category.id}>
                         {category.name}
@@ -408,7 +442,7 @@ export default function Products() {
                 </div>
 
                 <div>
-                  <S.Label>Images</S.Label>
+                  <S.Label>Imagens</S.Label>
                   <S.Input
                     type="file"
                     accept="image/*"
@@ -439,18 +473,18 @@ export default function Products() {
                         </S.DeleteButton>
                         <S.ProductImage
                           src={image.full_file_path}
-                          alt={`Existing ${image.id}`}
+                          alt={`Imagem ${image.id}`}
                           isPrimary={image.is_primary === 1}
                           onError={(e) => {
                             const target = e.target as HTMLImageElement;
                             target.src =
-                              "https://via.placeholder.com/100?text=Error";
+                              "https://via.placeholder.com/100?text=Erro";
                           }}
                         />
                         {(updatingPrimaryImage === image.id ||
                           deletingImageId === image.id) && (
                           <S.LoadingOverlay>
-                            <div>Updating...</div>
+                            <div>Atualizando...</div>
                           </S.LoadingOverlay>
                         )}
                       </S.ImageContainer>
@@ -460,9 +494,9 @@ export default function Products() {
 
                 {error && <S.ErrorMessage>{error}</S.ErrorMessage>}
 
-                <div>
+                <S.ModalButtons>
                   <S.Button type="submit" className="primary">
-                    {editingProduct ? "Update" : "Create"}
+                    {editingProduct ? "Atualizar" : "Criar"}
                   </S.Button>
                   <S.Button
                     type="button"
@@ -481,9 +515,9 @@ export default function Products() {
                       setEditingProduct(null);
                     }}
                   >
-                    Cancel
+                    Cancelar
                   </S.Button>
-                </div>
+                </S.ModalButtons>
               </S.Form>
             )}
           </S.ModalContent>

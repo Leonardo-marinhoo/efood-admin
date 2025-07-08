@@ -8,6 +8,7 @@ interface ModalProps {
   title?: string;
   children: ReactNode;
   width?: string;
+  fullscreen?: boolean;
 }
 
 const Overlay = styled.div`
@@ -24,20 +25,24 @@ const Overlay = styled.div`
   padding: 16px;
 `;
 
-const ModalBox = styled.div<{ width?: string }>`
+const ModalBox = styled.div<{ width?: string; fullscreen?: boolean }>`
   background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15), 0 3px 6px rgba(0, 0, 0, 0.1);
-  padding: 32px 24px 24px 24px;
-  min-width: 320px;
-  max-width: 600px;
+  border-radius: ${({ fullscreen }) => (fullscreen ? "0" : "16px")};
+  box-shadow: ${({ fullscreen }) =>
+    fullscreen
+      ? "none"
+      : "0 10px 20px rgba(0, 0, 0, 0.15), 0 3px 6px rgba(0, 0, 0, 0.1)"};
+  padding: ${({ fullscreen }) => (fullscreen ? "0" : "32px 24px 24px 24px")};
+  min-width: ${({ fullscreen }) => (fullscreen ? "100vw" : "320px")};
+  max-width: ${({ fullscreen }) => (fullscreen ? "100vw" : "600px")};
   width: 100%;
+  height: ${({ fullscreen }) => (fullscreen ? "100vh" : "auto")};
   position: relative;
   display: flex;
   flex-direction: column;
   @media (max-width: 700px) {
-    max-width: 98vw;
-    padding: 24px 16px;
+    max-width: ${({ fullscreen }) => (fullscreen ? "100vw" : "98vw")};
+    padding: ${({ fullscreen }) => (fullscreen ? "0" : "24px 16px")};
   }
 `;
 
@@ -70,6 +75,7 @@ export const Modal: React.FC<ModalProps> = ({
   title,
   children,
   width,
+  fullscreen = false,
 }) => {
   useEffect(() => {
     if (!open) return;
@@ -84,7 +90,11 @@ export const Modal: React.FC<ModalProps> = ({
 
   return (
     <Overlay onClick={onClose}>
-      <ModalBox width={width} onClick={(e) => e.stopPropagation()}>
+      <ModalBox
+        width={width}
+        fullscreen={fullscreen}
+        onClick={(e) => e.stopPropagation()}
+      >
         <CloseButton aria-label="Fechar" onClick={onClose}>
           &times;
         </CloseButton>

@@ -322,18 +322,21 @@ export default function Dashboard() {
               alignItems: "center",
               justifyContent: "center",
               zIndex: 1050,
+              padding: "16px",
             }}
           >
             <div
               style={{
                 background: "#fff",
                 borderRadius: "8px",
-                padding: "32px",
-                minWidth: 400,
+                padding: window.innerWidth <= 768 ? "24px" : "32px",
+                minWidth: window.innerWidth <= 768 ? "auto" : 400,
+                maxWidth: "90vw",
+                width: "100%",
                 boxShadow: "0 2px 16px rgba(0,0,0,0.15)",
                 display: "flex",
                 flexDirection: "column",
-                gap: "16px",
+                gap: window.innerWidth <= 768 ? "12px" : "16px",
               }}
             >
               <h2 style={{ color: "#EA1D2C", marginBottom: "16px" }}>
@@ -363,10 +366,11 @@ export default function Dashboard() {
                   }
                   style={{
                     width: "100%",
-                    padding: "12px",
-                    fontSize: "16px",
+                    padding: window.innerWidth <= 768 ? "16px" : "12px",
+                    fontSize: window.innerWidth <= 768 ? "18px" : "16px",
                     borderRadius: "4px",
                     border: "1px solid #ccc",
+                    minHeight: window.innerWidth <= 768 ? "48px" : "auto",
                   }}
                 >
                   <option value={PaymentMethod.Pix}>Pix</option>
@@ -378,8 +382,10 @@ export default function Dashboard() {
               <div
                 style={{
                   display: "flex",
-                  gap: "12px",
-                  justifyContent: "flex-end",
+                  gap: window.innerWidth <= 768 ? "8px" : "12px",
+                  justifyContent:
+                    window.innerWidth <= 768 ? "stretch" : "flex-end",
+                  flexDirection: window.innerWidth <= 768 ? "column" : "row",
                 }}
               >
                 <button
@@ -389,11 +395,13 @@ export default function Dashboard() {
                     setSelectedPaymentMethod(null);
                   }}
                   style={{
-                    padding: "8px 16px",
+                    padding:
+                      window.innerWidth <= 768 ? "12px 16px" : "8px 16px",
                     borderRadius: "4px",
                     border: "1px solid #ccc",
                     background: "#eee",
                     cursor: "pointer",
+                    fontSize: window.innerWidth <= 768 ? "16px" : "14px",
                   }}
                 >
                   Cancelar
@@ -405,13 +413,15 @@ export default function Dashboard() {
                     updatingOrderId === selectedOrder.id
                   }
                   style={{
-                    padding: "8px 16px",
+                    padding:
+                      window.innerWidth <= 768 ? "12px 16px" : "8px 16px",
                     borderRadius: "4px",
                     border: "none",
                     background: "#EA1D2C",
                     color: "#fff",
                     cursor: "pointer",
                     fontWeight: "600",
+                    fontSize: window.innerWidth <= 768 ? "16px" : "14px",
                   }}
                 >
                   {updatingOrderId === selectedOrder.id

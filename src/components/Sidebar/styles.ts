@@ -15,6 +15,15 @@ export const Aside = styled.aside<{ $collapsed?: boolean }>`
   padding: 0 0 24px 24px;
   z-index: 1000;
   transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    position: static;
+    width: 100%;
+    height: auto;
+    border-radius: 0;
+    padding: 0;
+    background: transparent;
+  }
 `;
 
 export const Logo = styled.div<{ $collapsed?: boolean }>`

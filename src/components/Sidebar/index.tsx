@@ -35,11 +35,13 @@ const adminLinks = [
 interface SidebarProps {
   collapsed?: boolean;
   setCollapsed?: (value: boolean) => void;
+  onNavigate?: () => void;
 }
 
 export function Sidebar({
   collapsed: collapsedProp,
   setCollapsed,
+  onNavigate,
 }: SidebarProps = {}) {
   const { signOut } = useAuth();
   const navigate = useNavigate();
@@ -61,6 +63,7 @@ export function Sidebar({
   const handleSignOut = () => {
     signOut();
     navigate("/login");
+    onNavigate?.();
   };
 
   return (
@@ -131,6 +134,7 @@ export function Sidebar({
             key={item.to}
             $active={location.pathname === item.to}
             $collapsed={collapsed}
+            onClick={onNavigate}
           >
             <S.IconWrapper $active={location.pathname === item.to}>
               {item.icon}
@@ -155,6 +159,7 @@ export function Sidebar({
             key={item.to}
             $active={location.pathname === item.to}
             $collapsed={collapsed}
+            onClick={onNavigate}
           >
             <S.IconWrapper $active={location.pathname === item.to}>
               {item.icon}

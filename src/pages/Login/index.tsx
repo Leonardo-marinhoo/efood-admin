@@ -9,8 +9,12 @@ const Container = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: ${theme.spacing.lg};
+  padding: ${theme.spacing.md};
   background: ${theme.colors.background};
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.sm};
+  }
 `;
 
 const LoginCard = styled.div`
@@ -20,17 +24,41 @@ const LoginCard = styled.div`
   box-shadow: ${theme.shadows.lg};
   width: 100%;
   max-width: 400px;
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.lg};
+    max-width: 100%;
+    margin: 0 ${theme.spacing.sm};
+    min-height: 400px;
+  }
+
+  @media (max-width: 480px) {
+    padding: ${theme.spacing.md};
+    min-height: 380px;
+  }
 `;
 
 const Logo = styled.div`
   text-align: center;
   margin-bottom: ${theme.spacing.xl};
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    margin-bottom: ${theme.spacing.lg};
+  }
 `;
 
 const LogoImage = styled.img`
   height: 90px;
   width: auto;
   object-fit: contain;
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    height: 70px;
+  }
+
+  @media (max-width: 480px) {
+    height: 60px;
+  }
 `;
 
 const Title = styled.h1`
@@ -39,12 +67,25 @@ const Title = styled.h1`
   color: ${theme.colors.text};
   margin-bottom: ${theme.spacing.lg};
   text-align: center;
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    font-size: ${theme.typography.fontSize.lg};
+    margin-bottom: ${theme.spacing.md};
+  }
+
+  @media (max-width: 480px) {
+    font-size: ${theme.typography.fontSize.md};
+  }
 `;
 
 const Form = styled.form`
   display: flex;
   flex-direction: column;
   gap: ${theme.spacing.md};
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    gap: ${theme.spacing.sm};
+  }
 `;
 
 const FormGroup = styled.div`
@@ -57,6 +98,10 @@ const Label = styled.label`
   font-size: ${theme.typography.fontSize.sm};
   font-weight: ${theme.typography.fontWeight.medium};
   color: ${theme.colors.text};
+
+  @media (max-width: 480px) {
+    font-size: ${theme.typography.fontSize.xs};
+  }
 `;
 
 const Input = styled.input`
@@ -70,6 +115,18 @@ const Input = styled.input`
     outline: none;
     border-color: ${theme.colors.primary};
     box-shadow: 0 0 0 2px ${theme.colors.primaryLight}20;
+  }
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.md} ${theme.spacing.lg};
+    font-size: ${theme.typography.fontSize.md};
+    min-height: 48px;
+  }
+
+  @media (max-width: 480px) {
+    padding: ${theme.spacing.md};
+    font-size: ${theme.typography.fontSize.md};
+    min-height: 52px;
   }
 `;
 
@@ -95,6 +152,19 @@ const Button = styled.button`
     cursor: not-allowed;
     transform: none;
   }
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.md} ${theme.spacing.lg};
+    font-size: ${theme.typography.fontSize.md};
+    margin-top: ${theme.spacing.md};
+    min-height: 48px;
+  }
+
+  @media (max-width: 480px) {
+    padding: ${theme.spacing.md};
+    font-size: ${theme.typography.fontSize.md};
+    min-height: 52px;
+  }
 `;
 
 const ErrorMessage = styled.div`
@@ -105,6 +175,12 @@ const ErrorMessage = styled.div`
   padding: ${theme.spacing.sm};
   background: ${theme.colors.error}10;
   border-radius: ${theme.borderRadius.sm};
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    font-size: ${theme.typography.fontSize.xs};
+    padding: ${theme.spacing.xs};
+    margin-top: ${theme.spacing.xs};
+  }
 `;
 
 export default function Login() {
