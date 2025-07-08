@@ -4,7 +4,6 @@ import { theme } from "../../styles/theme";
 import logo from "../../assets/logo.png";
 import { MdMenu, MdClose } from "react-icons/md";
 import { MobileMenu } from "../MobileMenu";
-import Modal from "../ui/Modal";
 
 const HeaderContainer = styled.header`
   position: fixed;
