@@ -9,7 +9,6 @@ import {
   useReactivateSubscriptionMutation,
   useUpdateDeliveryTaxMutation,
 } from "../../services/api/tenantApi";
-import { useAuth } from "../../contexts/AuthContext";
 import planBanner from "../../assets/planbanner.jpg";
 import chipImg from "../../assets/chip.png";
 
