@@ -1,9 +1,9 @@
-import { createContext, useContext, useEffect } from "react";
+import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { useLoginMutation, useGetMeQuery } from "../services/api/authApi";
-import { setCredentials, logout, setUser } from "../store/authSlice";
+import { useLoginMutation } from "../services/api/authApi";
+import { setCredentials, logout } from "../store/authSlice";
 import type { RootState } from "../store";
 import type { User } from "../types/auth";
 

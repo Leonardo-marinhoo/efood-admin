@@ -41,7 +41,6 @@ export default function EstablishmentInfoEdit() {
   const [logoPreview, setLogoPreview] = useState<string | undefined>();
   const [bannerPreview, setBannerPreview] = useState<string | undefined>();
   const [deliveryTax, setDeliveryTax] = useState<string>("");
-  const { user } = useAuth();
 
   const { data: tenantInfo, isLoading, error } = useGetTenantInfoQuery();
   const [updateTenantInfo, { isLoading: isUpdating }] =
