@@ -1,12 +1,14 @@
 import { BrowserRouter as Router, useLocation } from "react-router-dom";
 import { theme } from "./styles/theme";
 import { AuthProvider } from "./contexts/AuthContext";
+import { AuthInitializer } from "./components/AuthInitializer";
 import { Routes } from "./routes";
 import { GlobalStyle } from "./styles/globalStyles";
 import { Sidebar } from "./components/Sidebar";
 import { MobileHeader } from "./components/Header";
 import styled from "styled-components";
 import { useGetTenantInfoQuery } from "./services/api/tenantApi";
+import { useSubscriptionError } from "./hooks/useSubscriptionError";
 import { useState } from "react";
 
 const HEADER_HEIGHT = theme.headerHeight;
@@ -116,8 +118,12 @@ function AppContent() {
   const location = useLocation();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const hideSidebar = location.pathname === "/login";
-  const { data: tenantInfo } = useGetTenantInfoQuery();
+  const { data: tenantInfo, error: tenantError } = useGetTenantInfoQuery();
   const pageTitle = getPageTitle(location.pathname);
+
+  // Verificar erros de assinatura
+  useSubscriptionError(tenantError);
+
   return (
     <AppContainer>
       {/* Desktop Sidebar - apenas em telas grandes */}
@@ -172,7 +178,9 @@ export default function App() {
       <GlobalStyle />
       <Router>
         <AuthProvider>
-          <AppContent />
+          <AuthInitializer>
+            <AppContent />
+          </AuthInitializer>
         </AuthProvider>
       </Router>
     </>

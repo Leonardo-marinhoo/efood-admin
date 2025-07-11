@@ -10,9 +10,26 @@ import Dashboard from "./pages/Dashboard";
 import TableSessions from "./pages/TableSessions";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
+  const { user, isAuthenticated, isLoading } = useAuth();
 
-  if (!user) {
+  // Se está carregando, mostrar loading
+  if (isLoading) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "100vh",
+        }}
+      >
+        Carregando...
+      </div>
+    );
+  }
+
+  // Se não está autenticado, redirecionar para login
+  if (!isAuthenticated || !user) {
     return <Navigate to="/login" />;
   }
 

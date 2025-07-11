@@ -1,16 +1,16 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect } from "react";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-
-interface User {
-  id: string;
-  email: string;
-  name: string;
-  logoUrl?: string;
-}
+import { useDispatch, useSelector } from "react-redux";
+import { useLoginMutation, useGetMeQuery } from "../services/api/authApi";
+import { setCredentials, logout, setUser } from "../store/authSlice";
+import type { RootState } from "../store";
+import type { User } from "../types/auth";
 
 export type AuthContextType = {
   user: User | null;
+  isAuthenticated: boolean;
+  isLoading: boolean;
   signIn: (email: string, password: string) => Promise<void>;
   signOut: () => void;
 };
@@ -18,37 +18,18 @@ export type AuthContextType = {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { user, isAuthenticated, isLoading } = useSelector(
+    (state: RootState) => state.auth
+  );
+
+  const [login] = useLoginMutation();
 
   const signIn = async (email: string, password: string) => {
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_BASE_URL}/tenant/login`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-          },
-          body: JSON.stringify({ email, password }),
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Falha na autenticação");
-      }
-
-      const data = await response.json();
-      localStorage.setItem("token", data.token);
-
-      setUser({
-        id: data.user.id,
-        email: data.user.email,
-        name: data.user.name,
-        logoUrl: data.user.logoUrl,
-      });
-
+      const result = await login({ email, password }).unwrap();
+      dispatch(setCredentials({ user: result.user, token: result.token }));
       navigate("/pdv");
     } catch (error) {
       throw new Error("Falha na autenticação");
@@ -56,13 +37,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const signOut = () => {
-    localStorage.removeItem("token");
-    setUser(null);
+    dispatch(logout());
     navigate("/login");
   };
 
   return (
-    <AuthContext.Provider value={{ user, signIn, signOut }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        isAuthenticated,
+        isLoading,
+        signIn,
+        signOut,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

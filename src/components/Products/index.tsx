@@ -12,6 +12,7 @@ import {
 } from "../../services/api/productsApi";
 import type { Product, ProductImage } from "../../services/api/productsApi";
 import { useGetCategoriesQuery } from "../../services/api/productCategoriesApi";
+import { useSubscriptionError } from "../../hooks/useSubscriptionError";
 import Swal from "sweetalert2";
 
 export default function Products() {
@@ -34,10 +35,16 @@ export default function Products() {
   const [deletingImageId, setDeletingImageId] = useState<number | null>(null);
   const [selectedCategory, setSelectedCategory] = useState("");
 
-  const { data: products = [], isLoading: isLoadingProducts } =
-    useGetProductsQuery();
-  const { data: categories = [], isLoading: isLoadingCategories } =
-    useGetCategoriesQuery();
+  const {
+    data: products = [],
+    isLoading: isLoadingProducts,
+    error: productsError,
+  } = useGetProductsQuery();
+  const {
+    data: categories = [],
+    isLoading: isLoadingCategories,
+    error: categoriesError,
+  } = useGetCategoriesQuery();
   const { data: productDetails, isLoading: isLoadingProductDetails } =
     useGetProductQuery(editingProduct?.id || 0, { skip: !editingProduct });
   const [createProduct] = useCreateProductMutation();
@@ -46,6 +53,10 @@ export default function Products() {
   const [addProductImages] = useAddProductImagesMutation();
   const [deleteProductImage] = useDeleteProductImageMutation();
   const [deleteProduct] = useDeleteProductMutation();
+
+  // Verificar erros de assinatura
+  useSubscriptionError(productsError);
+  useSubscriptionError(categoriesError);
 
   const filteredProducts = selectedCategory
     ? products.filter((p) => p.category_id?.toString() === selectedCategory)

@@ -6,6 +6,7 @@ import {
   useUpdateOrderStatusMutation,
 } from "../../services/api/ordersApi";
 import type { Order } from "../../services/api/ordersApi";
+import { useSubscriptionError } from "../../hooks/useSubscriptionError";
 import { FaWhatsapp } from "react-icons/fa";
 import { handlePrintOrder } from "../../utils/print";
 
@@ -27,12 +28,20 @@ const getStatusLabel = (status: string) => {
 };
 
 export default function Orders() {
-  const { data: orders = [], isLoading, refetch } = useGetOrdersQuery();
+  const {
+    data: orders = [],
+    isLoading,
+    refetch,
+    error: ordersError,
+  } = useGetOrdersQuery();
   const [updateOrderStatus] = useUpdateOrderStatusMutation();
   const [finishOrder] = useFinishOrderMutation();
   const [error, setError] = useState("");
   const previousOrdersRef = useRef<Order[]>([]);
   const intervalRef = useRef<number>(0);
+
+  // Verificar erros de assinatura
+  useSubscriptionError(ordersError);
 
   useEffect(() => {
     const updateRate = Number(import.meta.env.VITE_ORDERS_UPDATE_RATE) || 30000; // Default 30 seconds

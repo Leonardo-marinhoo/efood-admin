@@ -10,6 +10,7 @@ import { useGetCategoriesQuery } from "../../services/api/productCategoriesApi";
 import { useGetTableSessionsQuery } from "../../services/api/tableSessionsApi";
 import type { Product } from "../../services/api/productsApi";
 import type { TableSession } from "../../services/api/tableSessionsApi";
+import { useSubscriptionError } from "../../hooks/useSubscriptionError";
 import Modal from "../ui/Modal";
 import styled from "styled-components";
 import { handlePrintOrder } from "../../utils/print";
@@ -365,16 +366,29 @@ type CartItem = {
 type PDVMode = "selection" | "new-session" | "existing-session" | "cart";
 
 export default function PDV() {
-  const { data: products = [], isLoading } = useGetProductsQuery();
-  const { data: categories = [], isLoading: isLoadingCategories } =
-    useGetCategoriesQuery();
+  const {
+    data: products = [],
+    isLoading,
+    error: productsError,
+  } = useGetProductsQuery();
+  const {
+    data: categories = [],
+    isLoading: isLoadingCategories,
+    error: categoriesError,
+  } = useGetCategoriesQuery();
   const {
     data: tableSessions = [],
     isLoading: isLoadingSessions,
     refetch: refetchTableSessions,
+    error: sessionsError,
   } = useGetTableSessionsQuery();
   const [createOrder] = useCreateOrderMutation();
   const [addOrderToSession] = useAddOrderToSessionMutation();
+
+  // Verificar erros de assinatura
+  useSubscriptionError(productsError);
+  useSubscriptionError(categoriesError);
+  useSubscriptionError(sessionsError);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);

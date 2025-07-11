@@ -1,22 +1,44 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
 import { baseQuery } from "./baseApi";
 
+export type SubscriptionInfo = {
+  id: number;
+  type: string;
+  status: string;
+  external_id: string | null;
+  next_billing_date: string | null;
+  trial_ends_at: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
+  cancelled_at: string | null;
+  unpaid_at: string | null;
+  past_due_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export type TenantInfo = {
   id: number;
+  client_token: string;
   name: string;
-  domain?: string;
+  domain?: string | null;
   street: string;
   number: string;
   neighborhood: string;
   city: string;
   state: string;
-  zip_code?: string;
-  country?: string;
+  zip_code?: string | null;
+  country?: string | null;
   logo?: string;
   banner?: string;
   status?: string;
   created_at: string;
   updated_at: string;
+  delivery_tax?: string;
+  subscription_id?: number;
+  primary_color?: string | null;
+  secondary_color?: string | null;
+  subscription?: SubscriptionInfo;
 };
 
 export type UpdateTenantInfoRequest = {
@@ -37,6 +59,10 @@ export type UpdateTenantStatusRequest = {
   status: string;
 };
 
+export type UpdateDeliveryTaxRequest = {
+  delivery_tax: string;
+};
+
 export const tenantApi = createApi({
   reducerPath: "tenantApi",
   baseQuery,
@@ -50,7 +76,7 @@ export const tenantApi = createApi({
           Accept: "application/json",
         },
       }),
-      keepUnusedDataFor: 10,
+      keepUnusedDataFor: 0,
       providesTags: ["TenantInfo"],
     }),
     updateTenantStatus: builder.mutation<TenantInfo, UpdateTenantStatusRequest>(
@@ -109,6 +135,59 @@ export const tenantApi = createApi({
       },
       invalidatesTags: ["TenantInfo"],
     }),
+    // Adicionando mutation para ativar plano
+    createCheckoutSession: builder.mutation<{ url: string }, void>({
+      query: () => ({
+        url: "checkout/session",
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+        },
+      }),
+    }),
+    // Adicionando mutation para cancelar assinatura
+    cancelSubscription: builder.mutation<{ message: string }, void>({
+      query: () => ({
+        url: "subscription/cancel",
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+        },
+      }),
+      invalidatesTags: ["TenantInfo"],
+    }),
+    // Adicionando mutation para reativar assinatura
+    reactivateSubscription: builder.mutation<
+      {
+        message: string;
+        url?: string;
+        requires_payment: boolean;
+        subscription?: SubscriptionInfo;
+      },
+      void
+    >({
+      query: () => ({
+        url: "subscription/reactivate",
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+        },
+      }),
+      invalidatesTags: ["TenantInfo"],
+    }),
+    // Adicionando mutation para atualizar taxa de delivery
+    updateDeliveryTax: builder.mutation<TenantInfo, UpdateDeliveryTaxRequest>({
+      query: (body) => ({
+        url: "tenant/infos/delivery-tax",
+        method: "PATCH",
+        body: { delivery_tax: body.delivery_tax },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+      }),
+      invalidatesTags: ["TenantInfo"],
+    }),
   }),
 });
 
@@ -116,4 +195,8 @@ export const {
   useGetTenantInfoQuery,
   useUpdateTenantInfoMutation,
   useUpdateTenantStatusMutation,
+  useCreateCheckoutSessionMutation,
+  useCancelSubscriptionMutation,
+  useReactivateSubscriptionMutation,
+  useUpdateDeliveryTaxMutation,
 } = tenantApi;

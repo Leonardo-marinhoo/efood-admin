@@ -2,7 +2,7 @@ import { useState } from "react";
 import styled from "styled-components";
 import { theme } from "../../styles/theme";
 import { useAuth } from "../../contexts/AuthContext";
-import logo from "../../assets/logo.png";
+import logo from "../../assets/logo-login.png";
 
 const Container = styled.div`
   min-height: 100vh;
@@ -48,7 +48,7 @@ const Logo = styled.div`
 `;
 
 const LogoImage = styled.img`
-  height: 90px;
+  height: 148px;
   width: auto;
   object-fit: contain;
 
@@ -208,7 +208,7 @@ export default function Login() {
     <Container>
       <LoginCard>
         <Logo>
-          <LogoImage src={logo} alt="FoodIA Logo" />
+          <LogoImage src={logo} alt="Menu Flow Logo" />
         </Logo>
         <Title>Seja bem vindo</Title>
         <Form onSubmit={handleSubmit}>

@@ -10,11 +10,4 @@ export const baseQuery = fetchBaseQuery({
     }
     return headers;
   },
-  validateStatus: (response) => {
-    if (response.status === 401) {
-      localStorage.removeItem("token");
-      // window.location.href = '/login'; // Removido para evitar reload loop
-    }
-    return response.status >= 200 && response.status < 300;
-  },
 });
