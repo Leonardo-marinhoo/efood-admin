@@ -636,10 +636,10 @@ export default function EstablishmentInfoEdit() {
                         onChange={handleChange}
                         disabled={!isEditing}
                       />
-                      {logoPreview && (
-                        <S.Avatar src={logoPreview} alt="Logo preview" />
-                      )}
                     </S.Flex>
+                    {logoPreview && (
+                      <S.Avatar src={logoPreview} alt="Logo preview" />
+                    )}
                   </S.Flex>
 
                   <S.Flex direction="column" gap="12px">
@@ -656,13 +656,13 @@ export default function EstablishmentInfoEdit() {
                         onChange={handleChange}
                         disabled={!isEditing}
                       />
-                      {bannerPreview && (
-                        <S.BannerPreview
-                          src={bannerPreview}
-                          alt="Banner preview"
-                        />
-                      )}
                     </S.Flex>
+                    {bannerPreview && (
+                      <S.BannerPreview
+                        src={bannerPreview}
+                        alt="Banner preview"
+                      />
+                    )}
                   </S.Flex>
                 </S.Flex>
 
