@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import * as S from "./styles";
 import type { CreateTenantType } from "../../../types";
 
@@ -22,13 +22,71 @@ export function CreateTenantForm({
     neighborhood: "",
     city: "",
     state: "",
+    // Subscription defaults
+    subscription_type: "free",
+    subscription_status: "trial",
+    subscription_starts_at: "",
+    subscription_trial_ends_at: "",
+    subscription_ends_at: "",
   });
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<
+    Record<string, string>
+  >({});
+
+  // Update subscription status based on type
+  useEffect(() => {
+    if (formData.subscription_type === "free") {
+      setFormData((prev) => ({ ...prev, subscription_status: "trial" }));
+    } else if (formData.subscription_type === "paid") {
+      setFormData((prev) => ({ ...prev, subscription_status: "active" }));
+    }
+  }, [formData.subscription_type]);
+
+  // Validate dates
+  const validateDates = () => {
+    const errors: Record<string, string> = {};
+
+    if (formData.subscription_starts_at) {
+      const startsAt = new Date(formData.subscription_starts_at);
+
+      if (
+        formData.subscription_type === "free" &&
+        formData.subscription_trial_ends_at
+      ) {
+        const trialEndsAt = new Date(formData.subscription_trial_ends_at);
+        if (trialEndsAt <= startsAt) {
+          errors.subscription_trial_ends_at =
+            "Data de fim do trial deve ser posterior à data de início";
+        }
+      }
+
+      if (
+        formData.subscription_type === "paid" &&
+        formData.subscription_ends_at
+      ) {
+        const endsAt = new Date(formData.subscription_ends_at);
+        if (endsAt <= startsAt) {
+          errors.subscription_ends_at =
+            "Data de fim deve ser posterior à data de início";
+        }
+      }
+    }
+
+    setValidationErrors(errors);
+    return Object.keys(errors).length === 0;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setValidationErrors({});
+
+    if (!validateDates()) {
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -43,6 +101,37 @@ export function CreateTenantForm({
       formDataToSend.append("neighborhood", formData.neighborhood);
       formDataToSend.append("city", formData.city);
       formDataToSend.append("state", formData.state);
+
+      // Subscription fields
+      formDataToSend.append("subscription_type", formData.subscription_type);
+      formDataToSend.append(
+        "subscription_status",
+        formData.subscription_status
+      );
+      formDataToSend.append(
+        "subscription_starts_at",
+        formData.subscription_starts_at
+      );
+
+      if (
+        formData.subscription_type === "free" &&
+        formData.subscription_trial_ends_at
+      ) {
+        formDataToSend.append(
+          "subscription_trial_ends_at",
+          formData.subscription_trial_ends_at
+        );
+      }
+
+      if (
+        formData.subscription_type === "paid" &&
+        formData.subscription_ends_at
+      ) {
+        formDataToSend.append(
+          "subscription_ends_at",
+          formData.subscription_ends_at
+        );
+      }
 
       if (formData.logo) {
         formDataToSend.append("logo", formData.logo);
@@ -64,8 +153,10 @@ export function CreateTenantForm({
     }
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value, files } = e.target;
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
+  ) => {
+    const { name, value, files } = e.target as HTMLInputElement;
 
     if (files && files[0]) {
       setFormData((prev) => ({ ...prev, [name]: files[0] }));
@@ -197,6 +288,77 @@ export function CreateTenantForm({
           placeholder="Digite o estado"
         />
       </S.FormGroup>
+
+      {/* Subscription Section */}
+      <S.SectionTitle>Configuração da Assinatura</S.SectionTitle>
+
+      <S.FormGroup>
+        <S.Label htmlFor="subscription_type">Tipo de Assinatura *</S.Label>
+        <S.Select
+          id="subscription_type"
+          name="subscription_type"
+          value={formData.subscription_type}
+          onChange={handleChange}
+          required
+        >
+          <option value="free">Gratuita (Trial)</option>
+          <option value="paid">Paga</option>
+        </S.Select>
+      </S.FormGroup>
+
+      <S.FormGroup>
+        <S.Label htmlFor="subscription_starts_at">Data de Início *</S.Label>
+        <S.Input
+          id="subscription_starts_at"
+          name="subscription_starts_at"
+          type="datetime-local"
+          value={formData.subscription_starts_at}
+          onChange={handleChange}
+          required
+        />
+      </S.FormGroup>
+
+      {formData.subscription_type === "free" && (
+        <S.FormGroup>
+          <S.Label htmlFor="subscription_trial_ends_at">
+            Data de Fim do Trial *
+          </S.Label>
+          <S.Input
+            id="subscription_trial_ends_at"
+            name="subscription_trial_ends_at"
+            type="datetime-local"
+            value={formData.subscription_trial_ends_at}
+            onChange={handleChange}
+            required
+          />
+          {validationErrors.subscription_trial_ends_at && (
+            <S.ErrorMessage>
+              {validationErrors.subscription_trial_ends_at}
+            </S.ErrorMessage>
+          )}
+        </S.FormGroup>
+      )}
+
+      {formData.subscription_type === "paid" && (
+        <S.FormGroup>
+          <S.Label htmlFor="subscription_ends_at">
+            Data de Fim da Assinatura *
+          </S.Label>
+          <S.Input
+            id="subscription_ends_at"
+            name="subscription_ends_at"
+            type="datetime-local"
+            value={formData.subscription_ends_at}
+            onChange={handleChange}
+            required
+          />
+          {validationErrors.subscription_ends_at && (
+            <S.ErrorMessage>
+              {validationErrors.subscription_ends_at}
+            </S.ErrorMessage>
+          )}
+        </S.FormGroup>
+      )}
 
       <S.FormGroup>
         <S.Label htmlFor="logo">Logo (opcional)</S.Label>

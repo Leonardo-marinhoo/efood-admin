@@ -1,27 +1,54 @@
 import styled from "styled-components";
-import {theme} from '../../../styles/theme'
+import { theme } from "../../../styles/theme";
 
 export const Form = styled.form`
-    display:flex;
-    flex-direction: column;
-    gap: ${theme.spacing.md};
-`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.md};
+`;
 
 export const FormGroup = styled.div`
-    display:flex;
-    flex-direction: column;
-    gap: ${theme.spacing.md};
-`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.md};
+`;
+
+export const SectionTitle = styled.h3`
+  font-size: ${theme.typography.fontSize.lg};
+  font-weight: ${theme.typography.fontWeight.semibold};
+  color: ${theme.colors.text};
+  margin: ${theme.spacing.lg} 0 ${theme.spacing.md} 0;
+  padding-bottom: ${theme.spacing.sm};
+  border-bottom: 2px solid ${theme.colors.border};
+`;
+
 export const Label = styled.label`
-    font-size: ${theme.typography.fontSize.sm};
-    font-weight: ${theme.typography.fontWeight.medium};
-    color: ${theme.colors.text};
-`
+  font-size: ${theme.typography.fontSize.sm};
+  font-weight: ${theme.typography.fontWeight.medium};
+  color: ${theme.colors.text};
+`;
+
 export const Input = styled.input`
   padding: ${theme.spacing.sm} ${theme.spacing.md};
   border: 1px solid ${theme.colors.border};
   border-radius: ${theme.borderRadius.sm};
   font-size: ${theme.typography.fontSize.md};
+  transition: all ${theme.transitions.default};
+
+  &:focus {
+    outline: none;
+    border-color: ${theme.colors.primary};
+    box-shadow: 0 0 0 2px ${theme.colors.primaryLight}20;
+  }
+`;
+
+export const Select = styled.select`
+  padding: ${theme.spacing.sm} ${theme.spacing.md};
+  border: 1px solid ${theme.colors.border};
+  border-radius: ${theme.borderRadius.sm};
+  font-size: ${theme.typography.fontSize.md};
+  background-color: white;
+  cursor: pointer;
   transition: all ${theme.transitions.default};
 
   &:focus {
@@ -37,7 +64,7 @@ export const ButtonGroup = styled.div`
   margin-top: ${theme.spacing.md};
 `;
 
-export const Button = styled.button<{ variant?: 'primary' | 'secondary' }>`
+export const Button = styled.button<{ variant?: "primary" | "secondary" }>`
   flex: 1;
   padding: ${theme.spacing.md};
   border-radius: ${theme.borderRadius.md};
@@ -46,8 +73,8 @@ export const Button = styled.button<{ variant?: 'primary' | 'secondary' }>`
   cursor: pointer;
   transition: all ${theme.transitions.default};
 
-  ${({ variant = 'primary' }) =>
-    variant === 'primary'
+  ${({ variant = "primary" }) =>
+    variant === "primary"
       ? `
     background: ${theme.colors.primary};
     color: white;
