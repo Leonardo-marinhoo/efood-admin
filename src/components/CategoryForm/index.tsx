@@ -138,10 +138,7 @@ export const CategoryForm = ({
           </S.FormGroup> */}
 
           <S.FormGroup>
-            <S.Label>Ícone da Categoria</S.Label>
-            <div style={{ marginBottom: 8, fontWeight: 500 }}>
-              Nossos Ícones
-            </div>
+            <S.Label>Escolha um de nossos ícones:</S.Label>
             <div
               style={{
                 display: "flex",
