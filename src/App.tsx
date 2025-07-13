@@ -1,5 +1,4 @@
 import { BrowserRouter as Router, useLocation } from "react-router-dom";
-import { theme } from "./styles/theme";
 import { AuthProvider } from "./contexts/AuthContext";
 import { AuthInitializer } from "./components/AuthInitializer";
 import { Routes } from "./routes";

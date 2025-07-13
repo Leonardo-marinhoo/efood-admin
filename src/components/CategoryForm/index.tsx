@@ -46,7 +46,6 @@ export interface CategoryFormProps {
 export const CategoryForm = ({
   editingCategory,
   formData,
-  bannerPreview,
   iconPreview,
   error,
   onInputChange,

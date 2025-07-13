@@ -33,22 +33,18 @@ export default function Categories() {
   const [iconPreview, setIconPreview] = useState<string | null>(null);
 
   // Estados para controlar a visibilidade das imagens do card
-  const [bannerLoadError, setBannerLoadError] = useState<{
-    [key: number]: boolean;
-  }>({});
   const [iconLoadError, setIconLoadError] = useState<{
     [key: number]: boolean;
   }>({});
 
   // Resetar os estados de erro quando as categorias mudarem
   useEffect(() => {
-    setBannerLoadError({});
     setIconLoadError({});
   }, [categories]);
 
   const handleImageError = (categoryId: number, type: "banner" | "icon") => {
     if (type === "banner") {
-      setBannerLoadError((prev) => ({ ...prev, [categoryId]: true }));
+      // setBannerLoadError((prev) => ({ ...prev, [categoryId]: true })); // This line was removed
     } else {
       setIconLoadError((prev) => ({ ...prev, [categoryId]: true }));
     }
