@@ -2,24 +2,35 @@ import React from "react";
 import { S } from "./styles";
 import { useState } from "react";
 import { useTheme } from "styled-components";
+import icon1 from "../../assets/categories-icons/1.png";
+import icon2 from "../../assets/categories-icons/2.png";
+import icon3 from "../../assets/categories-icons/3.png";
+import icon4 from "../../assets/categories-icons/4.png";
+import icon5 from "../../assets/categories-icons/5.jpg";
+import icon6 from "../../assets/categories-icons/6.png";
+import icon7 from "../../assets/categories-icons/7.png";
+import icon8 from "../../assets/categories-icons/8.png";
+import icon9 from "../../assets/categories-icons/9.png";
+import icon10 from "../../assets/categories-icons/10.png";
+import icon11 from "../../assets/categories-icons/11.jpg";
+import icon12 from "../../assets/categories-icons/12.png";
+import icon13 from "../../assets/categories-icons/13.png";
 
-const CATEGORY_ICONS = [
-  "1.png",
-  "2.png",
-  "3.png",
-  "4.png",
-  "5.jpg",
-  "6.png",
-  "7.png",
-  "8.png",
-  "9.png",
-  "10.png",
-  "11.jpg",
-  "12.png",
-  "13.png",
-];
-
-const ICONS_PATH = "/src/assets/categories-icons/";
+const categoryIcons: Record<string, string> = {
+  "1.png": icon1,
+  "2.png": icon2,
+  "3.png": icon3,
+  "4.png": icon4,
+  "5.jpg": icon5,
+  "6.png": icon6,
+  "7.png": icon7,
+  "8.png": icon8,
+  "9.png": icon9,
+  "10.png": icon10,
+  "11.jpg": icon11,
+  "12.png": icon12,
+  "13.png": icon13,
+};
 
 export interface CategoryFormProps {
   editingCategory: any; // tipar corretamente depois
@@ -60,7 +71,8 @@ export const CategoryForm = ({
   const handlePredefinedIconSelect = async (iconFileName: string) => {
     setSelectedIcon(iconFileName);
     // Buscar o arquivo da pasta de assets
-    const response = await fetch(`${ICONS_PATH}${iconFileName}`);
+    const iconUrl = categoryIcons[iconFileName];
+    const response = await fetch(iconUrl);
     const blob = await response.blob();
     const file = new File([blob], iconFileName, { type: blob.type });
     // Simular o upload
@@ -138,7 +150,7 @@ export const CategoryForm = ({
                 marginBottom: 16,
               }}
             >
-              {CATEGORY_ICONS.map((icon) => (
+              {Object.keys(categoryIcons).map((icon) => (
                 <button
                   type="button"
                   key={icon}
@@ -160,7 +172,7 @@ export const CategoryForm = ({
                   onClick={() => handlePredefinedIconSelect(icon)}
                 >
                   <img
-                    src={ICONS_PATH + icon}
+                    src={categoryIcons[icon]}
                     alt={icon}
                     style={{ width: 40, height: 40, objectFit: "contain" }}
                   />
@@ -184,7 +196,17 @@ export const CategoryForm = ({
               </S.ImageButton>
               {iconPreview && (
                 <S.ImagePreview>
-                  <img src={iconPreview} alt="Icon preview" />
+                  <img
+                    src={(function () {
+                      const iconKey = iconPreview
+                        ? iconPreview.split("/").pop()
+                        : undefined;
+                      return iconKey && categoryIcons[iconKey]
+                        ? categoryIcons[iconKey]
+                        : iconPreview;
+                    })()}
+                    alt="Icon preview"
+                  />
                 </S.ImagePreview>
               )}
             </S.ImageLabel>

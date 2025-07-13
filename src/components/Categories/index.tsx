@@ -13,35 +13,6 @@ import type {
 import CategoryForm from "../CategoryForm";
 import { FaThLarge } from "react-icons/fa";
 import { useTheme } from "styled-components";
-import icon1 from "../../assets/categories-icons/1.png";
-import icon2 from "../../assets/categories-icons/2.png";
-import icon3 from "../../assets/categories-icons/3.png";
-import icon4 from "../../assets/categories-icons/4.png";
-import icon5 from "../../assets/categories-icons/5.jpg";
-import icon6 from "../../assets/categories-icons/6.png";
-import icon7 from "../../assets/categories-icons/7.png";
-import icon8 from "../../assets/categories-icons/8.png";
-import icon9 from "../../assets/categories-icons/9.png";
-import icon10 from "../../assets/categories-icons/10.png";
-import icon11 from "../../assets/categories-icons/11.jpg";
-import icon12 from "../../assets/categories-icons/12.png";
-import icon13 from "../../assets/categories-icons/13.png";
-
-const categoryIcons: Record<string, string> = {
-  "1.png": icon1,
-  "2.png": icon2,
-  "3.png": icon3,
-  "4.png": icon4,
-  "5.jpg": icon5,
-  "6.png": icon6,
-  "7.png": icon7,
-  "8.png": icon8,
-  "9.png": icon9,
-  "10.png": icon10,
-  "11.jpg": icon11,
-  "12.png": icon12,
-  "13.png": icon13,
-};
 
 export default function Categories() {
   const { data: categories = [], isLoading } = useGetCategoriesQuery();
@@ -239,10 +210,7 @@ export default function Categories() {
                 >
                   {category.icon_image && (
                     <img
-                      src={
-                        categoryIcons[category.icon_image] ||
-                        category.icon_image
-                      }
+                      src={category.icon_image}
                       alt={category.name + " icon"}
                       style={{
                         width: 20,
@@ -261,9 +229,7 @@ export default function Categories() {
               {category.icon_image && !iconLoadError[category.id] && (
                 <S.CardIcon>
                   <S.IconImage
-                    src={
-                      categoryIcons[category.icon_image] || category.icon_image
-                    }
+                    src={category.icon_image}
                     alt={`${category.name} icon`}
                     onError={() => {
                       handleImageError(category.id, "icon");
