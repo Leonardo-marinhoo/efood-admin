@@ -2,6 +2,8 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import * as S from "./styles";
 import logo from "../../assets/logo.png";
+import logoColapsed from "../../assets/logo-colapsed.png";
+
 import {
   MdDashboard,
   MdPointOfSale,
@@ -10,9 +12,10 @@ import {
   MdListAlt,
   MdTableRestaurant,
   MdStore,
-  MdChevronLeft,
   MdChevronRight,
 } from "react-icons/md";
+import { TbLayoutSidebarLeftCollapseFilled } from "react-icons/tb";
+
 import { useState } from "react";
 
 const vendasLinks = [
@@ -68,63 +71,34 @@ export function Sidebar({
 
   return (
     <S.Aside $collapsed={collapsed}>
-      <S.Logo
-        $collapsed={collapsed}
-        style={{
-          position: "relative",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-        }}
-      >
-        <S.CollapseButtonWrapper
-          style={{ top: "50%", transform: "translateY(-50%) translateX(50%)" }}
-        >
-          <button
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              fontSize: 24,
-              color: "#67748e",
-              padding: 0,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              height: 40,
-              width: 40,
-            }}
+      <S.Logo $collapsed={collapsed}>
+        <S.CollapseButtonWrapper>
+          <S.CollapseButton
             aria-label={collapsed ? "Expandir menu" : "Colapsar menu"}
             onClick={(e) => {
               e.stopPropagation();
               toggleCollapse();
             }}
+            $collapsed={collapsed}
           >
             {collapsed ? (
               <MdChevronRight size={28} />
             ) : (
-              <MdChevronLeft size={28} />
+              <TbLayoutSidebarLeftCollapseFilled size={28} />
             )}
-          </button>
+          </S.CollapseButton>
         </S.CollapseButtonWrapper>
-        <a href="#" style={{ textDecoration: "none" }}>
+        <S.LogoLink href="#">
           {collapsed ? (
-            <S.LogoImageCollapsed src={logo} alt="FoodIA Logo" />
+            <S.LogoImageCollapsed src={logoColapsed} alt="FoodIA Logo" />
           ) : (
             <S.LogoImage src={logo} alt="FoodIA Logo" />
           )}
-        </a>
+        </S.LogoLink>
         <S.Divider />
       </S.Logo>
       <S.Nav>
-        <S.Label
-          className="nav-text"
-          style={{
-            opacity: collapsed ? 0 : 1,
-            width: collapsed ? 0 : "auto",
-            marginLeft: collapsed ? 0 : 8,
-          }}
-        >
+        <S.Label className="nav-text" $collapsed={collapsed}>
           Administração
         </S.Label>
         {adminLinks.map((item) => (
@@ -142,14 +116,7 @@ export function Sidebar({
             <span className="nav-text">{item.label}</span>
           </S.NavLink>
         ))}
-        <S.Label
-          className="nav-text"
-          style={{
-            opacity: collapsed ? 0 : 1,
-            width: collapsed ? 0 : "auto",
-            marginLeft: collapsed ? 0 : 8,
-          }}
-        >
+        <S.Label className="nav-text" $collapsed={collapsed}>
           Vendas
         </S.Label>
         {vendasLinks.map((item) => (
@@ -168,11 +135,7 @@ export function Sidebar({
           </S.NavLink>
         ))}
       </S.Nav>
-      <S.LogoutButton
-        onClick={handleSignOut}
-        style={{ marginTop: 24 }}
-        $collapsed={collapsed}
-      >
+      <S.LogoutButton onClick={handleSignOut} $collapsed={collapsed}>
         <span className="nav-text">Sair</span>
       </S.LogoutButton>
     </S.Aside>

@@ -10,70 +10,9 @@ import type {
   Category,
   UpdateCategoryRequest,
 } from "../../services/api/productCategoriesApi";
-
-const Container = S.Container;
-
-const Header = S.Header;
-
-const Title = S.Title;
-
-const AddButton = S.AddButton;
-
-const Grid = S.Grid;
-
-const Card = S.Card;
-
-const CardBanner = S.CardBanner;
-
-const BannerImage = S.BannerImage;
-
-const CardContent = S.CardContent;
-
-const CardHeader = S.CardHeader;
-
-const CardTitle = S.CardTitle;
-
-const CardDescription = S.CardDescription;
-
-const CardIcon = S.CardIcon;
-
-const IconImage = S.IconImage;
-
-const CardActions = S.CardActions;
-
-const ActionButton = S.ActionButton;
-
-const Modal = S.Modal;
-
-const ModalContent = S.ModalContent;
-
-const ModalHeader = S.ModalHeader;
-
-const ModalTitle = S.ModalTitle;
-
-const CloseButton = S.CloseButton;
-
-const Form = S.Form;
-
-const FormGroup = S.FormGroup;
-
-const Label = S.Label;
-
-const Input = S.Input;
-
-const TextArea = S.TextArea;
-
-const ImagePreview = S.ImagePreview;
-
-const ImageLabel = S.ImageLabel;
-
-const ImageInput = S.ImageInput;
-
-const ImageButton = S.ImageButton;
-
-const SubmitButton = S.SubmitButton;
-
-const ErrorMessage = S.ErrorMessage;
+import CategoryForm from "../CategoryForm";
+import { FaThLarge } from "react-icons/fa";
+import { useTheme } from "styled-components";
 
 export default function Categories() {
   const { data: categories = [], isLoading } = useGetCategoriesQuery();
@@ -234,142 +173,109 @@ export default function Categories() {
 
   if (isLoading) return <div>Carregando categorias...</div>;
 
-  return (
-    <Container>
-      <Header>
-        <Title>Categorias</Title>
-        <AddButton onClick={() => handleOpenModal()}>Nova Categoria</AddButton>
-      </Header>
+  const theme = useTheme();
 
-      <Grid>
+  return (
+    <S.Container>
+      <S.Header>
+        <S.Title>Categorias</S.Title>
+        <S.AddButton onClick={() => handleOpenModal()}>
+          Nova Categoria
+        </S.AddButton>
+      </S.Header>
+
+      <S.Grid>
         {categories.map((category) => (
-          <Card key={category.id}>
-            <CardBanner>
-              {category.banner_image && !bannerLoadError[category.id] && (
-                <BannerImage
-                  src={category.banner_image}
-                  alt={`${category.name} banner`}
-                  onError={() => {
-                    handleImageError(category.id, "banner");
+          <S.Card key={category.id}>
+            <S.CardBanner>
+              <S.CategoryNavTitle>
+                Como os clientes verão no seu cardápio:
+              </S.CategoryNavTitle>
+              <S.CategoryNavMock>
+                <span
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 4,
+                    fontWeight: 500,
+                    color: theme.colors.primary,
                   }}
-                />
-              )}
-            </CardBanner>
-            <CardContent>
+                >
+                  <FaThLarge size={20} color={theme.colors.primary} /> Todos
+                </span>
+                <span style={{ color: "#ddd", fontWeight: 700 }}>|</span>
+                <span
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 4,
+                    fontWeight: 500,
+                  }}
+                >
+                  {category.icon_image && (
+                    <img
+                      src={category.icon_image}
+                      alt={category.name + " icon"}
+                      style={{
+                        width: 20,
+                        height: 20,
+                        objectFit: "contain",
+                        borderRadius: 4,
+                      }}
+                    />
+                  )}
+                  {category.name}
+                </span>
+              </S.CategoryNavMock>
+              <S.CategoryNavOverlay />
+            </S.CardBanner>
+            <S.CardContent>
               {category.icon_image && !iconLoadError[category.id] && (
-                <CardIcon>
-                  <IconImage
+                <S.CardIcon>
+                  <S.IconImage
                     src={category.icon_image}
                     alt={`${category.name} icon`}
                     onError={() => {
                       handleImageError(category.id, "icon");
                     }}
                   />
-                </CardIcon>
+                </S.CardIcon>
               )}
-              <CardHeader>
-                <CardTitle>{category.name}</CardTitle>
-                <CardActions>
-                  <ActionButton onClick={() => handleOpenModal(category)}>
+              <S.CardHeader>
+                <S.CardTitle>{category.name}</S.CardTitle>
+                <S.CardActions>
+                  <S.ActionButton onClick={() => handleOpenModal(category)}>
                     Editar
-                  </ActionButton>
-                  <ActionButton
+                  </S.ActionButton>
+                  <S.ActionButton
                     className="delete"
                     onClick={() => handleDelete(category.id)}
                   >
                     Excluir
-                  </ActionButton>
-                </CardActions>
-              </CardHeader>
+                  </S.ActionButton>
+                </S.CardActions>
+              </S.CardHeader>
               {category.description && (
-                <CardDescription>{category.description}</CardDescription>
+                <S.CardDescription>{category.description}</S.CardDescription>
               )}
-            </CardContent>
-          </Card>
+            </S.CardContent>
+          </S.Card>
         ))}
-      </Grid>
+      </S.Grid>
 
       {isModalOpen && (
-        <Modal>
-          <ModalContent>
-            <ModalHeader>
-              <ModalTitle>
-                {editingCategory ? "Editar Categoria" : "Nova Categoria"}
-              </ModalTitle>
-              <CloseButton onClick={handleCloseModal}>×</CloseButton>
-            </ModalHeader>
-
-            <Form onSubmit={handleSubmit}>
-              <FormGroup>
-                <Label htmlFor="name">Nome da Categoria</Label>
-                <Input
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleInputChange}
-                  placeholder="Digite o nome da categoria"
-                  required
-                />
-              </FormGroup>
-
-              <FormGroup>
-                <Label htmlFor="description">Descrição</Label>
-                <TextArea
-                  id="description"
-                  name="description"
-                  value={formData.description}
-                  onChange={handleInputChange}
-                  placeholder="Digite a descrição da categoria"
-                />
-              </FormGroup>
-
-              <FormGroup>
-                <Label>Imagem Banner</Label>
-                <ImageLabel>
-                  <ImageButton>
-                    Escolher Imagem Banner
-                    <ImageInput
-                      type="file"
-                      accept="image/jpeg,image/png,image/jpg"
-                      onChange={(e) => handleImageChange(e, "bannerFile")}
-                    />
-                  </ImageButton>
-                  {bannerPreview && (
-                    <ImagePreview>
-                      <img src={bannerPreview} alt="Banner preview" />
-                    </ImagePreview>
-                  )}
-                </ImageLabel>
-              </FormGroup>
-
-              <FormGroup>
-                <Label>Imagem Ícone</Label>
-                <ImageLabel>
-                  <ImageButton>
-                    Escolher Imagem Ícone
-                    <ImageInput
-                      type="file"
-                      accept="image/jpeg,image/png,image/jpg"
-                      onChange={(e) => handleImageChange(e, "iconFile")}
-                    />
-                  </ImageButton>
-                  {iconPreview && (
-                    <ImagePreview>
-                      <img src={iconPreview} alt="Icon preview" />
-                    </ImagePreview>
-                  )}
-                </ImageLabel>
-              </FormGroup>
-
-              {error && <ErrorMessage>{error}</ErrorMessage>}
-
-              <SubmitButton type="submit">
-                {editingCategory ? "Salvar" : "Criar"}
-              </SubmitButton>
-            </Form>
-          </ModalContent>
-        </Modal>
+        <CategoryForm
+          editingCategory={editingCategory}
+          formData={formData}
+          bannerPreview={bannerPreview}
+          iconPreview={iconPreview}
+          error={error}
+          onInputChange={handleInputChange}
+          onImageChange={handleImageChange}
+          onSubmit={handleSubmit}
+          onClose={handleCloseModal}
+        />
       )}
-    </Container>
+    </S.Container>
   );
 }

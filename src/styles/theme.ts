@@ -66,4 +66,6 @@ export const theme = {
   },
   headerHeight: 70,
   contentPaddingTop: 32,
+  sidebarWidth: 250,
+  sidebarCollapsedWidth: 80,
 } as const;

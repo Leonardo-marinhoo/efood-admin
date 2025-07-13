@@ -11,7 +11,7 @@ const HeaderContainer = styled.header`
   left: 0;
   right: 0;
   height: ${theme.headerHeight}px;
-  background: ${theme.colors.surface};
+  background: white;
   border-bottom: 1px solid ${theme.colors.border};
   display: flex;
   align-items: center;

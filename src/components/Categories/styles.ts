@@ -68,11 +68,48 @@ const Card = styled.div`
   }
 `;
 
-const CardBanner = styled.div`
-  height: 150px;
+export const CardBanner = styled.div`
   position: relative;
-  background: ${theme.colors.background};
+  background: url("/src/assets/categorybanner.jpg") center/cover no-repeat;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 12px;
   overflow: hidden;
+`;
+
+export const CategoryNavOverlay = styled.div`
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.25);
+  border-radius: 12px;
+  z-index: 1;
+`;
+
+export const CategoryNavTitle = styled.div`
+  font-weight: 500;
+  color: #fff;
+  font-size: 14px;
+  margin: 8px 0 4px 0;
+  text-align: center;
+  text-shadow: 0 2px 8px #000a;
+  z-index: 2;
+`;
+
+export const CategoryNavMock = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px #0003;
+  padding: 8px 16px;
+  min-height: 48px;
+  width: fit-content;
+  margin: 8px auto 16px auto;
+  position: relative;
+  z-index: 2;
 `;
 
 const BannerImage = styled.img`
@@ -114,7 +151,7 @@ const CardIcon = styled.div`
   border-radius: ${theme.borderRadius.md};
   border: 2px solid ${theme.colors.surface};
   position: absolute;
-  /* z-index: 100000000000; */
+  z-index: 1;
   top: -30px;
   left: ${theme.spacing.lg};
   box-shadow: ${theme.shadows.sm};
@@ -331,7 +368,6 @@ export {
   AddButton,
   Grid,
   Card,
-  CardBanner,
   BannerImage,
   CardContent,
   CardHeader,

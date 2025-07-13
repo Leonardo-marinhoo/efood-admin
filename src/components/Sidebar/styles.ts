@@ -6,15 +6,19 @@ export const Aside = styled.aside<{ $collapsed?: boolean }>`
   top: 0;
   left: 0;
   height: 100vh;
-  width: ${({ $collapsed }) => ($collapsed ? "80px" : "250px")};
+  width: ${({ $collapsed, theme }) =>
+    $collapsed
+      ? `${theme.sidebarCollapsedWidth}px`
+      : `${theme.sidebarWidth}px`};
   background: ${theme.colors.background};
-  border-radius: 24px;
+  /* border-radius: 24px; */
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 0 0 24px 24px;
-  z-index: 1000;
+  z-index: 1200;
   transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: visible;
 
   @media (max-width: ${theme.breakpoints.sm}) {
     position: static;
@@ -38,6 +42,7 @@ export const Logo = styled.div<{ $collapsed?: boolean }>`
   justify-content: center;
   position: relative;
   margin-bottom: ${({ theme }) => theme.contentPaddingTop}px;
+  background-color: white;
 `;
 
 export const LogoImage = styled.img`
@@ -158,7 +163,7 @@ export const LogoutButton = styled.button<{ $collapsed?: boolean }>`
   }
 `;
 
-export const Label = styled.div`
+export const Label = styled.div<{ $collapsed?: boolean }>`
   width: 100%;
   padding-left: 8px;
   margin: 8px 0;
@@ -167,6 +172,12 @@ export const Label = styled.div`
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1px;
+  opacity: ${({ $collapsed }) => ($collapsed ? 0 : 1)};
+  width: ${({ $collapsed }) => ($collapsed ? "0" : "auto")};
+  margin-left: ${({ $collapsed }) => ($collapsed ? "0" : "8px")};
+  transition: opacity 0.2s, width 0.2s, margin 0.2s;
+  overflow: hidden;
+  white-space: nowrap;
 `;
 
 export const CollapseButtonWrapper = styled.div`
@@ -174,5 +185,25 @@ export const CollapseButtonWrapper = styled.div`
   top: 50%;
   right: 0;
   transform: translateY(-50%) translateX(50%);
-  z-index: 2;
+  z-index: 2000;
+  overflow: visible;
+`;
+
+export const CollapseButton = styled.button<{ $collapsed?: boolean }>`
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 24px;
+  color: #67748e;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  width: 40px;
+  z-index: 2100;
+`;
+
+export const LogoLink = styled.a`
+  text-decoration: none;
 `;

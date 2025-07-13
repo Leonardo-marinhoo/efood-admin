@@ -2,7 +2,7 @@ import styled from "styled-components";
 import { theme } from "../../styles/theme";
 
 const HeaderContainer = styled.header`
-  background: ${theme.colors.surface};
+  background: white;
   box-shadow: ${theme.shadows.sm};
   padding: ${theme.spacing.md} ${theme.spacing.lg};
   position: fixed;
