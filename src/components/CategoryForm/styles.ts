@@ -25,6 +25,10 @@ const ModalContent = styled.div`
   overflow: hidden;
   display: flex;
   flex-direction: column;
+
+  @media (max-width: 768px) {
+    max-width: 95dvw;
+  }
 `;
 
 const ModalHeader = styled.div`
