@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { theme } from "../../styles/theme";
+import categoryBanner from "../../assets/categorybanner.jpg";
 
 const Container = styled.div`
   max-width: 1600px;
@@ -70,7 +71,7 @@ const Card = styled.div`
 
 export const CardBanner = styled.div`
   position: relative;
-  background: url("/src/assets/categorybanner.jpg") center/cover no-repeat;
+  background: url(${categoryBanner}) center/cover no-repeat;
   min-height: 150px;
   display: flex;
   flex-direction: column;
