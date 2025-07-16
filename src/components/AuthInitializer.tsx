@@ -1,12 +1,12 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useGetMeQuery } from "../services/api/authApi";
-import { setUser, logout, setLoading } from "../store/authSlice";
+import { logout, setLoading, setCredentials } from "../store/authSlice";
 import type { RootState } from "../store";
 
 export function AuthInitializer({ children }: { children: React.ReactNode }) {
   const dispatch = useDispatch();
-  const { isAuthenticated, user } = useSelector(
+  const { isAuthenticated, user, token } = useSelector(
     (state: RootState) => state.auth
   );
 
@@ -19,10 +19,16 @@ export function AuthInitializer({ children }: { children: React.ReactNode }) {
   });
 
   useEffect(() => {
-    if (userData && !user) {
-      dispatch(setUser(userData));
+    if (userData) {
+      dispatch(
+        setCredentials({
+          user: userData,
+          token: token || localStorage.getItem("token") || "",
+          role_type: userData.role?.type,
+        })
+      );
     }
-  }, [userData, user, dispatch]);
+  }, [userData, dispatch, token]);
 
   useEffect(() => {
     if (error && isAuthenticated) {

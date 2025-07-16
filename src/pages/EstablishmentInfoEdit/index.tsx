@@ -1,5 +1,7 @@
 import React, { useState } from "react";
-import * as S from "./styles";
+import { Container } from "../../components/ui/Container";
+import { Flex } from "../../components/ui/Flex";
+import { Card } from "../../components/ui/Card";
 import {
   useGetTenantInfoQuery,
   useUpdateTenantInfoMutation,
@@ -11,6 +13,42 @@ import {
 } from "../../services/api/tenantApi";
 import planBanner from "../../assets/planbanner.jpg";
 import chipImg from "../../assets/chip.png";
+import {
+  Text,
+  Heading,
+  Separator,
+  Label,
+  FileInput,
+  Avatar,
+  BannerPreview,
+  Button,
+  GlobalStyles,
+  PlanSection,
+  CreditCard,
+  PlanSidePanel,
+  PlanNotice,
+  CardContent,
+  CardHeader,
+  CardLogoRow,
+  CardLogo,
+  CardTitle,
+  CardChip,
+  CardDetails,
+  CardMainInfo,
+  CardNumberLabel,
+  CardNumber,
+  CardName,
+  CardValidBlock,
+  CardValidLabel,
+  CardValidThru,
+  DeliveryTaxSection,
+  DeliveryTaxInput,
+  UpdateButton,
+  SwitchContainer,
+  SwitchInput,
+  SwitchSlider,
+  TextField,
+} from "./styles";
 
 /** Função utilitária para formatar datas timestamp para dd/mm/yyyy */
 function formatDate(dateStr?: string | null) {
@@ -210,177 +248,177 @@ export default function EstablishmentInfoEdit() {
 
   if (isLoading) {
     return (
-      <S.Container>
-        <S.StyledCard>
-          <S.Flex direction="column" align="center" gap="16px">
-            <S.Text size="4">Carregando informações...</S.Text>
-          </S.Flex>
-        </S.StyledCard>
-      </S.Container>
+      <Container>
+        <Card>
+          <Flex direction="column" align="center" gap="16px">
+            <Text size="4">Carregando informações...</Text>
+          </Flex>
+        </Card>
+      </Container>
     );
   }
 
   if (error) {
     return (
-      <S.Container>
-        <S.StyledCard>
-          <S.Flex direction="column" align="center" gap="16px">
-            <S.Text size="4" style={{ color: "red" }}>
+      <Container>
+        <Card>
+          <Flex direction="column" align="center" gap="16px">
+            <Text size="4" style={{ color: "red" }}>
               Erro ao carregar informações do estabelecimento
-            </S.Text>
-          </S.Flex>
-        </S.StyledCard>
-      </S.Container>
+            </Text>
+          </Flex>
+        </Card>
+      </Container>
     );
   }
 
   return (
-    <S.GlobalStyles>
-      <S.Container>
+    <GlobalStyles>
+      <Container>
         {/* Sessão do Plano/Assinatura */}
         {tenantInfo?.subscription && (
-          <S.PlanSection bg={planBanner}>
-            <S.CreditCard>
-              <S.CardContent>
-                <S.CardHeader>
-                  <S.CardLogoRow>
+          <PlanSection bg={planBanner}>
+            <CreditCard>
+              <CardContent>
+                <CardHeader>
+                  <CardLogoRow>
                     {tenantInfo.logo && (
-                      <S.CardLogo
+                      <CardLogo
                         src={tenantInfo.logo}
                         alt="Logo do estabelecimento"
                       />
                     )}
-                    <S.CardTitle>{tenantInfo.name}</S.CardTitle>
-                  </S.CardLogoRow>
-                  <S.CardChip src={chipImg} alt="Chip" />
-                </S.CardHeader>
-                <S.CardDetails>
-                  <S.CardMainInfo>
-                    <S.CardNumberLabel>Plano</S.CardNumberLabel>
-                    <S.CardNumber>Menu Flow Premium</S.CardNumber>
-                    <S.CardName>{tenantInfo.subscription.status}</S.CardName>
-                  </S.CardMainInfo>
-                  <S.CardValidBlock>
-                    <S.CardValidLabel>Próxima Cobrança</S.CardValidLabel>
-                    <S.CardValidThru>
+                    <CardTitle>{tenantInfo.name}</CardTitle>
+                  </CardLogoRow>
+                  <CardChip src={chipImg} alt="Chip" />
+                </CardHeader>
+                <CardDetails>
+                  <CardMainInfo>
+                    <CardNumberLabel>Plano</CardNumberLabel>
+                    <CardNumber>Menu Flow Premium</CardNumber>
+                    <CardName>{tenantInfo.subscription.status}</CardName>
+                  </CardMainInfo>
+                  <CardValidBlock>
+                    <CardValidLabel>Próxima Cobrança</CardValidLabel>
+                    <CardValidThru>
                       {formatDate(tenantInfo.subscription.next_billing_date)}
-                    </S.CardValidThru>
-                  </S.CardValidBlock>
-                </S.CardDetails>
-              </S.CardContent>
-            </S.CreditCard>
-            <S.PlanSidePanel>
+                    </CardValidThru>
+                  </CardValidBlock>
+                </CardDetails>
+              </CardContent>
+            </CreditCard>
+            <PlanSidePanel>
               {/* Avisos importantes */}
-              <S.Flex direction="column" gap="4px">
-                <S.PlanNotice>
+              <Flex direction="column" gap="4px">
+                <PlanNotice>
                   <strong>Aviso de Segurança:</strong> Não armazenamos dados de
                   pagamento.
-                </S.PlanNotice>
-                <S.PlanNotice>
+                </PlanNotice>
+                <PlanNotice>
                   Você pode cancelar seu plano a qualquer momento usando o botão
                   abaixo, sem burocracia.
-                </S.PlanNotice>
-                <S.PlanNotice>
+                </PlanNotice>
+                <PlanNotice>
                   O acesso ao sistema será mantido até o fim do período já pago,
                   mesmo após o cancelamento.
-                </S.PlanNotice>
-                {/* <S.PlanNotice>
+                </PlanNotice>
+                {/* <PlanNotice>
                 Em caso de dúvidas, entre em contato com nosso suporte.
-              </S.PlanNotice> */}
-              </S.Flex>
+              </PlanNotice> */}
+              </Flex>
               {/* Mensagens de status */}
               {(!tenantInfo.subscription ||
                 tenantInfo.subscription.type === "trial") && (
-                <S.Text size="3">
+                <Text size="3">
                   Você está em período de avaliação gratuita.
-                </S.Text>
+                </Text>
               )}
               {tenantInfo.subscription?.type === "free" && (
-                <S.Text size="3">Você está usando o plano gratuito.</S.Text>
+                <Text size="3">Você está usando o plano gratuito.</Text>
               )}
               {tenantInfo.subscription?.status === "active" &&
                 tenantInfo.subscription.type !== "trial" &&
                 tenantInfo.subscription.type !== "free" && (
-                  <S.Text size="3">Seu plano está ativo.</S.Text>
+                  <Text size="3">Seu plano está ativo.</Text>
                 )}
               {tenantInfo.subscription?.status === "cancelled" && (
-                <S.Text size="3" style={{ color: "orange" }}>
+                <Text size="3" style={{ color: "orange" }}>
                   Plano cancelado. Reative para continuar usando.
-                </S.Text>
+                </Text>
               )}
               {tenantInfo.subscription?.status === "past_due" && (
-                <S.Text size="3" style={{ color: "red" }}>
+                <Text size="3" style={{ color: "red" }}>
                   Pagamento em atraso! Regularize para não perder acesso.
-                </S.Text>
+                </Text>
               )}
               {/* Seção de ações em destaque */}
-              <S.Flex direction="column" gap="12px">
+              <Flex direction="column" gap="12px">
                 {/* Ativar Plano */}
                 {(tenantInfo.subscription?.type === "free" ||
                   tenantInfo.subscription?.status === "trial") && (
-                  <S.Button
+                  <Button
                     onClick={handleActivatePlan}
                     disabled={isCreatingCheckout}
                   >
                     {isCreatingCheckout ? "Ativando..." : "Ativar Plano"}
-                  </S.Button>
+                  </Button>
                 )}
                 {/* Cancelar Plano */}
                 {tenantInfo.subscription?.status === "active" &&
                   tenantInfo.subscription.type !== "trial" &&
                   tenantInfo.subscription.type !== "free" && (
-                    <S.Button
+                    <Button
                       onClick={() => cancelSubscription()}
                       disabled={isCancelling}
                       variant="soft"
                       data-cancel="true"
                     >
                       {isCancelling ? "Cancelando..." : "Cancelar Plano"}
-                    </S.Button>
+                    </Button>
                   )}
                 {/* Reativar Plano */}
                 {tenantInfo.subscription?.type === "paid" &&
                   (tenantInfo.subscription?.status === "cancelled" ||
                     tenantInfo.subscription?.status === "past_due") && (
-                    <S.Button
+                    <Button
                       onClick={handleReactivatePlan}
                       disabled={isReactivating}
                     >
                       {isReactivating ? "Reativando..." : "Reativar Plano"}
-                    </S.Button>
+                    </Button>
                   )}
-              </S.Flex>
-            </S.PlanSidePanel>
-          </S.PlanSection>
+              </Flex>
+            </PlanSidePanel>
+          </PlanSection>
         )}
         {/* Fim Sessão do Plano */}
 
         {/* Seção Taxa de Delivery */}
-        <S.DeliveryTaxSection>
-          <S.Flex direction="column" gap="16px">
-            <S.Flex direction="column" gap="8px">
-              <S.Heading size="4" weight="medium">
+        <DeliveryTaxSection>
+          <Flex direction="column" gap="16px">
+            <Flex direction="column" gap="8px">
+              <Heading size="4" weight="medium">
                 Taxa de Delivery
-              </S.Heading>
-              <S.Text color="gray" size="3">
+              </Heading>
+              <Text color="gray" size="3">
                 Configure o valor da taxa de delivery por quilômetro rodado
-              </S.Text>
-            </S.Flex>
+              </Text>
+            </Flex>
 
-            <S.Flex direction="row" gap="16px" align="end">
-              <S.Flex direction="column" gap="4px">
-                <S.Text weight="medium" size="2">
+            <Flex direction="row" gap="16px" align="end">
+              <Flex direction="column" gap="4px">
+                <Text weight="medium" size="2">
                   Taxa por KM (R$)
-                </S.Text>
-                <S.DeliveryTaxInput
+                </Text>
+                <DeliveryTaxInput
                   type="text"
                   value={deliveryTax}
                   onChange={(e) => setDeliveryTax(e.target.value)}
                   placeholder="0.00"
                   maxLength={10}
                 />
-              </S.Flex>
-              <S.UpdateButton
+              </Flex>
+              <UpdateButton
                 onClick={handleUpdateDeliveryTax}
                 disabled={isUpdatingDeliveryTax}
               >
@@ -406,62 +444,62 @@ export default function EstablishmentInfoEdit() {
                     Atualizar
                   </>
                 )}
-              </S.UpdateButton>
-            </S.Flex>
-          </S.Flex>
-        </S.DeliveryTaxSection>
+              </UpdateButton>
+            </Flex>
+          </Flex>
+        </DeliveryTaxSection>
 
-        <S.StyledCard $isEditing={isEditing}>
-          <S.Flex direction="column" gap="24px">
-            <S.Flex direction="column" gap="8px">
-              <S.Flex direction="row" justify="between" align="start">
-                <S.Heading size="6" weight="bold">
+        <Card $isEditing={isEditing}>
+          <Flex direction="column" gap="24px">
+            <Flex direction="column" gap="8px">
+              <Flex direction="row" justify="between" align="start">
+                <Heading size="6" weight="bold">
                   Configurações do Estabelecimento
-                </S.Heading>
-                <S.Flex align="center" gap="16px">
-                  <S.Text weight="medium" size="2">
+                </Heading>
+                <Flex align="center" gap="16px">
+                  <Text weight="medium" size="2">
                     Aceitando Pedidos
-                  </S.Text>
-                  <S.SwitchContainer>
-                    <S.SwitchInput
+                  </Text>
+                  <SwitchContainer>
+                    <SwitchInput
                       type="checkbox"
                       checked={isReceivingOrders}
                       onChange={handleToggleReceivingOrders}
                       disabled={isUpdatingStatus}
                     />
-                    <S.SwitchSlider />
-                  </S.SwitchContainer>
+                    <SwitchSlider />
+                  </SwitchContainer>
                   {!isEditing && (
-                    <S.Button onClick={handleEdit} size="3">
+                    <Button onClick={handleEdit} size="3">
                       Editar
-                    </S.Button>
+                    </Button>
                   )}
-                </S.Flex>
-              </S.Flex>
-              <S.Text color="gray" size="3">
+                </Flex>
+              </Flex>
+              <Text color="gray" size="3">
                 {isEditing
                   ? "Edite as informações do seu estabelecimento"
                   : "Visualize as informações do seu estabelecimento"}
-              </S.Text>
-            </S.Flex>
+              </Text>
+            </Flex>
 
-            <S.Separator />
+            <Separator />
 
             <form onSubmit={handleSubmit}>
-              <S.Flex direction="column" gap="20px">
+              <Flex direction="column" gap="20px">
                 {/* Informações Básicas */}
-                <S.Flex direction="column" gap="16px">
-                  <S.Heading size="4" weight="medium">
+                <Flex direction="column" gap="16px">
+                  <Heading size="4" weight="medium">
                     Informações Básicas
-                  </S.Heading>
+                  </Heading>
 
-                  <S.Flex direction="column" gap="8px">
-                    <S.Label htmlFor="name">
-                      <S.Text weight="medium" size="2">
+                  <Flex direction="column" gap="8px">
+                    <Label htmlFor="name">
+                      <Text weight="medium" size="2">
                         Nome do Estabelecimento *
-                      </S.Text>
-                    </S.Label>
-                    <S.TextField
+                      </Text>
+                    </Label>
+                    <TextField
                       id="name"
                       name="name"
                       value={form.name}
@@ -471,15 +509,15 @@ export default function EstablishmentInfoEdit() {
                       placeholder="Digite o nome do seu estabelecimento"
                       disabled={!isEditing}
                     />
-                  </S.Flex>
+                  </Flex>
 
-                  <S.Flex direction="column" gap="8px">
-                    <S.Label htmlFor="domain">
-                      <S.Text weight="medium" size="2">
+                  <Flex direction="column" gap="8px">
+                    <Label htmlFor="domain">
+                      <Text weight="medium" size="2">
                         Domínio
-                      </S.Text>
-                    </S.Label>
-                    <S.TextField
+                      </Text>
+                    </Label>
+                    <TextField
                       id="domain"
                       name="domain"
                       value={form.domain}
@@ -488,16 +526,16 @@ export default function EstablishmentInfoEdit() {
                       placeholder="exemplo.com.br"
                       disabled={!isEditing}
                     />
-                  </S.Flex>
+                  </Flex>
 
-                  <S.Flex direction="row" gap="12px" className="address-row">
-                    <S.Flex direction="column" gap="8px" flex={2}>
-                      <S.Label htmlFor="street">
-                        <S.Text weight="medium" size="2">
+                  <Flex direction="row" gap="12px" className="address-row">
+                    <Flex direction="column" gap="8px" flex={2}>
+                      <Label htmlFor="street">
+                        <Text weight="medium" size="2">
                           Rua *
-                        </S.Text>
-                      </S.Label>
-                      <S.TextField
+                        </Text>
+                      </Label>
+                      <TextField
                         id="street"
                         name="street"
                         value={form.street}
@@ -506,14 +544,14 @@ export default function EstablishmentInfoEdit() {
                         placeholder="Rua"
                         disabled={!isEditing}
                       />
-                    </S.Flex>
-                    <S.Flex direction="column" gap="8px" flex={1}>
-                      <S.Label htmlFor="number">
-                        <S.Text weight="medium" size="2">
+                    </Flex>
+                    <Flex direction="column" gap="8px" flex={1}>
+                      <Label htmlFor="number">
+                        <Text weight="medium" size="2">
                           Número *
-                        </S.Text>
-                      </S.Label>
-                      <S.TextField
+                        </Text>
+                      </Label>
+                      <TextField
                         id="number"
                         name="number"
                         value={form.number}
@@ -522,14 +560,14 @@ export default function EstablishmentInfoEdit() {
                         placeholder="N°"
                         disabled={!isEditing}
                       />
-                    </S.Flex>
-                    <S.Flex direction="column" gap="8px" flex={2}>
-                      <S.Label htmlFor="neighborhood">
-                        <S.Text weight="medium" size="2">
+                    </Flex>
+                    <Flex direction="column" gap="8px" flex={2}>
+                      <Label htmlFor="neighborhood">
+                        <Text weight="medium" size="2">
                           Bairro *
-                        </S.Text>
-                      </S.Label>
-                      <S.TextField
+                        </Text>
+                      </Label>
+                      <TextField
                         id="neighborhood"
                         name="neighborhood"
                         value={form.neighborhood}
@@ -538,17 +576,17 @@ export default function EstablishmentInfoEdit() {
                         placeholder="Bairro"
                         disabled={!isEditing}
                       />
-                    </S.Flex>
-                  </S.Flex>
+                    </Flex>
+                  </Flex>
 
-                  <S.Flex direction="row" gap="12px" className="city-state-row">
-                    <S.Flex direction="column" gap="8px" flex={2}>
-                      <S.Label htmlFor="city">
-                        <S.Text weight="medium" size="2">
+                  <Flex direction="row" gap="12px" className="city-state-row">
+                    <Flex direction="column" gap="8px" flex={2}>
+                      <Label htmlFor="city">
+                        <Text weight="medium" size="2">
                           Cidade *
-                        </S.Text>
-                      </S.Label>
-                      <S.TextField
+                        </Text>
+                      </Label>
+                      <TextField
                         id="city"
                         name="city"
                         value={form.city}
@@ -557,14 +595,14 @@ export default function EstablishmentInfoEdit() {
                         placeholder="Cidade"
                         disabled={!isEditing}
                       />
-                    </S.Flex>
-                    <S.Flex direction="column" gap="8px" flex={2}>
-                      <S.Label htmlFor="state">
-                        <S.Text weight="medium" size="2">
+                    </Flex>
+                    <Flex direction="column" gap="8px" flex={2}>
+                      <Label htmlFor="state">
+                        <Text weight="medium" size="2">
                           Estado *
-                        </S.Text>
-                      </S.Label>
-                      <S.TextField
+                        </Text>
+                      </Label>
+                      <TextField
                         id="state"
                         name="state"
                         value={form.state}
@@ -573,21 +611,17 @@ export default function EstablishmentInfoEdit() {
                         placeholder="Estado"
                         disabled={!isEditing}
                       />
-                    </S.Flex>
-                  </S.Flex>
+                    </Flex>
+                  </Flex>
 
-                  <S.Flex
-                    direction="row"
-                    gap="12px"
-                    className="zip-country-row"
-                  >
-                    <S.Flex direction="column" gap="8px" flex={2}>
-                      <S.Label htmlFor="zip_code">
-                        <S.Text weight="medium" size="2">
+                  <Flex direction="row" gap="12px" className="zip-country-row">
+                    <Flex direction="column" gap="8px" flex={2}>
+                      <Label htmlFor="zip_code">
+                        <Text weight="medium" size="2">
                           CEP
-                        </S.Text>
-                      </S.Label>
-                      <S.TextField
+                        </Text>
+                      </Label>
+                      <TextField
                         id="zip_code"
                         name="zip_code"
                         value={form.zip_code}
@@ -595,14 +629,14 @@ export default function EstablishmentInfoEdit() {
                         placeholder="CEP"
                         disabled={!isEditing}
                       />
-                    </S.Flex>
-                    <S.Flex direction="column" gap="8px" flex={2}>
-                      <S.Label htmlFor="country">
-                        <S.Text weight="medium" size="2">
+                    </Flex>
+                    <Flex direction="column" gap="8px" flex={2}>
+                      <Label htmlFor="country">
+                        <Text weight="medium" size="2">
                           País
-                        </S.Text>
-                      </S.Label>
-                      <S.TextField
+                        </Text>
+                      </Label>
+                      <TextField
                         id="country"
                         name="country"
                         value={form.country}
@@ -610,85 +644,82 @@ export default function EstablishmentInfoEdit() {
                         placeholder="País"
                         disabled={!isEditing}
                       />
-                    </S.Flex>
-                  </S.Flex>
-                </S.Flex>
+                    </Flex>
+                  </Flex>
+                </Flex>
 
-                <S.Separator />
+                <Separator />
 
                 {/* Imagens */}
-                <S.Flex direction="column" gap="16px">
-                  <S.Heading size="4" weight="medium">
+                <Flex direction="column" gap="16px">
+                  <Heading size="4" weight="medium">
                     Imagens
-                  </S.Heading>
+                  </Heading>
 
-                  <S.Flex direction="column" gap="12px">
-                    <S.Label htmlFor="logo">
-                      <S.Text weight="medium" size="2">
+                  <Flex direction="column" gap="12px">
+                    <Label htmlFor="logo">
+                      <Text weight="medium" size="2">
                         Logo do Estabelecimento
-                      </S.Text>
-                    </S.Label>
-                    <S.Flex gap="12px" align="center">
-                      <S.FileInput
+                      </Text>
+                    </Label>
+                    <Flex gap="12px" align="center">
+                      <FileInput
                         id="logo"
                         name="logo"
                         accept="image/*"
                         onChange={handleChange}
                         disabled={!isEditing}
                       />
-                    </S.Flex>
+                    </Flex>
                     {logoPreview && (
-                      <S.Avatar src={logoPreview} alt="Logo preview" />
+                      <Avatar src={logoPreview} alt="Logo preview" />
                     )}
-                  </S.Flex>
+                  </Flex>
 
-                  <S.Flex direction="column" gap="12px">
-                    <S.Label htmlFor="banner">
-                      <S.Text weight="medium" size="2">
+                  <Flex direction="column" gap="12px">
+                    <Label htmlFor="banner">
+                      <Text weight="medium" size="2">
                         Banner do Estabelecimento
-                      </S.Text>
-                    </S.Label>
-                    <S.Flex gap="12px" align="center">
-                      <S.FileInput
+                      </Text>
+                    </Label>
+                    <Flex gap="12px" align="center">
+                      <FileInput
                         id="banner"
                         name="banner"
                         accept="image/*"
                         onChange={handleChange}
                         disabled={!isEditing}
                       />
-                    </S.Flex>
+                    </Flex>
                     {bannerPreview && (
-                      <S.BannerPreview
-                        src={bannerPreview}
-                        alt="Banner preview"
-                      />
+                      <BannerPreview src={bannerPreview} alt="Banner preview" />
                     )}
-                  </S.Flex>
-                </S.Flex>
+                  </Flex>
+                </Flex>
 
-                <S.Separator />
+                <Separator />
 
                 {/* Botões */}
                 {isEditing && (
-                  <S.Flex gap="12px" justify="end">
-                    <S.Button
+                  <Flex gap="12px" justify="end">
+                    <Button
                       type="button"
                       variant="soft"
                       onClick={handleCancel}
                       disabled={isUpdating}
                     >
                       Cancelar
-                    </S.Button>
-                    <S.Button type="submit" disabled={isUpdating}>
+                    </Button>
+                    <Button type="submit" disabled={isUpdating}>
                       {isUpdating ? "Salvando..." : "Salvar Alterações"}
-                    </S.Button>
-                  </S.Flex>
+                    </Button>
+                  </Flex>
                 )}
-              </S.Flex>
+              </Flex>
             </form>
-          </S.Flex>
-        </S.StyledCard>
-      </S.Container>
-    </S.GlobalStyles>
+          </Flex>
+        </Card>
+      </Container>
+    </GlobalStyles>
   );
 }

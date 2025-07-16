@@ -11,23 +11,8 @@ import {
   MdTableRestaurant,
   MdStore,
 } from "react-icons/md";
-
-const vendasLinks = [
-  { to: "/pdv", label: "PDV", icon: <MdPointOfSale size={20} /> },
-  { to: "/comandas", label: "Comandas", icon: <MdTableRestaurant size={20} /> },
-  { to: "/orders", label: "Pedidos", icon: <MdListAlt size={20} /> },
-];
-
-const adminLinks = [
-  { to: "/dashboard", label: "Dashboard", icon: <MdDashboard size={20} /> },
-  {
-    to: "/establishment-info-edit",
-    label: "Estabelecimento",
-    icon: <MdStore size={20} />,
-  },
-  { to: "/products", label: "Produtos", icon: <MdFastfood size={20} /> },
-  { to: "/categories", label: "Categorias", icon: <MdCategory size={20} /> },
-];
+import { getSidebarLinks } from "../Sidebar/routesMap";
+import { useSelector } from "react-redux";
 
 interface MobileMenuProps {
   onNavigate?: () => void;
@@ -121,6 +106,10 @@ export function MobileMenu({ onNavigate }: MobileMenuProps) {
   const { signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const role_type =
+    useSelector((state: any) => state.auth.role_type) ||
+    localStorage.getItem("role_type");
+  const sidebarLinks = getSidebarLinks(role_type);
 
   const handleSignOut = () => {
     signOut();
@@ -131,24 +120,7 @@ export function MobileMenu({ onNavigate }: MobileMenuProps) {
   return (
     <MenuContainer>
       <Nav>
-        <Label>Administração</Label>
-        {adminLinks.map((item) => (
-          <NavLink
-            as={Link}
-            to={item.to}
-            key={item.to}
-            $active={location.pathname === item.to}
-            onClick={onNavigate}
-          >
-            <IconWrapper $active={location.pathname === item.to}>
-              {item.icon}
-            </IconWrapper>
-            <span>{item.label}</span>
-          </NavLink>
-        ))}
-
-        <Label>Vendas</Label>
-        {vendasLinks.map((item) => (
+        {sidebarLinks.map((item) => (
           <NavLink
             as={Link}
             to={item.to}
@@ -163,7 +135,6 @@ export function MobileMenu({ onNavigate }: MobileMenuProps) {
           </NavLink>
         ))}
       </Nav>
-
       <LogoutButton onClick={handleSignOut}>Sair</LogoutButton>
     </MenuContainer>
   );

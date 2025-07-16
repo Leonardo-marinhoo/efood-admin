@@ -63,6 +63,38 @@ export type UpdateDeliveryTaxRequest = {
   delivery_tax: string;
 };
 
+// Types para usuários do tenant
+export type TenantUserRole = {
+  id: number;
+  name: string;
+  description: string;
+  type: string;
+};
+
+export type TenantUser = {
+  id: number;
+  name: string;
+  email: string;
+  tenant_id: number;
+  role_id: number;
+  created_at: string;
+  updated_at: string;
+  role: TenantUserRole;
+};
+
+export type GetTenantUsersResponse = {
+  users: TenantUser[];
+};
+
+export type CreateTenantUserRequest = {
+  name: string;
+  email: string;
+  password: string;
+  role_type: "kitchen" | "delivery";
+};
+
+export type CreateTenantUserResponse = TenantUser;
+
 export const tenantApi = createApi({
   reducerPath: "tenantApi",
   baseQuery,
@@ -188,6 +220,31 @@ export const tenantApi = createApi({
       }),
       invalidatesTags: ["TenantInfo"],
     }),
+    // Adicionando endpoint para listar usuários do tenant
+    getTenantUsers: builder.query<GetTenantUsersResponse, void>({
+      query: () => ({
+        url: "tenant/users",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+      }),
+    }),
+    // Adicionando mutation para criar usuário do tenant
+    createTenantUser: builder.mutation<
+      CreateTenantUserResponse,
+      CreateTenantUserRequest
+    >({
+      query: (body) => ({
+        url: "tenant/users",
+        method: "POST",
+        body,
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+      }),
+    }),
   }),
 });
 
@@ -199,4 +256,6 @@ export const {
   useCancelSubscriptionMutation,
   useReactivateSubscriptionMutation,
   useUpdateDeliveryTaxMutation,
+  useGetTenantUsersQuery,
+  useCreateTenantUserMutation,
 } = tenantApi;

@@ -13,27 +13,14 @@ import {
   MdTableRestaurant,
   MdStore,
   MdChevronRight,
+  MdPeople,
+  MdDeliveryDining,
 } from "react-icons/md";
 import { TbLayoutSidebarLeftCollapseFilled } from "react-icons/tb";
 
 import { useState } from "react";
-
-const vendasLinks = [
-  { to: "/pdv", label: "PDV", icon: <MdPointOfSale size={20} /> },
-  { to: "/comandas", label: "Comandas", icon: <MdTableRestaurant size={20} /> },
-  { to: "/orders", label: "Pedidos", icon: <MdListAlt size={20} /> },
-];
-
-const adminLinks = [
-  { to: "/dashboard", label: "Dashboard", icon: <MdDashboard size={20} /> },
-  {
-    to: "/establishment-info-edit",
-    label: "Estabelecimento",
-    icon: <MdStore size={20} />,
-  },
-  { to: "/products", label: "Produtos", icon: <MdFastfood size={20} /> },
-  { to: "/categories", label: "Categorias", icon: <MdCategory size={20} /> },
-];
+import { adminLinks, vendasLinks, getSidebarLinks } from "./routesMap";
+import { useSelector } from "react-redux";
 
 interface SidebarProps {
   collapsed?: boolean;
@@ -46,12 +33,16 @@ export function Sidebar({
   setCollapsed,
   onNavigate,
 }: SidebarProps = {}) {
-  const { signOut } = useAuth();
+  const { signOut, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [internalCollapsed, setInternalCollapsed] = useState(false);
   const collapsed =
     collapsedProp !== undefined ? collapsedProp : internalCollapsed;
+  const role_type =
+    useSelector((state: any) => state.auth.role_type) ||
+    localStorage.getItem("role_type");
+  const sidebarLinks = getSidebarLinks(role_type);
 
   const toggleCollapse = (value?: boolean) => {
     if (setCollapsed) {
@@ -68,6 +59,24 @@ export function Sidebar({
     navigate("/login");
     onNavigate?.();
   };
+
+  // Links para entregador
+  const deliveryLinks = [
+    {
+      to: "/pacotes",
+      label: "Pacotes",
+      icon: <MdDeliveryDining size={20} />,
+    },
+    {
+      to: "/entregas",
+      label: "Pacotes em entrega",
+      icon: <MdDeliveryDining size={20} />,
+    },
+  ];
+
+  // Checagem robusta: user.role.type OU role_type do Redux
+  const isDelivery =
+    user?.role?.type === "delivery" || role_type === "delivery";
 
   return (
     <S.Aside $collapsed={collapsed}>
@@ -98,28 +107,7 @@ export function Sidebar({
         <S.Divider />
       </S.Logo>
       <S.Nav>
-        <S.Label className="nav-text" $collapsed={collapsed}>
-          Administração
-        </S.Label>
-        {adminLinks.map((item) => (
-          <S.NavLink
-            as={Link}
-            to={item.to}
-            key={item.to}
-            $active={location.pathname === item.to}
-            $collapsed={collapsed}
-            onClick={onNavigate}
-          >
-            <S.IconWrapper $active={location.pathname === item.to}>
-              {item.icon}
-            </S.IconWrapper>
-            <span className="nav-text">{item.label}</span>
-          </S.NavLink>
-        ))}
-        <S.Label className="nav-text" $collapsed={collapsed}>
-          Vendas
-        </S.Label>
-        {vendasLinks.map((item) => (
+        {sidebarLinks.map((item) => (
           <S.NavLink
             as={Link}
             to={item.to}

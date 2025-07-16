@@ -8,6 +8,7 @@ import { subDays, isWithinInterval, startOfDay, endOfDay } from "date-fns";
 import { CSVLink } from "react-csv";
 import { FaDollarSign, FaReceipt, FaChartLine, FaEdit } from "react-icons/fa";
 import Swal from "sweetalert2";
+import { Modal } from "../../components/ui/Modal";
 
 type Period = "today" | "7d" | "30d" | "all";
 
@@ -309,39 +310,17 @@ export default function Dashboard() {
           </tbody>
         </S.OrderTable>
         {/* Modal de edição de método de pagamento */}
-        {showEditModal && selectedOrder && (
-          <div
-            style={{
-              position: "fixed",
-              top: 0,
-              left: 0,
-              width: "100vw",
-              height: "100vh",
-              background: "rgba(0,0,0,0.4)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              zIndex: 1050,
-              padding: "16px",
-            }}
-          >
-            <div
-              style={{
-                background: "#fff",
-                borderRadius: "8px",
-                padding: window.innerWidth <= 768 ? "24px" : "32px",
-                minWidth: window.innerWidth <= 768 ? "auto" : 400,
-                maxWidth: "90vw",
-                width: "100%",
-                boxShadow: "0 2px 16px rgba(0,0,0,0.15)",
-                display: "flex",
-                flexDirection: "column",
-                gap: window.innerWidth <= 768 ? "12px" : "16px",
-              }}
-            >
-              <h2 style={{ color: "#EA1D2C", marginBottom: "16px" }}>
-                Editar Método de Pagamento
-              </h2>
+        <Modal
+          open={showEditModal && !!selectedOrder}
+          onClose={() => {
+            setShowEditModal(false);
+            setSelectedOrder(null);
+            setSelectedPaymentMethod(null);
+          }}
+          title="Editar Método de Pagamento"
+        >
+          {selectedOrder && (
+            <div style={{ minWidth: 240, maxWidth: 400, margin: "0 auto" }}>
               <div style={{ marginBottom: "16px" }}>
                 <strong>Pedido:</strong> #{selectedOrder.id}
               </div>
@@ -354,7 +333,7 @@ export default function Dashboard() {
                   style={{
                     display: "block",
                     marginBottom: "8px",
-                    fontWeight: "600",
+                    fontWeight: 600,
                   }}
                 >
                   Método de Pagamento:
@@ -366,11 +345,10 @@ export default function Dashboard() {
                   }
                   style={{
                     width: "100%",
-                    padding: window.innerWidth <= 768 ? "16px" : "12px",
-                    fontSize: window.innerWidth <= 768 ? "18px" : "16px",
+                    padding: "12px",
+                    fontSize: "16px",
                     borderRadius: "4px",
                     border: "1px solid #ccc",
-                    minHeight: window.innerWidth <= 768 ? "48px" : "auto",
                   }}
                 >
                   <option value={PaymentMethod.Pix}>Pix</option>
@@ -382,10 +360,8 @@ export default function Dashboard() {
               <div
                 style={{
                   display: "flex",
-                  gap: window.innerWidth <= 768 ? "8px" : "12px",
-                  justifyContent:
-                    window.innerWidth <= 768 ? "stretch" : "flex-end",
-                  flexDirection: window.innerWidth <= 768 ? "column" : "row",
+                  gap: "12px",
+                  justifyContent: "flex-end",
                 }}
               >
                 <button
@@ -395,13 +371,12 @@ export default function Dashboard() {
                     setSelectedPaymentMethod(null);
                   }}
                   style={{
-                    padding:
-                      window.innerWidth <= 768 ? "12px 16px" : "8px 16px",
+                    padding: "8px 16px",
                     borderRadius: "4px",
                     border: "1px solid #ccc",
                     background: "#eee",
                     cursor: "pointer",
-                    fontSize: window.innerWidth <= 768 ? "16px" : "14px",
+                    fontSize: "14px",
                   }}
                 >
                   Cancelar
@@ -413,15 +388,14 @@ export default function Dashboard() {
                     updatingOrderId === selectedOrder.id
                   }
                   style={{
-                    padding:
-                      window.innerWidth <= 768 ? "12px 16px" : "8px 16px",
+                    padding: "8px 16px",
                     borderRadius: "4px",
                     border: "none",
                     background: "#EA1D2C",
                     color: "#fff",
                     cursor: "pointer",
-                    fontWeight: "600",
-                    fontSize: window.innerWidth <= 768 ? "16px" : "14px",
+                    fontWeight: 600,
+                    fontSize: "14px",
                   }}
                 >
                   {updatingOrderId === selectedOrder.id
@@ -430,8 +404,8 @@ export default function Dashboard() {
                 </button>
               </div>
             </div>
-          </div>
-        )}
+          )}
+        </Modal>
       </S.TableContainer>
     </S.Container>
   );

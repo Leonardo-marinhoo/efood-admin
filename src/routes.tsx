@@ -8,6 +8,9 @@ import PDV from "./components/PDV";
 import EstablishmentInfoEdit from "./pages/EstablishmentInfoEdit";
 import Dashboard from "./pages/Dashboard";
 import TableSessions from "./pages/TableSessions";
+import Usuarios from "./pages/Usuarios";
+import Pacotes from "./pages/Pacotes/index";
+import Entregas from "./pages/Entregas/index";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -93,6 +96,30 @@ export function Routes() {
         element={
           <ProtectedRoute>
             <TableSessions />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/usuarios"
+        element={
+          <ProtectedRoute>
+            <Usuarios />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/pacotes"
+        element={
+          <ProtectedRoute>
+            <Pacotes />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/entregas"
+        element={
+          <ProtectedRoute>
+            <Entregas />
           </ProtectedRoute>
         }
       />

@@ -54,6 +54,7 @@ export type Order = {
   type: string;
   table_session_id?: number;
   table_session?: TableSession;
+  delivery_tax?: string;
 };
 
 export type CreateOrderRequest = {
@@ -80,6 +81,10 @@ export type PaymentStatus = "pending" | "paid" | "cancelled";
 export type UpdatePaymentStatusRequest = {
   payment_status: PaymentStatus;
   payment_method?: string;
+};
+
+export type ReadyForDeliveryOrdersResponse = {
+  orders: Order[];
 };
 
 export const ordersApi = createApi({
@@ -150,6 +155,50 @@ export const ordersApi = createApi({
         method: "PATCH",
       }),
     }),
+    markOrderAsDelivered: builder.mutation<Order, { id: number }>({
+      query: ({ id }) => ({
+        url: `tenant/orders/${id}/mark-as-delivered`,
+        method: "PATCH",
+      }),
+      invalidatesTags: ["Order"],
+    }),
+    getReadyForDeliveryOrders: builder.query<
+      ReadyForDeliveryOrdersResponse,
+      void
+    >({
+      query: () => ({
+        url: "tenant/orders/delivery/ready",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+      }),
+      providesTags: ["Order"],
+    }),
+    collectOrderForDelivery: builder.mutation<Order, { id: number }>({
+      query: ({ id }) => ({
+        url: `tenant/orders/${id}/collect-for-delivery`,
+        method: "PATCH",
+      }),
+      invalidatesTags: ["Order"],
+    }),
+    getDriverDeliveries: builder.query<ReadyForDeliveryOrdersResponse, void>({
+      query: () => ({
+        url: "tenant/driver/deliveries",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+      }),
+      providesTags: ["Order"],
+    }),
+    finishDriverDeliveryPayment: builder.mutation<Order, { id: number }>({
+      query: ({ id }) => ({
+        url: `tenant/driver/deliveries/${id}/finish-payment`,
+        method: "PATCH",
+      }),
+      invalidatesTags: ["Order"],
+    }),
   }),
 });
 
@@ -160,4 +209,9 @@ export const {
   useUpdateOrderStatusMutation,
   useUpdatePaymentStatusMutation,
   useFinishOrderMutation,
+  useMarkOrderAsDeliveredMutation,
+  useGetReadyForDeliveryOrdersQuery,
+  useCollectOrderForDeliveryMutation,
+  useGetDriverDeliveriesQuery,
+  useFinishDriverDeliveryPaymentMutation,
 } = ordersApi;

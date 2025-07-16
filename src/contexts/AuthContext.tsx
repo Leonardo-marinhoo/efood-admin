@@ -29,8 +29,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = async (email: string, password: string) => {
     try {
       const result = await login({ email, password }).unwrap();
-      dispatch(setCredentials({ user: result.user, token: result.token }));
-      navigate("/pdv");
+      dispatch(
+        setCredentials({
+          user: result.user,
+          token: result.token,
+          role_type: result.role_type,
+        })
+      );
+      const roleType = result.user.role?.type || result.role_type;
+      if (roleType === "delivery") {
+        navigate("/pacotes");
+      } else if (roleType === "kitchen") {
+        navigate("/orders");
+      } else {
+        navigate("/establishment-info-edit");
+      }
     } catch (error) {
       throw new Error("Falha na autenticação");
     }
