@@ -11,32 +11,7 @@ import { useState } from "react";
 
 const Usuarios: React.FC = () => {
   const { data, isLoading, error, refetch } = useGetTenantUsersQuery();
-  const [form, setForm] = useState<{
-    name: string;
-    email: string;
-    password: string;
-    role_type: "kitchen" | "delivery";
-  }>({
-    name: "",
-    email: "",
-    password: "",
-    role_type: "kitchen",
-  });
   const [createUser] = useCreateTenantUserMutation();
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!form.name.trim() || !form.email.trim() || !form.password.trim()) {
-      alert("Preencha todos os campos.");
-      return;
-    }
-    try {
-      await createUser(form).unwrap();
-      refetch();
-    } catch (err: any) {
-      alert(err?.data?.message || "Erro ao criar usuário.");
-    }
-  };
 
   return (
     <Container>
