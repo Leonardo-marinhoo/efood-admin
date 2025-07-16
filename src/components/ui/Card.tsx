@@ -1,5 +1,4 @@
 import styled from "styled-components";
-import React from "react";
 
 export const Card = styled.div<{ $isEditing?: boolean }>`
   padding: 40px;
