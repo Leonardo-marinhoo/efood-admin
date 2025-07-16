@@ -1,13 +1,6 @@
 import styled from "styled-components";
 import React from "react";
 
-interface CardProps {
-  children: React.ReactNode;
-  $isEditing?: boolean;
-  className?: string;
-  style?: React.CSSProperties;
-}
-
 export const Card = styled.div<{ $isEditing?: boolean }>`
   padding: 40px;
   background-color: ${(props) => props.theme.colors.surface};

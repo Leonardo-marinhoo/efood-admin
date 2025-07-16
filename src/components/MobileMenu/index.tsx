@@ -2,15 +2,6 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import styled from "styled-components";
 import { theme } from "../../styles/theme";
-import {
-  MdDashboard,
-  MdPointOfSale,
-  MdFastfood,
-  MdCategory,
-  MdListAlt,
-  MdTableRestaurant,
-  MdStore,
-} from "react-icons/md";
 import { getSidebarLinks } from "../Sidebar/routesMap";
 import { useSelector } from "react-redux";
 
@@ -72,17 +63,6 @@ const IconWrapper = styled.span<{ $active?: boolean }>`
   padding: 10px;
   box-shadow: 0 1px 4px 0 rgba(31, 38, 135, 0.07);
   transition: background 0.2s, color 0.2s;
-`;
-
-const Label = styled.div`
-  width: 100%;
-  padding-left: 8px;
-  margin: 8px 0;
-  color: #888e98;
-  font-size: 0.75rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
 `;
 
 const LogoutButton = styled.button`

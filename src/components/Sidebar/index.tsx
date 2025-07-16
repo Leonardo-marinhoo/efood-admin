@@ -4,22 +4,11 @@ import * as S from "./styles";
 import logo from "../../assets/logo.png";
 import logoColapsed from "../../assets/logo-colapsed.png";
 
-import {
-  MdDashboard,
-  MdPointOfSale,
-  MdFastfood,
-  MdCategory,
-  MdListAlt,
-  MdTableRestaurant,
-  MdStore,
-  MdChevronRight,
-  MdPeople,
-  MdDeliveryDining,
-} from "react-icons/md";
+import { MdChevronRight } from "react-icons/md";
 import { TbLayoutSidebarLeftCollapseFilled } from "react-icons/tb";
 
 import { useState } from "react";
-import { adminLinks, vendasLinks, getSidebarLinks } from "./routesMap";
+import { getSidebarLinks } from "./routesMap";
 import { useSelector } from "react-redux";
 
 interface SidebarProps {
@@ -59,24 +48,6 @@ export function Sidebar({
     navigate("/login");
     onNavigate?.();
   };
-
-  // Links para entregador
-  const deliveryLinks = [
-    {
-      to: "/pacotes",
-      label: "Pacotes",
-      icon: <MdDeliveryDining size={20} />,
-    },
-    {
-      to: "/entregas",
-      label: "Pacotes em entrega",
-      icon: <MdDeliveryDining size={20} />,
-    },
-  ];
-
-  // Checagem robusta: user.role.type OU role_type do Redux
-  const isDelivery =
-    user?.role?.type === "delivery" || role_type === "delivery";
 
   return (
     <S.Aside $collapsed={collapsed}>

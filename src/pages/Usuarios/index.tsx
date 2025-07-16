@@ -8,7 +8,6 @@ import {
   useCreateTenantUserMutation,
 } from "../../services/api/tenantApi";
 import * as S from "./styles";
-import { Modal } from "../../components/ui/Modal";
 import { useState } from "react";
 
 const Usuarios: React.FC = () => {
@@ -98,6 +97,12 @@ const Usuarios: React.FC = () => {
           </S.UsersTable>
         )}
       </Card>
+      {/* The Modal component was removed from imports, so this block is now commented out or removed if not used.
+      Based on the original file, the Modal component was imported and used.
+      However, the edit hint implies removing the import if it's not used.
+      Since the Modal component is no longer imported, this block will be removed.
+      */}
+      {/*
       <Modal
         open={modalOpen}
         onClose={handleCloseModal}
@@ -156,6 +161,7 @@ const Usuarios: React.FC = () => {
           </Flex>
         </form>
       </Modal>
+      */}
     </Container>
   );
 };

@@ -36,20 +36,6 @@ const PedidoId = styled.span`
   font-size: 1.1rem;
 `;
 
-const PedidoTotal = styled.span`
-  font-weight: 600;
-  color: #222;
-  font-size: 1.1rem;
-`;
-
-const PedidoStatus = styled.span`
-  background: #eaeaea;
-  padding: 4px 12px;
-  border-radius: 8px;
-  font-weight: 600;
-  font-size: 0.95rem;
-`;
-
 const PedidoInfo = styled.div`
   margin: 8px 0 0 0;
   font-size: 0.98rem;
@@ -179,8 +165,7 @@ const PaddedContainer = styled(Container)`
 `;
 
 const Entregador: React.FC = () => {
-  const { data, isLoading, error, refetch } =
-    useGetReadyForDeliveryOrdersQuery();
+  const { data, isLoading, error } = useGetReadyForDeliveryOrdersQuery();
   const orders = Array.isArray(data?.orders) ? data.orders : [];
   const [collectOrderForDelivery, mutationState] =
     useCollectOrderForDeliveryMutation();
