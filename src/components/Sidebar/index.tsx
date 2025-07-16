@@ -22,7 +22,7 @@ export function Sidebar({
   setCollapsed,
   onNavigate,
 }: SidebarProps = {}) {
-  const { signOut } = useAuth();
+  const { signOut, user } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [internalCollapsed, setInternalCollapsed] = useState(false);
