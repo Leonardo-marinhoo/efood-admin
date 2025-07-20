@@ -51,7 +51,7 @@ export const productsApi = createApi({
           Accept: "application/json",
         },
       }),
-      providesTags: (result, error, id) => [
+      providesTags: (_result, _error, id) => [
         { type: "Product", id },
         { type: "Product", id: "LIST" },
       ],

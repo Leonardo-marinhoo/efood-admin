@@ -290,7 +290,6 @@ export default function ProductOptionsModal({
         isOpen={isExistingOptionsSelectorOpen}
         onClose={() => setIsExistingOptionsSelectorOpen(false)}
         onSelectOptions={handleSelectExistingOptions}
-        currentProductId={productId}
       />
     </S.Modal>
   );

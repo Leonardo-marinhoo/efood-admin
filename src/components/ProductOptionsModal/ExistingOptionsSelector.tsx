@@ -7,14 +7,12 @@ interface ExistingOptionsSelectorProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectOptions: (options: ProductOption[]) => void;
-  currentProductId: number;
 }
 
 export default function ExistingOptionsSelector({
   isOpen,
   onClose,
   onSelectOptions,
-  currentProductId,
 }: ExistingOptionsSelectorProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedOptions, setSelectedOptions] = useState<ProductOption[]>([]);

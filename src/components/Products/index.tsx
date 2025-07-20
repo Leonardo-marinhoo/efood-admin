@@ -18,11 +18,7 @@ import ProductOptions from "../ProductOptions";
 import ProductOptionsModal from "../ProductOptionsModal";
 import ValueEditModal from "../ProductOptionsModal/ValueEditModal";
 import OptionEditModal from "../ProductOptionsModal/OptionEditModal";
-import {
-  useDeleteOptionMutation,
-  useGetOptionsQuery,
-  useDetachOptionFromProductMutation,
-} from "../../services/api/productOptionsApi";
+import { useDetachOptionFromProductMutation } from "../../services/api/productOptionsApi";
 import type {
   ProductOption,
   OptionValue,
@@ -50,7 +46,6 @@ export default function Products() {
 
   // Estados para o modal de opções
   const [isOptionsModalOpen, setIsOptionsModalOpen] = useState(false);
-  const [deleteOption] = useDeleteOptionMutation();
   const [detachOptionFromProduct] = useDetachOptionFromProductMutation();
 
   // Estados para o modal de edição de valores
