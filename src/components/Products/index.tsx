@@ -14,6 +14,19 @@ import type { Product, ProductImage } from "../../services/api/productsApi";
 import { useGetCategoriesQuery } from "../../services/api/productCategoriesApi";
 import { useSubscriptionError } from "../../hooks/useSubscriptionError";
 import Swal from "sweetalert2";
+import ProductOptions from "../ProductOptions";
+import ProductOptionsModal from "../ProductOptionsModal";
+import ValueEditModal from "../ProductOptionsModal/ValueEditModal";
+import OptionEditModal from "../ProductOptionsModal/OptionEditModal";
+import {
+  useDeleteOptionMutation,
+  useGetOptionsQuery,
+  useDetachOptionFromProductMutation,
+} from "../../services/api/productOptionsApi";
+import type {
+  ProductOption,
+  OptionValue,
+} from "../../services/api/productOptionsApi";
 
 export default function Products() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -35,18 +48,42 @@ export default function Products() {
   const [deletingImageId, setDeletingImageId] = useState<number | null>(null);
   const [selectedCategory, setSelectedCategory] = useState("");
 
+  // Estados para o modal de opções
+  const [isOptionsModalOpen, setIsOptionsModalOpen] = useState(false);
+  const [deleteOption] = useDeleteOptionMutation();
+  const [detachOptionFromProduct] = useDetachOptionFromProductMutation();
+
+  // Estados para o modal de edição de valores
+  const [isValueEditModalOpen, setIsValueEditModalOpen] = useState(false);
+  const [editingValue, setEditingValue] = useState<{
+    optionId: number;
+    value: OptionValue;
+  } | null>(null);
+
+  // Estados para o modal de edição de opção principal
+  const [isOptionEditModalOpen, setIsOptionEditModalOpen] = useState(false);
+  const [editingOptionMain, setEditingOptionMain] =
+    useState<ProductOption | null>(null);
+
   const {
     data: products = [],
     isLoading: isLoadingProducts,
     error: productsError,
+    refetch: refetchProducts,
   } = useGetProductsQuery();
   const {
     data: categories = [],
     isLoading: isLoadingCategories,
     error: categoriesError,
   } = useGetCategoriesQuery();
-  const { data: productDetails, isLoading: isLoadingProductDetails } =
-    useGetProductQuery(editingProduct?.id || 0, { skip: !editingProduct });
+  const {
+    data: productDetails,
+    isLoading: isLoadingProductDetails,
+    refetch: refetchProductDetails,
+  } = useGetProductQuery(editingProduct?.id || 0, {
+    skip: !editingProduct,
+    refetchOnMountOrArgChange: true,
+  });
   const [createProduct] = useCreateProductMutation();
   const [updateProduct] = useUpdateProductMutation();
   const [setPrimaryImage] = useSetPrimaryImageMutation();
@@ -66,6 +103,12 @@ export default function Products() {
   useEffect(() => {
     if (productDetails) {
       setExistingImages(productDetails.images || []);
+      console.log("ProductDetails updated:", productDetails);
+      console.log("ProductDetails.options:", productDetails.options);
+      console.log(
+        "ProductDetails.options length:",
+        productDetails.options?.length
+      );
     }
   }, [productDetails]);
 
@@ -257,6 +300,125 @@ export default function Products() {
       } catch {
         setError("Falha ao excluir produto");
       }
+    }
+  };
+
+  // Handlers para o modal de opções
+  const handleOpenOptionsModal = () => {
+    setIsOptionsModalOpen(true);
+  };
+
+  const handleCloseOptionsModal = () => {
+    setIsOptionsModalOpen(false);
+  };
+
+  const handleEditOption = (option: ProductOption) => {
+    setEditingOptionMain(option);
+    setIsOptionEditModalOpen(true);
+  };
+
+  const handleDetachOption = async (optionId: number) => {
+    if (
+      window.confirm("Tem certeza que deseja remover esta opção do produto?")
+    ) {
+      try {
+        await detachOptionFromProduct({
+          optionIds: [optionId],
+          productId: editingProduct!.id,
+        }).unwrap();
+        console.log(
+          "Opção desassociada com sucesso - fazendo refetch dos dados"
+        );
+        refetchProducts();
+        if (editingProduct) {
+          refetchProductDetails();
+        }
+      } catch (error) {
+        console.error("Erro ao desassociar opção:", error);
+        alert("Erro ao remover opção do produto");
+      }
+    }
+  };
+
+  const handleOptionsSuccess = () => {
+    // O RTK Query já invalida o cache automaticamente
+    // Mas vamos fazer um refetch manual para garantir
+    console.log("Opção criada/editada com sucesso - fazendo refetch dos dados");
+
+    // Forçar refetch de todos os dados
+    refetchProducts();
+
+    if (editingProduct) {
+      console.log(
+        "Fazendo refetch dos detalhes do produto:",
+        editingProduct.id
+      );
+
+      // Aguardar um pouco e fazer refetch novamente para garantir
+      setTimeout(() => {
+        refetchProductDetails();
+      }, 100);
+    }
+  };
+
+  // Handlers para o modal de edição de valores
+  const handleEditValue = (optionId: number, value: OptionValue) => {
+    setEditingValue({ optionId, value });
+    setIsValueEditModalOpen(true);
+  };
+
+  const handleCloseValueEditModal = () => {
+    setIsValueEditModalOpen(false);
+    setEditingValue(null);
+  };
+
+  const handleValueEditSuccess = () => {
+    // O RTK Query já invalida o cache automaticamente
+    // Mas vamos fazer um refetch manual para garantir
+    console.log("Valor editado com sucesso - fazendo refetch dos dados");
+
+    // Forçar refetch de todos os dados
+    refetchProducts();
+
+    if (editingProduct) {
+      console.log(
+        "Fazendo refetch dos detalhes do produto:",
+        editingProduct.id
+      );
+
+      // Aguardar um pouco e fazer refetch novamente para garantir
+      setTimeout(() => {
+        refetchProductDetails();
+      }, 100);
+    }
+  };
+
+  // Handlers para o modal de edição de opção principal
+  const handleCloseOptionEditModal = () => {
+    setIsOptionEditModalOpen(false);
+    setEditingOptionMain(null);
+  };
+
+  const handleOptionEditSuccess = () => {
+    // O RTK Query já invalida o cache automaticamente
+    // Mas vamos fazer um refetch manual para garantir
+    console.log(
+      "Opção principal editada com sucesso - fazendo refetch dos dados"
+    );
+
+    // Forçar refetch de todos os dados
+    refetchProducts();
+
+    if (editingProduct) {
+      console.log(
+        "Fazendo refetch dos detalhes do produto:",
+        editingProduct.id
+      );
+
+      // Aguardar um pouco e fazer refetch novamente para garantir
+      setTimeout(() => {
+        refetchProductDetails();
+      }, 100);
     }
   };
 
@@ -503,6 +665,68 @@ export default function Products() {
                   </S.ImagePreview>
                 </div>
 
+                {/* Seção de Opções do Produto - apenas quando estiver editando */}
+                {editingProduct && (
+                  <div>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        marginBottom: "16px",
+                      }}
+                    >
+                      <h4 style={{ margin: 0 }}>Opções do Produto</h4>
+                      <button
+                        type="button"
+                        onClick={() => handleOpenOptionsModal()}
+                        style={{
+                          backgroundColor: "#EA1D2C",
+                          color: "white",
+                          border: "none",
+                          padding: "8px 16px",
+                          borderRadius: "4px",
+                          cursor: "pointer",
+                          fontSize: "0.9rem",
+                          fontWeight: 500,
+                        }}
+                      >
+                        + Adicionar Opção
+                      </button>
+                    </div>
+
+                    {isLoadingProductDetails ? (
+                      <div
+                        style={{
+                          textAlign: "center",
+                          padding: "20px",
+                          color: "#666",
+                        }}
+                      >
+                        Carregando opções do produto...
+                      </div>
+                    ) : productDetails ? (
+                      <ProductOptions
+                        productId={editingProduct.id}
+                        options={productDetails.options || []}
+                        onEditOption={handleEditOption}
+                        onDeleteOption={handleDetachOption}
+                        onEditValue={handleEditValue}
+                      />
+                    ) : (
+                      <div
+                        style={{
+                          textAlign: "center",
+                          padding: "20px",
+                          color: "#666",
+                        }}
+                      >
+                        Erro ao carregar opções do produto
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 {error && <S.ErrorMessage>{error}</S.ErrorMessage>}
 
                 <S.ModalButtons>
@@ -533,6 +757,35 @@ export default function Products() {
             )}
           </S.ModalContent>
         </S.Modal>
+      )}
+
+      {/* Modal de Opções */}
+      <ProductOptionsModal
+        isOpen={isOptionsModalOpen}
+        onClose={handleCloseOptionsModal}
+        productId={editingProduct?.id || 0}
+        onSuccess={handleOptionsSuccess}
+      />
+
+      {/* Modal de Edição de Valores */}
+      {editingValue && (
+        <ValueEditModal
+          isOpen={isValueEditModalOpen}
+          onClose={handleCloseValueEditModal}
+          optionId={editingValue.optionId}
+          value={editingValue.value}
+          onSuccess={handleValueEditSuccess}
+        />
+      )}
+
+      {/* Modal de Edição de Opção Principal */}
+      {editingOptionMain && (
+        <OptionEditModal
+          isOpen={isOptionEditModalOpen}
+          onClose={handleCloseOptionEditModal}
+          option={editingOptionMain}
+          onSuccess={handleOptionEditSuccess}
+        />
       )}
     </S.Container>
   );

@@ -22,6 +22,33 @@ export type OrderItemProduct = {
   note: string;
 };
 
+export type OrderItemOption = {
+  id: number;
+  order_item_id: number;
+  option_id: number;
+  option_value_id: number;
+  price_increment: string;
+  created_at: string;
+  updated_at: string;
+  option: {
+    id: number;
+    name: string;
+    type: string;
+    required: boolean;
+    created_at: string;
+    updated_at: string;
+  };
+  option_value: {
+    id: number;
+    option_id: number;
+    name: string;
+    price_increment: string;
+    default_option: boolean;
+    created_at: string;
+    updated_at: string;
+  };
+};
+
 export type OrderItem = {
   id: number;
   order_id: number;
@@ -34,6 +61,7 @@ export type OrderItem = {
   updated_at: string;
   product: OrderItemProduct;
   note: string;
+  order_options: OrderItemOption[];
 };
 
 export type Order = {

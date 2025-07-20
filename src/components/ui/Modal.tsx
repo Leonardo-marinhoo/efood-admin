@@ -21,8 +21,21 @@ const Overlay = styled.div`
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: 2000;
   padding: 16px;
+  overflow-y: auto;
+
+  @media (max-width: 600px) {
+    padding: 12px;
+  }
+
+  @media (max-width: 480px) {
+    padding: 8px;
+  }
+
+  @media (max-width: 360px) {
+    padding: 4px;
+  }
 `;
 
 const ModalBox = styled.div<{ width?: string; fullscreen?: boolean }>`
@@ -36,13 +49,35 @@ const ModalBox = styled.div<{ width?: string; fullscreen?: boolean }>`
   min-width: ${({ fullscreen }) => (fullscreen ? "100vw" : "320px")};
   max-width: ${({ fullscreen }) => (fullscreen ? "100vw" : "600px")};
   width: 100%;
+  max-height: 90vh;
   height: ${({ fullscreen }) => (fullscreen ? "100vh" : "auto")};
   position: relative;
   display: flex;
   flex-direction: column;
+  overflow-y: auto;
+
   @media (max-width: 700px) {
     max-width: ${({ fullscreen }) => (fullscreen ? "100vw" : "98vw")};
+    max-height: 85vh;
     padding: ${({ fullscreen }) => (fullscreen ? "0" : "24px 16px")};
+  }
+
+  @media (max-width: 600px) {
+    max-width: ${({ fullscreen }) => (fullscreen ? "100vw" : "95vw")};
+    max-height: 80vh;
+    padding: ${({ fullscreen }) => (fullscreen ? "0" : "20px 12px")};
+  }
+
+  @media (max-width: 480px) {
+    max-width: ${({ fullscreen }) => (fullscreen ? "100vw" : "98vw")};
+    max-height: 75vh;
+    padding: ${({ fullscreen }) => (fullscreen ? "0" : "16px 8px")};
+  }
+
+  @media (max-width: 360px) {
+    max-width: ${({ fullscreen }) => (fullscreen ? "100vw" : "100vw")};
+    max-height: 70vh;
+    padding: ${({ fullscreen }) => (fullscreen ? "0" : "12px 6px")};
   }
 `;
 
@@ -56,8 +91,39 @@ const CloseButton = styled.button`
   color: #999;
   cursor: pointer;
   transition: color 0.2s ease;
+  padding: 4px;
+  min-width: 32px;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
   &:hover {
     color: #ea1d2c;
+  }
+
+  @media (max-width: 600px) {
+    top: 20px;
+    right: 20px;
+    font-size: 1.8rem;
+    min-width: 28px;
+    min-height: 28px;
+  }
+
+  @media (max-width: 480px) {
+    top: 16px;
+    right: 16px;
+    font-size: 1.6rem;
+    min-width: 24px;
+    min-height: 24px;
+  }
+
+  @media (max-width: 360px) {
+    top: 12px;
+    right: 12px;
+    font-size: 1.4rem;
+    min-width: 20px;
+    min-height: 20px;
   }
 `;
 
@@ -67,6 +133,23 @@ const Title = styled.h2`
   font-weight: 700;
   color: #ea1d2c;
   text-align: center;
+  word-wrap: break-word;
+  line-height: 1.2;
+
+  @media (max-width: 600px) {
+    font-size: 1.3rem;
+    margin: 0 0 20px 0;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 1.2rem;
+    margin: 0 0 16px 0;
+  }
+
+  @media (max-width: 360px) {
+    font-size: 1.1rem;
+    margin: 0 0 12px 0;
+  }
 `;
 
 export const Modal: React.FC<ModalProps> = ({

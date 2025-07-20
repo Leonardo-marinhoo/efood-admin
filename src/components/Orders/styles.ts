@@ -85,21 +85,96 @@ const OrderItems = styled.ul`
 export const OrderItem = styled.li`
   display: flex;
   width: 100%;
-  height: fit-content;
+  min-height: fit-content;
   border: 1px solid ${theme.colors.border};
   padding: 0.5rem;
+  border-radius: ${theme.borderRadius.sm};
+  background: ${theme.colors.surface};
+  margin-bottom: 0.5rem;
+
+  @media (max-width: 600px) {
+    padding: 0.4rem;
+    margin-bottom: 0.4rem;
+  }
 `;
+
 export const ItemThumbnail = styled.img`
   height: 40px;
   width: 40px;
   border-radius: ${theme.borderRadius.sm};
+  object-fit: cover;
+  flex-shrink: 0;
+
+  @media (max-width: 600px) {
+    height: 35px;
+    width: 35px;
+  }
 `;
+
 export const ItemDetails = styled.div`
   display: flex;
   width: 100%;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: 0.25rem;
   margin-left: 0.5rem;
+  min-width: 0;
+
+  @media (max-width: 600px) {
+    margin-left: 0.4rem;
+    gap: 0.2rem;
+  }
+`;
+
+export const ItemOptions = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: ${theme.colors.textSecondary};
+
+  @media (max-width: 600px) {
+    gap: 2px;
+    margin-top: 4px;
+    font-size: 0.7rem;
+  }
+`;
+
+export const ItemOption = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 3px 8px;
+  background: white;
+  border-radius: 6px;
+  border: 1px solid ${theme.colors.border};
+  font-size: 0.7rem;
+  line-height: 1.2;
+  min-height: 20px;
+
+  @media (max-width: 600px) {
+    padding: 2px 6px;
+    gap: 4px;
+    font-size: 0.65rem;
+    min-height: 18px;
+  }
+`;
+
+export const OptionPrice = styled.span<{ increment: number }>`
+  color: ${({ increment }) =>
+    increment > 0
+      ? theme.colors.success
+      : increment < 0
+      ? theme.colors.error
+      : theme.colors.textSecondary};
+  font-weight: 600;
+  font-size: 0.65rem;
+  white-space: nowrap;
+
+  @media (max-width: 600px) {
+    font-size: 0.6rem;
+  }
 `;
 
 const StatusSelect = styled.select`

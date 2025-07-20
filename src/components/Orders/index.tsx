@@ -199,7 +199,41 @@ export default function Orders() {
                             {item.quantity}x{" "}
                             <strong>{item.product.name}</strong>
                           </span>
-                          <span>{item.note}</span>
+                          {item.note && <span>{item.note}</span>}
+                          {item.order_options &&
+                            item.order_options.length > 0 && (
+                              <S.ItemOptions>
+                                {item.order_options.map(
+                                  (orderOption, index) => (
+                                    <S.ItemOption key={index}>
+                                      <span>
+                                        • {orderOption.option.name}:{" "}
+                                        {orderOption.option_value.name}
+                                      </span>
+                                      <S.OptionPrice
+                                        increment={Number(
+                                          orderOption.price_increment
+                                        )}
+                                      >
+                                        {Number(orderOption.price_increment) > 0
+                                          ? `+R$ ${Number(
+                                              orderOption.price_increment
+                                            ).toFixed(2)}`
+                                          : Number(
+                                              orderOption.price_increment
+                                            ) < 0
+                                          ? `-R$ ${Math.abs(
+                                              Number(
+                                                orderOption.price_increment
+                                              )
+                                            ).toFixed(2)}`
+                                          : "Grátis"}
+                                      </S.OptionPrice>
+                                    </S.ItemOption>
+                                  )
+                                )}
+                              </S.ItemOptions>
+                            )}
                         </S.ItemDetails>
                       </S.OrderItem>
                     ))}

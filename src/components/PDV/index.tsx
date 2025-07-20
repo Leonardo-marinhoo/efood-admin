@@ -67,42 +67,53 @@ const CategoriesNav = S.CategoriesNav;
 const CartItemThumbnail = S.CartItemThumbnail;
 
 const ModalProductImage = styled.img`
-  width: 220px;
-  height: 140px;
+  width: 200px;
+  height: 120px;
   object-fit: cover;
   border-radius: ${theme.borderRadius.lg};
-  margin-bottom: ${theme.spacing.lg};
+  margin-bottom: ${theme.spacing.md};
   background: ${theme.colors.background};
   box-shadow: ${theme.shadows.sm};
 
   @media (max-width: ${theme.breakpoints.md}) {
-    width: 180px;
-    height: 120px;
+    width: 160px;
+    height: 100px;
+    margin-bottom: ${theme.spacing.sm};
   }
 
   @media (max-width: ${theme.breakpoints.sm}) {
     width: 100%;
-    height: 120px;
-  }
-
-  @media (max-width: 480px) {
+    max-width: 180px;
     height: 100px;
-  }
-`;
-
-const ModalDescription = styled.div`
-  margin-bottom: ${theme.spacing.md};
-  color: ${theme.colors.textSecondary};
-  text-align: center;
-  font-size: ${theme.typography.fontSize.md};
-
-  @media (max-width: ${theme.breakpoints.sm}) {
-    font-size: ${theme.typography.fontSize.sm};
     margin-bottom: ${theme.spacing.sm};
   }
 
   @media (max-width: 480px) {
-    font-size: ${theme.typography.fontSize.xs};
+    max-width: 140px;
+    height: 80px;
+    margin-bottom: ${theme.spacing.xs};
+  }
+`;
+
+const ModalDescription = styled.div`
+  margin-bottom: ${theme.spacing.sm};
+  color: ${theme.colors.textSecondary};
+  text-align: center;
+  font-size: ${theme.typography.fontSize.sm};
+  line-height: 1.3;
+  max-width: 100%;
+  word-wrap: break-word;
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    font-size: 0.85rem;
+    margin-bottom: ${theme.spacing.xs};
+    line-height: 1.2;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 0.8rem;
+    margin-bottom: 8px;
+    line-height: 1.2;
   }
 `;
 
@@ -115,16 +126,20 @@ const ModalTextarea = styled.textarea`
   margin-bottom: ${theme.spacing.md};
   font-size: ${theme.typography.fontSize.md};
   resize: vertical;
+  font-family: inherit;
 
   @media (max-width: ${theme.breakpoints.sm}) {
-    min-height: 80px;
-    padding: ${theme.spacing.md};
+    min-height: 60px;
+    padding: ${theme.spacing.sm};
     font-size: ${theme.typography.fontSize.sm};
+    margin-bottom: ${theme.spacing.sm};
   }
 
   @media (max-width: 480px) {
-    min-height: 70px;
-    padding: ${theme.spacing.sm};
+    min-height: 50px;
+    padding: 8px;
+    font-size: 0.85rem;
+    margin-bottom: ${theme.spacing.xs};
   }
 `;
 
@@ -133,15 +148,16 @@ const QuantityRow = styled.div`
   align-items: center;
   justify-content: center;
   gap: ${theme.spacing.md};
-  margin-bottom: ${theme.spacing.md};
+  margin-bottom: ${theme.spacing.sm};
 
   @media (max-width: ${theme.breakpoints.sm}) {
     gap: ${theme.spacing.sm};
-    margin-bottom: ${theme.spacing.sm};
+    margin-bottom: ${theme.spacing.xs};
   }
 
   @media (max-width: 480px) {
     gap: ${theme.spacing.xs};
+    margin-bottom: 8px;
   }
 `;
 
@@ -150,6 +166,7 @@ const QuantityValue = styled.span`
   font-weight: 600;
   min-width: 32px;
   text-align: center;
+  user-select: none;
 
   @media (max-width: ${theme.breakpoints.sm}) {
     font-size: 1.1rem;
@@ -173,22 +190,225 @@ const AddToCartButton = styled.button`
   cursor: pointer;
   width: 100%;
   margin-top: ${theme.spacing.md};
+  margin-bottom: ${theme.spacing.sm};
   transition: background ${theme.transitions.default};
+  min-height: 48px;
 
   &:hover {
     background: ${theme.colors.primaryDark};
   }
 
+  &:active {
+    transform: translateY(1px);
+  }
+
   @media (max-width: ${theme.breakpoints.sm}) {
-    padding: ${theme.spacing.md};
+    padding: ${theme.spacing.sm} 0;
     font-size: 1rem;
-    min-height: 48px;
+    min-height: 44px;
+    margin-top: ${theme.spacing.sm};
+    margin-bottom: ${theme.spacing.xs};
   }
 
   @media (max-width: 480px) {
-    padding: ${theme.spacing.sm};
+    padding: 12px 0;
     font-size: 0.95rem;
-    min-height: 44px;
+    min-height: 40px;
+    margin-top: ${theme.spacing.xs};
+    margin-bottom: 8px;
+  }
+`;
+
+const OptionsContainer = styled.div`
+  width: 100%;
+  margin-bottom: ${theme.spacing.md};
+  max-height: 40vh;
+  overflow-y: auto;
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    margin-bottom: ${theme.spacing.sm};
+    max-height: 35vh;
+  }
+
+  @media (max-width: 480px) {
+    margin-bottom: ${theme.spacing.xs};
+    max-height: 30vh;
+  }
+`;
+
+const OptionGroup = styled.div`
+  margin-bottom: ${theme.spacing.md};
+  padding: ${theme.spacing.sm};
+  border: 1px solid ${theme.colors.border};
+  border-radius: ${theme.borderRadius.md};
+  background: ${theme.colors.background};
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    margin-bottom: ${theme.spacing.sm};
+    padding: ${theme.spacing.xs};
+  }
+
+  @media (max-width: 480px) {
+    margin-bottom: ${theme.spacing.xs};
+    padding: ${theme.spacing.xs};
+  }
+`;
+
+const OptionTitle = styled.div`
+  font-weight: 600;
+  margin-bottom: ${theme.spacing.sm};
+  color: ${theme.colors.text};
+  font-size: 0.9rem;
+
+  .required {
+    color: ${theme.colors.error};
+    margin-left: ${theme.spacing.xs};
+  }
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    font-size: 0.85rem;
+    margin-bottom: ${theme.spacing.xs};
+  }
+
+  @media (max-width: 480px) {
+    font-size: 0.8rem;
+  }
+`;
+
+const OptionValues = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${theme.spacing.xs};
+
+  @media (max-width: 480px) {
+    gap: 2px;
+  }
+`;
+
+const OptionValue = styled.label<{ isSelected: boolean }>`
+  display: flex;
+  align-items: center;
+  gap: ${theme.spacing.sm};
+  padding: ${theme.spacing.sm};
+  border-radius: ${theme.borderRadius.sm};
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: ${(props) =>
+    props.isSelected ? theme.colors.primary : "transparent"};
+  color: ${(props) => (props.isSelected ? "#fff" : theme.colors.text)};
+  border: 1px solid
+    ${(props) =>
+      props.isSelected ? theme.colors.primary : theme.colors.border};
+
+  &:hover {
+    background: ${(props) =>
+      props.isSelected ? theme.colors.primaryDark : theme.colors.background};
+  }
+
+  input {
+    margin: 0;
+    min-width: 16px;
+    min-height: 16px;
+
+    @media (max-width: 480px) {
+      min-width: 14px;
+      min-height: 14px;
+    }
+  }
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: ${theme.spacing.xs};
+    gap: ${theme.spacing.xs};
+  }
+
+  @media (max-width: 480px) {
+    padding: 8px;
+    gap: 6px;
+  }
+`;
+
+const OptionValueInfo = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex: 1;
+  min-width: 0; // Para permitir que o texto seja cortado
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+  }
+`;
+
+const OptionValueName = styled.span`
+  font-size: 0.9rem;
+  word-break: break-word;
+  flex: 1;
+  min-width: 0;
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    font-size: 0.85rem;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 0.8rem;
+    line-height: 1.2;
+  }
+`;
+
+const OptionValuePrice = styled.span`
+  font-size: 0.8rem;
+  color: ${(props) => props.color || theme.colors.textSecondary};
+  white-space: nowrap;
+  margin-left: ${theme.spacing.xs};
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    font-size: 0.75rem;
+  }
+
+  @media (max-width: 480px) {
+    font-size: 0.7rem;
+    margin-left: 0;
+  }
+`;
+
+const OptionErrorMessage = styled.div`
+  color: ${theme.colors.error};
+  font-size: 0.8rem;
+  margin-bottom: ${theme.spacing.sm};
+  text-align: center;
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    font-size: 0.75rem;
+    margin-bottom: ${theme.spacing.xs};
+  }
+
+  @media (max-width: 480px) {
+    font-size: 0.7rem;
+  }
+`;
+
+const ModalContentContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  padding: 0 ${theme.spacing.sm};
+  min-height: 100%;
+  justify-content: flex-start;
+
+  @media (max-width: ${theme.breakpoints.sm}) {
+    padding: 0 ${theme.spacing.xs};
+  }
+
+  @media (max-width: 480px) {
+    padding: 0 4px;
+  }
+
+  @media (max-width: 360px) {
+    padding: 0 2px;
   }
 `;
 
@@ -361,6 +581,13 @@ type CartItem = {
   price: number;
   note?: string;
   thumbnail: string;
+  options?: Array<{
+    option_id: number;
+    option_value_id: number;
+    option_name?: string;
+    value_name?: string;
+    price_increment?: number;
+  }>;
 };
 
 type PDVMode = "selection" | "new-session" | "existing-session" | "cart";
@@ -397,6 +624,10 @@ export default function PDV() {
   const [modalProduct, setModalProduct] = useState<Product | null>(null);
   const [productNote, setProductNote] = useState("");
   const [modalQuantity, setModalQuantity] = useState(1);
+  const [selectedOptions, setSelectedOptions] = useState<
+    Record<number, number[]>
+  >({});
+  const [optionErrors, setOptionErrors] = useState<string[]>([]);
   const [pdvMode, setPdvMode] = useState<PDVMode>("selection");
   const [selectedSession, setSelectedSession] = useState<TableSession | null>(
     null
@@ -407,10 +638,27 @@ export default function PDV() {
     notes: "",
   });
 
-  const handleUpdateQuantity = (productId: number, change: number) => {
+  const handleUpdateQuantity = (
+    productId: number,
+    change: number,
+    options?: Array<{ option_id: number; option_value_id: number }>
+  ) => {
     setCart((prevCart) => {
       const updatedCart = prevCart.map((item) => {
         if (item.product_id === productId) {
+          // Se options foi fornecido, verificar se é o mesmo item (mesmas opções)
+          if (options) {
+            const itemOptions =
+              item.options?.map((opt) => ({
+                option_id: opt.option_id,
+                option_value_id: opt.option_value_id,
+              })) || [];
+            const optionsMatch =
+              JSON.stringify(itemOptions.sort()) ===
+              JSON.stringify(options.sort());
+            if (!optionsMatch) return item;
+          }
+
           const newQuantity = item.quantity + change;
           return newQuantity > 0 ? { ...item, quantity: newQuantity } : item;
         }
@@ -430,7 +678,19 @@ export default function PDV() {
   };
 
   const calculateTotal = () => {
-    return cart.reduce((total, item) => total + item.price * item.quantity, 0);
+    return cart.reduce((total, item) => {
+      let itemTotal = item.price * item.quantity;
+
+      // Adicionar preços das opções
+      if (item.options && item.options.length > 0) {
+        const optionsTotal = item.options.reduce((optTotal, opt) => {
+          return optTotal + (opt.price_increment || 0);
+        }, 0);
+        itemTotal += optionsTotal * item.quantity;
+      }
+
+      return total + itemTotal;
+    }, 0);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -450,6 +710,11 @@ export default function PDV() {
           product_id: item.product_id,
           quantity: item.quantity,
           note: item.note || "",
+          options:
+            item.options?.map((opt) => ({
+              option_id: opt.option_id,
+              option_value_id: opt.option_value_id,
+            })) || [],
         })),
       };
 
@@ -462,13 +727,49 @@ export default function PDV() {
               ...createdOrder,
               total_amount: calculateTotal().toFixed(2),
               payment_method: "",
-              items: cart.map((cartItem) => ({
-                quantity: cartItem.quantity,
-                note: cartItem.note,
-                product: {
-                  name: cartItem.name,
-                },
-              })),
+              items: cart.map((cartItem) => {
+                // Preparar observações combinando note e opções
+                let observacoes = [];
+
+                // Adicionar note do item se existir
+                if (cartItem.note) {
+                  observacoes.push(cartItem.note);
+                }
+
+                // Adicionar opções se existirem
+                if (cartItem.options && cartItem.options.length > 0) {
+                  const opcoesTexto = cartItem.options.map((option) => {
+                    const opcaoNome = option.option_name || "";
+                    const valorNome = option.value_name || "";
+                    const preco = Number(option.price_increment || 0);
+
+                    let opcaoCompleta = `${opcaoNome}: ${valorNome}`;
+
+                    if (preco > 0) {
+                      opcaoCompleta += ` (+R$ ${preco.toFixed(2)})`;
+                    } else if (preco < 0) {
+                      opcaoCompleta += ` (-R$ ${Math.abs(preco).toFixed(2)})`;
+                    } else {
+                      opcaoCompleta += ` (Grátis)`;
+                    }
+
+                    return opcaoCompleta;
+                  });
+
+                  observacoes.push(...opcoesTexto);
+                }
+
+                return {
+                  quantity: cartItem.quantity,
+                  note:
+                    observacoes.length > 0
+                      ? observacoes.join(" | ")
+                      : undefined,
+                  product: {
+                    name: cartItem.name,
+                  },
+                };
+              }),
               table_session: {
                 table: formData.table,
               },
@@ -575,38 +876,127 @@ export default function PDV() {
     setModalProduct(product);
     setProductNote("");
     setModalQuantity(1);
+    setOptionErrors([]);
+
+    // Inicializar opções com valores padrão
+    const initialOptions: Record<number, number[]> = {};
+    if (product.options) {
+      product.options.forEach((option) => {
+        const defaultValues = option.values.filter(
+          (value) => value.default_option
+        );
+        if (defaultValues.length > 0) {
+          initialOptions[option.id!] = defaultValues.map((v) => v.id!);
+        } else {
+          initialOptions[option.id!] = [];
+        }
+      });
+    }
+    setSelectedOptions(initialOptions);
+  };
+
+  const handleOptionChange = (
+    optionId: number,
+    valueId: number,
+    isMultiple: boolean
+  ) => {
+    setSelectedOptions((prev) => {
+      const currentValues = prev[optionId] || [];
+
+      if (isMultiple) {
+        // Múltipla escolha: toggle do valor
+        const newValues = currentValues.includes(valueId)
+          ? currentValues.filter((id) => id !== valueId)
+          : [...currentValues, valueId];
+        return { ...prev, [optionId]: newValues };
+      } else {
+        // Única escolha: substitui o valor
+        return { ...prev, [optionId]: [valueId] };
+      }
+    });
+  };
+
+  const validateOptions = (): boolean => {
+    if (!modalProduct?.options) return true;
+
+    const errors: string[] = [];
+
+    modalProduct.options.forEach((option) => {
+      const selectedValues = selectedOptions[option.id!] || [];
+
+      if (option.required && selectedValues.length === 0) {
+        errors.push(`"${option.name}" é obrigatório`);
+      }
+    });
+
+    setOptionErrors(errors);
+    return errors.length === 0;
   };
 
   const handleAddToCartWithNote = () => {
-    if (modalProduct) {
-      setCart((prevCart) => {
-        const existingItem = prevCart.find(
-          (item) =>
-            item.product_id === modalProduct.id && item.note === productNote
-        );
-        if (existingItem) {
-          return prevCart.map((item) =>
-            item.product_id === modalProduct.id && item.note === productNote
-              ? { ...item, quantity: item.quantity + modalQuantity }
-              : item
-          );
-        }
-        return [
-          ...prevCart,
-          {
-            product_id: modalProduct.id,
-            quantity: modalQuantity,
-            name: modalProduct.name,
-            price: Number(modalProduct.price),
-            note: productNote,
-            thumbnail: modalProduct.thumbnail,
-          },
-        ];
-      });
-      setModalProduct(null);
-      setProductNote("");
-      setModalQuantity(1);
+    if (!modalProduct) return;
+
+    // Validar opções obrigatórias
+    if (!validateOptions()) {
+      return;
     }
+
+    // Converter opções para o formato da API
+    const optionsArray = Object.entries(selectedOptions)
+      .map(([optionId, valueIds]) =>
+        valueIds.map((valueId) => {
+          const option = modalProduct.options?.find(
+            (o) => o.id === parseInt(optionId)
+          );
+          const value = option?.values.find((v) => v.id === valueId);
+          return {
+            option_id: parseInt(optionId),
+            option_value_id: valueId,
+            option_name: option?.name,
+            value_name: value?.name,
+            price_increment: Number(value?.price_increment) || 0,
+          };
+        })
+      )
+      .flat();
+
+    setCart((prevCart) => {
+      const existingItem = prevCart.find(
+        (item) =>
+          item.product_id === modalProduct.id &&
+          item.note === productNote &&
+          JSON.stringify(item.options || []) === JSON.stringify(optionsArray)
+      );
+
+      if (existingItem) {
+        return prevCart.map((item) =>
+          item.product_id === modalProduct.id &&
+          item.note === productNote &&
+          JSON.stringify(item.options || []) === JSON.stringify(optionsArray)
+            ? { ...item, quantity: item.quantity + modalQuantity }
+            : item
+        );
+      }
+
+      return [
+        ...prevCart,
+        {
+          product_id: modalProduct.id,
+          quantity: modalQuantity,
+          name: modalProduct.name,
+          price: Number(modalProduct.price),
+          note: productNote,
+          thumbnail: modalProduct.thumbnail,
+          options: optionsArray,
+        },
+      ];
+    });
+
+    setModalProduct(null);
+    setProductNote("");
+    setModalQuantity(1);
+    setSelectedOptions({});
+    setOptionErrors([]);
   };
 
   useEffect(() => {
@@ -804,6 +1194,28 @@ export default function PDV() {
                             {item.note}
                           </div>
                         )}
+                        {item.options && item.options.length > 0 && (
+                          <div
+                            style={{
+                              fontSize: "0.8rem",
+                              color: "#666",
+                              margin: "2px 0 0 0",
+                            }}
+                          >
+                            {item.options.map((opt, index) => (
+                              <div key={index} style={{ marginLeft: "8px" }}>
+                                • {opt.option_name}: {opt.value_name}
+                                {opt.price_increment &&
+                                  opt.price_increment > 0 && (
+                                    <span style={{ color: "#28a745" }}>
+                                      {" "}
+                                      (+R$ {opt.price_increment.toFixed(2)})
+                                    </span>
+                                  )}
+                              </div>
+                            ))}
+                          </div>
+                        )}
                         <CartItemPrice>
                           R$ {item.price.toFixed(2)}
                         </CartItemPrice>
@@ -811,7 +1223,14 @@ export default function PDV() {
                       <CartItemQuantity>
                         <QuantityButton
                           onClick={() =>
-                            handleUpdateQuantity(item.product_id, -1)
+                            handleUpdateQuantity(
+                              item.product_id,
+                              -1,
+                              item.options?.map((opt) => ({
+                                option_id: opt.option_id,
+                                option_value_id: opt.option_value_id,
+                              }))
+                            )
                           }
                         >
                           -
@@ -819,7 +1238,14 @@ export default function PDV() {
                         <span>{item.quantity}</span>
                         <QuantityButton
                           onClick={() =>
-                            handleUpdateQuantity(item.product_id, 1)
+                            handleUpdateQuantity(
+                              item.product_id,
+                              1,
+                              item.options?.map((opt) => ({
+                                option_id: opt.option_id,
+                                option_value_id: opt.option_value_id,
+                              }))
+                            )
                           }
                         >
                           +
@@ -904,14 +1330,7 @@ export default function PDV() {
         width="520px"
       >
         {modalProduct && (
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              width: "100%",
-            }}
-          >
+          <ModalContentContainer>
             <ModalProductImage
               src={modalProduct.thumbnail}
               alt={modalProduct.name}
@@ -928,6 +1347,78 @@ export default function PDV() {
                 +
               </QuantityButton>
             </QuantityRow>
+            {modalProduct.options && modalProduct.options.length > 0 && (
+              <OptionsContainer>
+                {modalProduct.options.map((option) => (
+                  <OptionGroup key={option.id}>
+                    <OptionTitle>
+                      {option.name}
+                      {option.required && <span className="required">*</span>}
+                    </OptionTitle>
+                    <OptionValues>
+                      {option.values.map((value) => {
+                        const isSelected = (
+                          selectedOptions[option.id!] || []
+                        ).includes(value.id!);
+                        const priceIncrement = Number(value.price_increment);
+
+                        return (
+                          <OptionValue
+                            key={value.id}
+                            isSelected={isSelected}
+                            onClick={() =>
+                              handleOptionChange(
+                                option.id!,
+                                value.id!,
+                                option.type === "multiple"
+                              )
+                            }
+                          >
+                            <input
+                              type={
+                                option.type === "multiple"
+                                  ? "checkbox"
+                                  : "radio"
+                              }
+                              name={`option-${option.id}`}
+                              checked={isSelected}
+                              onChange={() => {}} // Handled by onClick
+                            />
+                            <OptionValueInfo>
+                              <OptionValueName>{value.name}</OptionValueName>
+                              <OptionValuePrice
+                                color={
+                                  priceIncrement > 0
+                                    ? "#28a745"
+                                    : priceIncrement < 0
+                                    ? "#dc3545"
+                                    : undefined
+                                }
+                              >
+                                {priceIncrement > 0
+                                  ? `+R$ ${priceIncrement.toFixed(2)}`
+                                  : priceIncrement < 0
+                                  ? `-R$ ${Math.abs(priceIncrement).toFixed(2)}`
+                                  : "Grátis"}
+                              </OptionValuePrice>
+                            </OptionValueInfo>
+                          </OptionValue>
+                        );
+                      })}
+                    </OptionValues>
+                  </OptionGroup>
+                ))}
+              </OptionsContainer>
+            )}
+
+            {optionErrors.length > 0 && (
+              <OptionErrorMessage>
+                {optionErrors.map((error, index) => (
+                  <div key={index}>{error}</div>
+                ))}
+              </OptionErrorMessage>
+            )}
+
             <ModalTextarea
               placeholder="Observações para o pedido (ex: sem cebola, ao ponto, etc)"
               value={productNote}
@@ -936,7 +1427,7 @@ export default function PDV() {
             <AddToCartButton onClick={handleAddToCartWithNote}>
               Adicionar ao Carrinho
             </AddToCartButton>
-          </div>
+          </ModalContentContainer>
         )}
       </Modal>
     </Container>
