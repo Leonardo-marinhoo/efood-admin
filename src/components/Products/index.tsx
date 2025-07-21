@@ -23,6 +23,8 @@ import type {
   ProductOption,
   OptionValue,
 } from "../../services/api/productOptionsApi";
+import ProductAddons from "../ProductAddons";
+import ProductAddonCreateModal from "../ProductAddons/ProductAddonCreateModal";
 
 export default function Products() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -417,6 +419,9 @@ export default function Products() {
     }
   };
 
+  const [isAddonModalOpen, setIsAddonModalOpen] = useState(false);
+  const [addonRefetchKey, setAddonRefetchKey] = useState(0);
+
   if (isLoadingProducts || isLoadingCategories) {
     return <div>Carregando...</div>;
   }
@@ -662,64 +667,75 @@ export default function Products() {
 
                 {/* Seção de Opções do Produto - apenas quando estiver editando */}
                 {editingProduct && (
-                  <div>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginBottom: "16px",
-                      }}
-                    >
-                      <h4 style={{ margin: 0 }}>Opções do Produto</h4>
-                      <button
-                        type="button"
-                        onClick={() => handleOpenOptionsModal()}
+                  <>
+                    <div>
+                      <div
                         style={{
-                          backgroundColor: "#EA1D2C",
-                          color: "white",
-                          border: "none",
-                          padding: "8px 16px",
-                          borderRadius: "4px",
-                          cursor: "pointer",
-                          fontSize: "0.9rem",
-                          fontWeight: 500,
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          marginBottom: "16px",
                         }}
                       >
-                        + Adicionar Opção
-                      </button>
+                        <h4 style={{ margin: 0 }}>Opções do Produto</h4>
+                        <button
+                          type="button"
+                          onClick={() => handleOpenOptionsModal()}
+                          style={{
+                            backgroundColor: "#EA1D2C",
+                            color: "white",
+                            border: "none",
+                            padding: "8px 16px",
+                            borderRadius: "4px",
+                            cursor: "pointer",
+                            fontSize: "0.9rem",
+                            fontWeight: 500,
+                          }}
+                        >
+                          + Adicionar Opção
+                        </button>
+                      </div>
+
+                      {isLoadingProductDetails ? (
+                        <div
+                          style={{
+                            textAlign: "center",
+                            padding: "20px",
+                            color: "#666",
+                          }}
+                        >
+                          Carregando opções do produto...
+                        </div>
+                      ) : productDetails ? (
+                        <ProductOptions
+                          productId={editingProduct.id}
+                          options={productDetails.options || []}
+                          onEditOption={handleEditOption}
+                          onDeleteOption={handleDetachOption}
+                          onEditValue={handleEditValue}
+                        />
+                      ) : (
+                        <div
+                          style={{
+                            textAlign: "center",
+                            padding: "20px",
+                            color: "#666",
+                          }}
+                        >
+                          Erro ao carregar opções do produto
+                        </div>
+                      )}
                     </div>
 
-                    {isLoadingProductDetails ? (
-                      <div
-                        style={{
-                          textAlign: "center",
-                          padding: "20px",
-                          color: "#666",
-                        }}
-                      >
-                        Carregando opções do produto...
-                      </div>
-                    ) : productDetails ? (
-                      <ProductOptions
+                    {/* Seção de Addons do Produto */}
+                    <div style={{ marginTop: 32 }}>
+                      <ProductAddons
                         productId={editingProduct.id}
-                        options={productDetails.options || []}
-                        onEditOption={handleEditOption}
-                        onDeleteOption={handleDetachOption}
-                        onEditValue={handleEditValue}
+                        onAddAddonClick={() => setIsAddonModalOpen(true)}
+                        key={addonRefetchKey}
                       />
-                    ) : (
-                      <div
-                        style={{
-                          textAlign: "center",
-                          padding: "20px",
-                          color: "#666",
-                        }}
-                      >
-                        Erro ao carregar opções do produto
-                      </div>
-                    )}
-                  </div>
+                    </div>
+                  </>
                 )}
 
                 {error && <S.ErrorMessage>{error}</S.ErrorMessage>}
@@ -780,6 +796,18 @@ export default function Products() {
           onClose={handleCloseOptionEditModal}
           option={editingOptionMain}
           onSuccess={handleOptionEditSuccess}
+        />
+      )}
+
+      {/* Modal de criar addon (fora de qualquer outro modal) */}
+      {editingProduct && (
+        <ProductAddonCreateModal
+          productId={editingProduct.id}
+          isOpen={isAddonModalOpen}
+          onClose={() => {
+            setIsAddonModalOpen(false);
+            setAddonRefetchKey((k) => k + 1); // força refetch do ProductAddons
+          }}
         />
       )}
     </S.Container>

@@ -74,6 +74,34 @@ export default function ExistingOptionsSelector({
           <S.CloseButton onClick={onClose}>×</S.CloseButton>
         </S.ModalHeader>
 
+        <div
+          style={{
+            background: "#fffbe6",
+            border: "1px solid #ffe58f",
+            color: "#ad8b00",
+            borderRadius: "6px",
+            padding: "12px 16px",
+            margin: "16px 0",
+            fontSize: "0.98rem",
+            display: "flex",
+            alignItems: "center",
+            gap: "8px",
+          }}
+        >
+          <span style={{ fontSize: "1.2em" }}>⚠️</span>
+          <span>
+            Ao reaproveitar uma opção existente,{" "}
+            <b>
+              qualquer alteração no preço de um item será refletida em todos os
+              produtos
+            </b>{" "}
+            que utilizam essa opção.
+            <br />
+            Caso deseje valores diferentes para cada produto,{" "}
+            <b>crie um grupo de opção exclusivo para cada um</b>.
+          </span>
+        </div>
+
         <S.FormContainer>
           <S.FormGroup>
             <S.Label>Buscar opções</S.Label>
@@ -223,7 +251,7 @@ export default function ExistingOptionsSelector({
                           Ex:{" "}
                           {option.values
                             .slice(0, 3)
-                            .map((v) => v.name)
+                            .map((v) => `${v.name}: ${v.price_increment}`)
                             .join(", ")}
                           {option.values.length > 3 && "..."}
                         </div>
@@ -243,7 +271,7 @@ export default function ExistingOptionsSelector({
               disabled={selectedOptions.length === 0}
             >
               Adicionar {selectedOptions.length} Opção
-              {selectedOptions.length !== 1 ? "ões" : ""}
+              {selectedOptions.length > 1 ? "ões" : ""}
             </S.Button>
             <S.Button type="button" onClick={handleCancel}>
               Cancelar

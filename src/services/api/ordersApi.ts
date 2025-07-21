@@ -49,6 +49,29 @@ export type OrderItemOption = {
   };
 };
 
+export type OrderItemAddon = {
+  id: number;
+  order_item_id: number;
+  ingredient_id: number;
+  quantity: number;
+  unit_price: string;
+  extra_price: string;
+  total_price: string;
+  created_at: string;
+  updated_at: string;
+  ingredient: {
+    id: number;
+    tenant_id: number;
+    name: string;
+    unit: string;
+    unit_price: string;
+    stock_quantity: string;
+    thumbnail: string | null;
+    created_at: string;
+    updated_at: string;
+  };
+};
+
 export type OrderItem = {
   id: number;
   order_id: number;
@@ -62,6 +85,7 @@ export type OrderItem = {
   product: OrderItemProduct;
   note: string;
   order_options: OrderItemOption[];
+  order_addons?: OrderItemAddon[];
 };
 
 export type Order = {
@@ -92,6 +116,14 @@ export type CreateOrderRequest = {
     product_id: number;
     quantity: number;
     note?: string;
+    options?: Array<{
+      option_id: number;
+      option_value_id: number;
+    }>;
+    addons?: Array<{
+      product_addon_id: number;
+      quantity: number;
+    }>;
   }[];
 };
 

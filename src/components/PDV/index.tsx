@@ -574,13 +574,22 @@ const CartMode = styled.div`
   }
 `;
 
+// Definir tipo para addon no carrinho
+interface AddonCartItem {
+  product_addon_id: number;
+  quantity: number;
+  name?: string;
+  extra_price?: number | string;
+  ingredient?: Ingredient;
+}
+
 type CartItem = {
   product_id: number;
   quantity: number;
   name: string;
   price: number;
   note?: string;
-  thumbnail: string;
+  thumbnail: string | undefined;
   options?: Array<{
     option_id: number;
     option_value_id: number;
@@ -588,16 +597,80 @@ type CartItem = {
     value_name?: string;
     price_increment?: number;
   }>;
+  addons?: AddonCartItem[];
 };
 
 type PDVMode = "selection" | "new-session" | "existing-session" | "cart";
 
+// Definir tipo para ingredient dentro de addon
+interface Ingredient {
+  id: number;
+  tenant_id?: number;
+  name: string;
+  unit: string;
+  unit_price: string;
+  stock_quantity: string;
+  thumbnail?: string | null;
+  created_at?: string;
+  updated_at?: string;
+}
+// Tipo para addon do produto (não do carrinho)
+interface ProductAddon {
+  id: number;
+  product_id: number;
+  ingredient_id: number;
+  extra_price: string;
+  max_quantity?: number;
+  is_required?: boolean | number;
+  order?: number;
+  created_at?: string;
+  updated_at?: string;
+  ingredient: Ingredient;
+}
+
+// Renomear tipo Product para PDVProduct
+interface PDVProduct {
+  id: number;
+  name: string;
+  description?: string;
+  price: number | string;
+  stock_quantity?: number;
+  category_id?: number;
+  tenant_id?: number;
+  created_at?: string;
+  updated_at?: string;
+  category_name?: string;
+  thumbnail?: string;
+  images?: any[];
+  options?: Array<{
+    id?: number;
+    name: string;
+    type: "single" | "multiple";
+    required: boolean;
+    values: Array<{
+      id?: number;
+      option_id?: number;
+      name: string;
+      price_increment: number | string;
+      default_option: boolean;
+      created_at?: string;
+      updated_at?: string;
+    }>;
+  }>;
+  addons?: ProductAddon[];
+}
+
 export default function PDV() {
+  // Corrigir tipo do array de produtos e derivados para PDVProduct[]
   const {
     data: products = [],
     isLoading,
     error: productsError,
-  } = useGetProductsQuery();
+  } = useGetProductsQuery() as {
+    data: PDVProduct[];
+    isLoading: boolean;
+    error: any;
+  };
   const {
     data: categories = [],
     isLoading: isLoadingCategories,
@@ -621,7 +694,7 @@ export default function PDV() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
-  const [modalProduct, setModalProduct] = useState<Product | null>(null);
+  const [modalProduct, setModalProduct] = useState<PDVProduct | null>(null);
   const [productNote, setProductNote] = useState("");
   const [modalQuantity, setModalQuantity] = useState(1);
   const [selectedOptions, setSelectedOptions] = useState<
@@ -631,6 +704,9 @@ export default function PDV() {
   const [pdvMode, setPdvMode] = useState<PDVMode>("selection");
   const [selectedSession, setSelectedSession] = useState<TableSession | null>(
     null
+  );
+  const [selectedAddons, setSelectedAddons] = useState<Record<number, number>>(
+    {}
   );
 
   const [formData, setFormData] = useState({
@@ -677,20 +753,42 @@ export default function PDV() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
+  // Substituir a função calculateTotal por uma versão que soma:
+  // - preço base do produto
+  // - price_increment de cada option selecionada
+  // - (extra_price + unit_price) * quantidade de cada addon
   const calculateTotal = () => {
-    return cart.reduce((total, item) => {
-      let itemTotal = item.price * item.quantity;
-
-      // Adicionar preços das opções
+    let total = 0;
+    cart.forEach((item) => {
+      // Preço base do produto
+      let base = Number(item.price) || 0;
+      // Soma das options
       if (item.options && item.options.length > 0) {
-        const optionsTotal = item.options.reduce((optTotal, opt) => {
-          return optTotal + (opt.price_increment || 0);
-        }, 0);
-        itemTotal += optionsTotal * item.quantity;
+        base += item.options.reduce(
+          (sum, opt) => sum + (Number(opt.price_increment) || 0),
+          0
+        );
       }
-
-      return total + itemTotal;
-    }, 0);
+      // Soma dos addons
+      let addonsSum = 0;
+      if (item.addons && item.addons.length > 0) {
+        const prod = products.find((p) => p.id === item.product_id);
+        item.addons.forEach((addon) => {
+          let extra = Number(addon.extra_price) || 0;
+          let unit = 0;
+          if (prod) {
+            const prodAddon = prod.addons?.find(
+              (a) => a.id === addon.product_addon_id
+            );
+            unit = Number(prodAddon?.ingredient?.unit_price) || 0;
+          }
+          addonsSum += (extra + unit) * addon.quantity;
+        });
+      }
+      // Soma final: (base + addonsSum) * quantidade
+      total += (base + addonsSum) * item.quantity;
+    });
+    return total;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -714,6 +812,11 @@ export default function PDV() {
             item.options?.map((opt) => ({
               option_id: opt.option_id,
               option_value_id: opt.option_value_id,
+            })) || [],
+          addons:
+            item.addons?.map((addon) => ({
+              product_addon_id: addon.product_addon_id,
+              quantity: addon.quantity,
             })) || [],
         })),
       };
@@ -757,6 +860,24 @@ export default function PDV() {
                   });
 
                   observacoes.push(...opcoesTexto);
+                }
+
+                // Adicionar addons se existirem
+                if (cartItem.addons && cartItem.addons.length > 0) {
+                  const addonsTexto = cartItem.addons.map((addon) => {
+                    const addonNome = addon.name || ""; // Assuming 'name' is available in the cart item
+                    const preco = Number(addon.extra_price || 0);
+                    let addonCompleto = `${addonNome}`;
+                    if (preco > 0) {
+                      addonCompleto += ` (+R$ ${preco.toFixed(2)})`;
+                    } else if (preco < 0) {
+                      addonCompleto += ` (-R$ ${Math.abs(preco).toFixed(2)})`;
+                    } else {
+                      addonCompleto += ` (Grátis)`;
+                    }
+                    return addonCompleto;
+                  });
+                  observacoes.push(...addonsTexto);
                 }
 
                 return {
@@ -868,15 +989,16 @@ export default function PDV() {
   };
 
   // Filtrar produtos pela categoria selecionada
-  const filteredProducts = selectedCategory
+  const filteredProducts: PDVProduct[] = selectedCategory
     ? products.filter((product) => product.category_id === selectedCategory)
     : products;
 
-  const handleProductClick = (product: Product) => {
+  const handleProductClick = (product: PDVProduct) => {
     setModalProduct(product);
     setProductNote("");
     setModalQuantity(1);
     setOptionErrors([]);
+    setSelectedAddons({});
 
     // Inicializar opções com valores padrão
     const initialOptions: Record<number, number[]> = {};
@@ -960,19 +1082,33 @@ export default function PDV() {
       )
       .flat();
 
+    // Montar addons selecionados
+    const addonsArray = (modalProduct.addons || [])
+      .filter(
+        (addon) => selectedAddons[addon.id] && selectedAddons[addon.id] > 0
+      )
+      .map((addon) => ({
+        product_addon_id: addon.id,
+        quantity: selectedAddons[addon.id],
+        name: addon.ingredient?.name,
+        extra_price: addon.extra_price,
+      }));
+
     setCart((prevCart) => {
       const existingItem = prevCart.find(
         (item) =>
           item.product_id === modalProduct.id &&
           item.note === productNote &&
-          JSON.stringify(item.options || []) === JSON.stringify(optionsArray)
+          JSON.stringify(item.options || []) === JSON.stringify(optionsArray) &&
+          JSON.stringify(item.addons || []) === JSON.stringify(addonsArray)
       );
 
       if (existingItem) {
         return prevCart.map((item) =>
           item.product_id === modalProduct.id &&
           item.note === productNote &&
-          JSON.stringify(item.options || []) === JSON.stringify(optionsArray)
+          JSON.stringify(item.options || []) === JSON.stringify(optionsArray) &&
+          JSON.stringify(item.addons || []) === JSON.stringify(addonsArray)
             ? { ...item, quantity: item.quantity + modalQuantity }
             : item
         );
@@ -988,6 +1124,7 @@ export default function PDV() {
           note: productNote,
           thumbnail: modalProduct.thumbnail,
           options: optionsArray,
+          addons: addonsArray,
         },
       ];
     });
@@ -996,6 +1133,7 @@ export default function PDV() {
     setProductNote("");
     setModalQuantity(1);
     setSelectedOptions({});
+    setSelectedAddons({});
     setOptionErrors([]);
   };
 
@@ -1204,16 +1342,55 @@ export default function PDV() {
                           >
                             {item.options.map((opt, index) => (
                               <div key={index} style={{ marginLeft: "8px" }}>
-                                • {opt.option_name}: {opt.value_name}
-                                {opt.price_increment &&
-                                  opt.price_increment > 0 && (
-                                    <span style={{ color: "#28a745" }}>
-                                      {" "}
-                                      (+R$ {opt.price_increment.toFixed(2)})
-                                    </span>
-                                  )}
+                                {opt.value_name}
                               </div>
                             ))}
+                          </div>
+                        )}
+                        {item.addons && item.addons.length > 0 && (
+                          <div
+                            style={{
+                              fontSize: "0.8rem",
+                              color: "#666",
+                              margin: "2px 0 0 0",
+                            }}
+                          >
+                            {item.addons.map((addon, index) => {
+                              let addonName = addon.name;
+                              let unitPrice = 0;
+                              if (
+                                !addonName ||
+                                typeof addon.ingredient === "undefined"
+                              ) {
+                                // Buscar no array de produtos
+                                const prod = products.find(
+                                  (p) => p.id === item.product_id
+                                );
+                                const prodAddon = prod?.addons?.find(
+                                  (a) => a.id === addon.product_addon_id
+                                );
+                                addonName = prodAddon?.ingredient?.name || "";
+                                unitPrice =
+                                  Number(prodAddon?.ingredient?.unit_price) ||
+                                  0;
+                              } else if (addon.ingredient) {
+                                unitPrice =
+                                  Number(addon.ingredient.unit_price) || 0;
+                              }
+                              const extraPrice = Number(addon.extra_price) || 0;
+                              return (
+                                <div key={index} style={{ marginLeft: "8px" }}>
+                                  • Adicional: {addon.quantity}x {addonName}
+                                  {extraPrice + unitPrice > 0 && (
+                                    <span style={{ color: "#28a745" }}>
+                                      {" "}
+                                      (+R$ {(extraPrice + unitPrice).toFixed(2)}
+                                      )
+                                    </span>
+                                  )}
+                                </div>
+                              );
+                            })}
                           </div>
                         )}
                         <CartItemPrice>
@@ -1327,7 +1504,7 @@ export default function PDV() {
         open={!!modalProduct}
         onClose={() => setModalProduct(null)}
         title={modalProduct?.name}
-        width="520px"
+        width="640px"
       >
         {modalProduct && (
           <ModalContentContainer>
@@ -1347,70 +1524,261 @@ export default function PDV() {
                 +
               </QuantityButton>
             </QuantityRow>
-            {modalProduct.options && modalProduct.options.length > 0 && (
-              <OptionsContainer>
-                {modalProduct.options.map((option) => (
-                  <OptionGroup key={option.id}>
-                    <OptionTitle>
-                      {option.name}
-                      {option.required && <span className="required">*</span>}
-                    </OptionTitle>
-                    <OptionValues>
-                      {option.values.map((value) => {
-                        const isSelected = (
-                          selectedOptions[option.id!] || []
-                        ).includes(value.id!);
-                        const priceIncrement = Number(value.price_increment);
-
-                        return (
-                          <OptionValue
-                            key={value.id}
-                            isSelected={isSelected}
-                            onClick={() =>
-                              handleOptionChange(
-                                option.id!,
-                                value.id!,
-                                option.type === "multiple"
-                              )
-                            }
-                          >
-                            <input
-                              type={
-                                option.type === "multiple"
-                                  ? "checkbox"
-                                  : "radio"
+            <div
+              style={{
+                maxHeight: 320,
+                overflowY: "auto",
+                marginBottom: 16,
+                paddingRight: 4,
+              }}
+            >
+              {modalProduct.options && modalProduct.options.length > 0 && (
+                <OptionsContainer>
+                  {modalProduct.options.map((option) => (
+                    <OptionGroup key={option.id} style={{ marginBottom: 18 }}>
+                      <OptionTitle
+                        style={{ fontSize: "1rem", fontWeight: 600 }}
+                      >
+                        {option.name}
+                        {option.required && <span className="required">*</span>}
+                      </OptionTitle>
+                      <OptionValues style={{ gap: 10 }}>
+                        {option.values.map((value) => {
+                          const isSelected = (
+                            selectedOptions[option.id!] || []
+                          ).includes(value.id!);
+                          const priceIncrement = Number(value.price_increment);
+                          return (
+                            <OptionValue
+                              key={value.id}
+                              isSelected={isSelected}
+                              onClick={() =>
+                                handleOptionChange(
+                                  option.id!,
+                                  value.id!,
+                                  option.type === "multiple"
+                                )
                               }
-                              name={`option-${option.id}`}
-                              checked={isSelected}
-                              onChange={() => {}} // Handled by onClick
-                            />
-                            <OptionValueInfo>
-                              <OptionValueName>{value.name}</OptionValueName>
-                              <OptionValuePrice
-                                color={
-                                  priceIncrement > 0
-                                    ? "#28a745"
-                                    : priceIncrement < 0
-                                    ? "#dc3545"
-                                    : undefined
+                              style={{
+                                minWidth: 0,
+                                fontSize: "0.98rem",
+                                padding: "8px 10px",
+                                borderRadius: 6,
+                              }}
+                            >
+                              <input
+                                type={
+                                  option.type === "multiple"
+                                    ? "checkbox"
+                                    : "radio"
                                 }
-                              >
-                                {priceIncrement > 0
-                                  ? `+R$ ${priceIncrement.toFixed(2)}`
-                                  : priceIncrement < 0
-                                  ? `-R$ ${Math.abs(priceIncrement).toFixed(2)}`
-                                  : "Grátis"}
-                              </OptionValuePrice>
-                            </OptionValueInfo>
-                          </OptionValue>
-                        );
-                      })}
-                    </OptionValues>
-                  </OptionGroup>
-                ))}
-              </OptionsContainer>
-            )}
-
+                                name={`option-${option.id}`}
+                                checked={isSelected}
+                                onChange={() => {}} // Handled by onClick
+                                style={{ marginRight: 8 }}
+                              />
+                              <OptionValueInfo>
+                                <OptionValueName
+                                  style={{
+                                    fontSize: "0.98rem",
+                                    fontWeight: 500,
+                                  }}
+                                >
+                                  {value.name}
+                                </OptionValueName>
+                                <OptionValuePrice
+                                  color={
+                                    priceIncrement > 0
+                                      ? "#28a745"
+                                      : priceIncrement < 0
+                                      ? "#dc3545"
+                                      : undefined
+                                  }
+                                  style={{ fontSize: "0.95rem" }}
+                                >
+                                  {priceIncrement > 0
+                                    ? `+R$ ${priceIncrement.toFixed(2)}`
+                                    : priceIncrement < 0
+                                    ? `-R$ ${Math.abs(priceIncrement).toFixed(
+                                        2
+                                      )}`
+                                    : "Grátis"}
+                                </OptionValuePrice>
+                              </OptionValueInfo>
+                            </OptionValue>
+                          );
+                        })}
+                      </OptionValues>
+                    </OptionGroup>
+                  ))}
+                </OptionsContainer>
+              )}
+              {modalProduct.addons && modalProduct.addons.length > 0 && (
+                <div style={{ margin: "18px 0 8px 0" }}>
+                  <div
+                    style={{
+                      fontWeight: 600,
+                      color: "#222",
+                      marginBottom: 8,
+                      fontSize: "1rem",
+                    }}
+                  >
+                    Adicionais
+                  </div>
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: 18,
+                      width: "100%",
+                    }}
+                  >
+                    {modalProduct.addons.map((addon) => {
+                      const max = addon.max_quantity || 99;
+                      const min = addon.is_required ? 1 : 0;
+                      const value = selectedAddons[addon.id] || 0;
+                      return (
+                        <div
+                          key={addon.id}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 28,
+                            background: "#fafbfc",
+                            border: "1px solid #ececec",
+                            borderRadius: 10,
+                            padding: "18px 28px",
+                            width: "100%",
+                          }}
+                        >
+                          {addon.ingredient?.thumbnail && (
+                            <img
+                              src={addon.ingredient.thumbnail}
+                              alt={addon.ingredient.name}
+                              style={{
+                                width: 54,
+                                height: 54,
+                                objectFit: "cover",
+                                borderRadius: 8,
+                                border: "1px solid #ddd",
+                                flexShrink: 0,
+                              }}
+                            />
+                          )}
+                          <div
+                            style={{
+                              flex: 1,
+                              minWidth: 0,
+                              display: "flex",
+                              flexDirection: "column",
+                              justifyContent: "center",
+                            }}
+                          >
+                            <div
+                              style={{
+                                fontWeight: 600,
+                                whiteSpace: "nowrap",
+                                overflow: "hidden",
+                                textOverflow: "ellipsis",
+                                fontSize: "1.18rem",
+                              }}
+                            >
+                              {addon.ingredient?.name}
+                            </div>
+                            <div
+                              style={{
+                                fontSize: "1.07rem",
+                                color: "#666",
+                                marginTop: 4,
+                              }}
+                            >
+                              Valor unitário:{" "}
+                              <b>
+                                R${" "}
+                                {(
+                                  Number(addon.extra_price) +
+                                  Number(addon.ingredient?.unit_price || 0)
+                                ).toFixed(2)}
+                              </b>
+                              {addon.max_quantity &&
+                                ` | Máx: ${addon.max_quantity}`}
+                              {addon.is_required ? (
+                                <span
+                                  style={{ color: "#d32f2f", marginLeft: 10 }}
+                                >
+                                  (Obrigatório)
+                                </span>
+                              ) : null}
+                            </div>
+                          </div>
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 14,
+                              marginLeft: "auto",
+                            }}
+                          >
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setSelectedAddons((prev) => ({
+                                  ...prev,
+                                  [addon.id]: Math.max(min, value - 1),
+                                }))
+                              }
+                              style={{
+                                background: "#eee",
+                                border: "none",
+                                borderRadius: 6,
+                                width: 40,
+                                height: 40,
+                                fontWeight: 700,
+                                fontSize: 26,
+                                cursor: "pointer",
+                              }}
+                            >
+                              -
+                            </button>
+                            <span
+                              style={{
+                                minWidth: 28,
+                                textAlign: "center",
+                                fontWeight: 600,
+                                fontSize: 22,
+                              }}
+                            >
+                              {value}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setSelectedAddons((prev) => ({
+                                  ...prev,
+                                  [addon.id]: Math.min(max, value + 1),
+                                }))
+                              }
+                              style={{
+                                background: "#eee",
+                                border: "none",
+                                borderRadius: 6,
+                                width: 40,
+                                height: 40,
+                                fontWeight: 700,
+                                fontSize: 26,
+                                cursor: "pointer",
+                              }}
+                            >
+                              +
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
             {optionErrors.length > 0 && (
               <OptionErrorMessage>
                 {optionErrors.map((error, index) => (
@@ -1418,7 +1786,6 @@ export default function PDV() {
                 ))}
               </OptionErrorMessage>
             )}
-
             <ModalTextarea
               placeholder="Observações para o pedido (ex: sem cebola, ao ponto, etc)"
               value={productNote}

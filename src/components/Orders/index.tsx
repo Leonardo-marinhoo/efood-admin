@@ -193,48 +193,109 @@ export default function Orders() {
 
                     {order.items.map((item) => (
                       <S.OrderItem key={item.id}>
-                        <S.ItemThumbnail src={item.product.thumbnail} />
-                        <S.ItemDetails>
-                          <span>
-                            {item.quantity}x{" "}
-                            <strong>{item.product.name}</strong>
-                          </span>
-                          {item.note && <span>{item.note}</span>}
+                        <div
+                          style={{
+                            display: "flex",
+                            flexDirection: "column",
+                            width: "100%",
+                          }}
+                        >
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "flex-start",
+                              width: "100%",
+                            }}
+                          >
+                            <S.ItemThumbnail src={item.product.thumbnail} />
+                            <div
+                              style={{
+                                display: "flex",
+                                flexDirection: "column",
+                                marginLeft: 12,
+                                flex: 1,
+                                minWidth: 0,
+                              }}
+                            >
+                              <span
+                                style={{
+                                  fontWeight: 600,
+                                  fontSize: "1.05em",
+                                  whiteSpace: "nowrap",
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
+                                }}
+                              >
+                                {item.quantity}x {item.product.name}
+                              </span>
+                              {item.product.description && (
+                                <span
+                                  style={{
+                                    color: "#888",
+                                    fontSize: "0.93em",
+                                    marginTop: 2,
+                                    whiteSpace: "normal",
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                    maxWidth: 260,
+                                  }}
+                                >
+                                  {item.product.description}
+                                </span>
+                              )}
+                              {item.note && (
+                                <span
+                                  style={{
+                                    color: "#b71c1c",
+                                    fontSize: "0.92em",
+                                    marginTop: 2,
+                                  }}
+                                >
+                                  {item.note}
+                                </span>
+                              )}
+                            </div>
+                          </div>
                           {item.order_options &&
                             item.order_options.length > 0 && (
-                              <S.ItemOptions>
+                              <div style={{ marginTop: 4 }}>
                                 {item.order_options.map(
                                   (orderOption, index) => (
-                                    <S.ItemOption key={index}>
-                                      <span>
-                                        • {orderOption.option.name}:{" "}
-                                        {orderOption.option_value.name}
-                                      </span>
-                                      <S.OptionPrice
-                                        increment={Number(
-                                          orderOption.price_increment
-                                        )}
-                                      >
-                                        {Number(orderOption.price_increment) > 0
-                                          ? `+R$ ${Number(
-                                              orderOption.price_increment
-                                            ).toFixed(2)}`
-                                          : Number(
-                                              orderOption.price_increment
-                                            ) < 0
-                                          ? `-R$ ${Math.abs(
-                                              Number(
-                                                orderOption.price_increment
-                                              )
-                                            ).toFixed(2)}`
-                                          : "Grátis"}
-                                      </S.OptionPrice>
-                                    </S.ItemOption>
+                                    <div
+                                      key={index}
+                                      style={{
+                                        fontSize: "0.92em",
+                                        color: "#444",
+                                        marginLeft: 8,
+                                        marginBottom: 2,
+                                      }}
+                                    >
+                                      {orderOption.option_value.name}
+                                    </div>
                                   )
                                 )}
-                              </S.ItemOptions>
+                              </div>
                             )}
-                        </S.ItemDetails>
+                          {item.order_addons &&
+                            item.order_addons.length > 0 && (
+                              <div style={{ marginTop: 4 }}>
+                                {item.order_addons.map((addon, idx) => (
+                                  <div
+                                    key={idx}
+                                    style={{
+                                      fontSize: "0.92em",
+                                      color: "#444",
+                                      marginLeft: 8,
+                                      marginBottom: 2,
+                                    }}
+                                  >
+                                    • Adicional: {addon.quantity}x{" "}
+                                    {addon.ingredient?.name}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                        </div>
                       </S.OrderItem>
                     ))}
                   </S.OrderItems>
@@ -261,7 +322,24 @@ export default function Orders() {
                       fontWeight: 600,
                       cursor: "pointer",
                     }}
-                    onClick={() => handlePrintOrder(order)}
+                    onClick={() => {
+                      const orderForPrint = {
+                        ...order,
+                        items: order.items.map((item) => ({
+                          ...item,
+                          note: [
+                            ...(item.order_options || []).map(
+                              (option) => `${option.option_value.name}`
+                            ),
+                            ...(item.order_addons || []).map(
+                              (addon) =>
+                                `${addon.quantity}x ${addon.ingredient?.name}`
+                            ),
+                          ].join(", "),
+                        })),
+                      };
+                      handlePrintOrder(orderForPrint);
+                    }}
                   >
                     Imprimir
                   </button>

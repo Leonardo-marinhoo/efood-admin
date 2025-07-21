@@ -7,6 +7,7 @@ import { ordersApi } from "./services/api/ordersApi";
 import { tenantApi } from "./services/api/tenantApi";
 import { tableSessionsApi } from "./services/api/tableSessionsApi";
 import { authApi } from "./services/api/authApi";
+import { productAddonsApi } from "./services/api/productAddonsApi";
 
 export const store = configureStore({
   reducer: {
@@ -18,6 +19,7 @@ export const store = configureStore({
     [tenantApi.reducerPath]: tenantApi.reducer,
     [tableSessionsApi.reducerPath]: tableSessionsApi.reducer,
     [authApi.reducerPath]: authApi.reducer,
+    [productAddonsApi.reducerPath]: productAddonsApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(
@@ -27,7 +29,8 @@ export const store = configureStore({
       ordersApi.middleware,
       tenantApi.middleware,
       tableSessionsApi.middleware,
-      authApi.middleware
+      authApi.middleware,
+      productAddonsApi.middleware
     ),
 });
 
