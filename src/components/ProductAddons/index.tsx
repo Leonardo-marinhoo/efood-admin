@@ -1,4 +1,3 @@
-import React from "react";
 import { useGetProductAddonsQuery } from "../../services/api/productAddonsApi";
 import type { ProductAddon } from "../../types/addon";
 

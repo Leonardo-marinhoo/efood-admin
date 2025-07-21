@@ -8,7 +8,6 @@ import {
 } from "../../services/api/ordersApi";
 import { useGetCategoriesQuery } from "../../services/api/productCategoriesApi";
 import { useGetTableSessionsQuery } from "../../services/api/tableSessionsApi";
-import type { Product } from "../../services/api/productsApi";
 import type { TableSession } from "../../services/api/tableSessionsApi";
 import { useSubscriptionError } from "../../hooks/useSubscriptionError";
 import Modal from "../ui/Modal";
