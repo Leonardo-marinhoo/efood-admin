@@ -11,6 +11,7 @@ import TableSessions from "./pages/TableSessions";
 import Usuarios from "./pages/Usuarios";
 import Pacotes from "./pages/Pacotes/index";
 import Entregas from "./pages/Entregas/index";
+import ProductsPage from "./pages/Products";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -59,6 +60,7 @@ export function Routes() {
           </ProtectedRoute>
         }
       />
+      <Route path="/pproducts" element={<ProductsPage />} />
       <Route
         path="/categories"
         element={
