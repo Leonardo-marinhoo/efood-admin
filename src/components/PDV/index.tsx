@@ -14,8 +14,8 @@ import Modal from "../ui/Modal";
 import styled from "styled-components";
 import { handlePrintOrder } from "../../utils/print";
 import Swal from "sweetalert2";
-
-const Container = S.Container;
+import { Container } from "@/styles/globalStyles";
+import LayoutContainer from "@/layout/LayoutContainer";
 
 const ProductsGrid = S.ProductsGrid;
 
@@ -1151,651 +1151,667 @@ export default function PDV() {
     return <div>Carregando produtos...</div>;
 
   return (
-    <Container>
-      <S.ProductsContainer>
-        <CategoriesNav>
-          <CategoryButton
-            active={selectedCategory === null}
-            onClick={() => setSelectedCategory(null)}
-          >
-            Todos
-          </CategoryButton>
-          {categories.map((category) => (
+    <LayoutContainer>
+      <Container $flexDirection="row">
+        <S.ProductsContainer>
+          <CategoriesNav>
             <CategoryButton
-              key={category.id}
-              active={selectedCategory === category.id}
-              onClick={() => setSelectedCategory(category.id)}
+              active={selectedCategory === null}
+              onClick={() => setSelectedCategory(null)}
             >
-              {category.icon_image && (
-                <img src={category.icon_image} alt={category.name} />
-              )}
-              {category.name}
+              Todos
             </CategoryButton>
-          ))}
-        </CategoriesNav>
-        <ProductsGrid>
-          {filteredProducts.map((product) => (
-            <ProductCard
-              key={product.id}
-              onClick={() => handleProductClick(product)}
-            >
-              <ProductImage src={product.thumbnail} alt={product.name} />
-              <ProductName>{product.name}</ProductName>
-              <ProductPrice>R$ {Number(product.price).toFixed(2)}</ProductPrice>
-            </ProductCard>
-          ))}
-        </ProductsGrid>
-      </S.ProductsContainer>
-
-      <CartContainer>
-        {pdvMode === "selection" ? (
-          <>
-            <CartTitle>Selecionar Ação</CartTitle>
-
-            <SelectionButton
-              onClick={() => handleModeSelection("new-session")}
-              style={{ marginBottom: theme.spacing.md }}
-            >
-              🆕 Abrir Nova Comanda
-            </SelectionButton>
-
-            <div
-              style={{
-                marginBottom: theme.spacing.lg,
-                display: "flex",
-                flexDirection: "column",
-                height: "100%",
-                flex: 1,
-              }}
-            >
-              <h3
-                style={{
-                  fontSize: "1rem",
-                  fontWeight: "600",
-                  marginBottom: theme.spacing.sm,
-                  color: theme.colors.text,
-                }}
+            {categories.map((category) => (
+              <CategoryButton
+                key={category.id}
+                active={selectedCategory === category.id}
+                onClick={() => setSelectedCategory(category.id)}
               >
-                Comandas Abertas
-              </h3>
+                {category.icon_image && (
+                  <img src={category.icon_image} alt={category.name} />
+                )}
+                {category.name}
+              </CategoryButton>
+            ))}
+          </CategoriesNav>
+          <ProductsGrid>
+            {filteredProducts.map((product) => (
+              <ProductCard
+                key={product.id}
+                onClick={() => handleProductClick(product)}
+              >
+                <ProductImage src={product.thumbnail} alt={product.name} />
+                <ProductName>{product.name}</ProductName>
+                <ProductPrice>
+                  R$ {Number(product.price).toFixed(2)}
+                </ProductPrice>
+              </ProductCard>
+            ))}
+          </ProductsGrid>
+        </S.ProductsContainer>
 
-              {tableSessions.filter((s) => s.status === "open").length === 0 ? (
-                <div
-                  style={{
-                    textAlign: "center",
-                    color: theme.colors.textSecondary,
-                    padding: theme.spacing.md,
-                    fontSize: "0.9rem",
-                    flex: 1,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                  }}
-                >
-                  Nenhuma comanda aberta
-                </div>
-              ) : (
-                <SessionSelectionContainer>
-                  {tableSessions
-                    .filter((s) => s.status === "open")
-                    .sort(
-                      (a, b) =>
-                        new Date(b.opened_at).getTime() -
-                        new Date(a.opened_at).getTime()
-                    )
-                    .map((session) => (
-                      <div
-                        key={session.id}
-                        onClick={() => handleSessionSelection(session)}
-                        style={{
-                          display: "flex",
-                          justifyContent: "space-between",
-                          alignItems: "center",
-                          padding: theme.spacing.md,
-                          marginBottom: theme.spacing.sm,
-                          background: theme.colors.background,
-                          border: `1px solid ${theme.colors.border}`,
-                          borderRadius: theme.borderRadius.md,
-                          cursor: "pointer",
-                          transition: "all 0.2s ease",
-                        }}
-                      >
-                        <div>
-                          <SessionName>{session.table}</SessionName>
-                          <SessionInfo>
-                            Aberta em:{" "}
-                            {new Date(session.opened_at).toLocaleString(
-                              "pt-BR"
-                            )}
-                          </SessionInfo>
-                        </div>
-                        <button
-                          style={{
-                            background: theme.colors.primary,
-                            color: "#fff",
-                            border: "none",
-                            borderRadius: theme.borderRadius.sm,
-                            padding: `${theme.spacing.sm} ${theme.spacing.md}`,
-                            fontSize: "0.8rem",
-                            fontWeight: "600",
-                            cursor: "pointer",
-                          }}
-                        >
-                          Novo Pedido
-                        </button>
-                      </div>
-                    ))}
-                </SessionSelectionContainer>
-              )}
-            </div>
-          </>
-        ) : (
-          <>
-            <CartHeader>
-              <CartTitle>Carrinho</CartTitle>
+        <CartContainer>
+          {pdvMode === "selection" ? (
+            <>
+              <CartTitle>Selecionar Ação</CartTitle>
+
+              <SelectionButton
+                onClick={() => handleModeSelection("new-session")}
+                style={{ marginBottom: theme.spacing.md }}
+              >
+                🆕 Abrir Nova Comanda
+              </SelectionButton>
+
               <div
                 style={{
+                  marginBottom: theme.spacing.lg,
                   display: "flex",
-                  alignItems: "center",
-                  gap: theme.spacing.sm,
+                  flexDirection: "column",
+                  height: "100%",
+                  flex: 1,
                 }}
               >
-                <CartMode>
-                  {pdvMode === "new-session"
-                    ? "🆕 Nova Comanda"
-                    : `📋 ${selectedSession?.table}`}
-                </CartMode>
-                <BackButton onClick={handleBackToSelection}>
-                  ← Voltar
-                </BackButton>
-              </div>
-            </CartHeader>
-
-            {!showForm ? (
-              <>
-                <CartItems>
-                  {cart.map((item) => (
-                    <CartItem key={item.product_id + (item.note || "")}>
-                      <CartItemThumbnail src={item.thumbnail} alt={item.name} />
-                      <CartItemInfo>
-                        <CartItemName>{item.name}</CartItemName>
-                        {item.note && (
-                          <div
-                            style={{
-                              fontSize: "0.85rem",
-                              color: "#888",
-                              margin: "2px 0 0 0",
-                              fontStyle: "italic",
-                            }}
-                          >
-                            {item.note}
-                          </div>
-                        )}
-                        {item.options && item.options.length > 0 && (
-                          <div
-                            style={{
-                              fontSize: "0.8rem",
-                              color: "#666",
-                              margin: "2px 0 0 0",
-                            }}
-                          >
-                            {item.options.map((opt, index) => (
-                              <div key={index} style={{ marginLeft: "8px" }}>
-                                {opt.value_name}
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                        {item.addons && item.addons.length > 0 && (
-                          <div
-                            style={{
-                              fontSize: "0.8rem",
-                              color: "#666",
-                              margin: "2px 0 0 0",
-                            }}
-                          >
-                            {item.addons.map((addon, index) => {
-                              let addonName = addon.name;
-                              let unitPrice = 0;
-                              if (
-                                !addonName ||
-                                typeof addon.ingredient === "undefined"
-                              ) {
-                                // Buscar no array de produtos
-                                const prod = products.find(
-                                  (p) => p.id === item.product_id
-                                );
-                                const prodAddon = prod?.addons?.find(
-                                  (a) => a.id === addon.product_addon_id
-                                );
-                                addonName = prodAddon?.ingredient?.name || "";
-                                unitPrice =
-                                  Number(prodAddon?.ingredient?.unit_price) ||
-                                  0;
-                              } else if (addon.ingredient) {
-                                unitPrice =
-                                  Number(addon.ingredient.unit_price) || 0;
-                              }
-                              const extraPrice = Number(addon.extra_price) || 0;
-                              return (
-                                <div key={index} style={{ marginLeft: "8px" }}>
-                                  • Adicional: {addon.quantity}x {addonName}
-                                  {extraPrice + unitPrice > 0 && (
-                                    <span style={{ color: "#28a745" }}>
-                                      {" "}
-                                      (+R$ {(extraPrice + unitPrice).toFixed(2)}
-                                      )
-                                    </span>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                        <CartItemPrice>
-                          R$ {item.price.toFixed(2)}
-                        </CartItemPrice>
-                      </CartItemInfo>
-                      <CartItemQuantity>
-                        <QuantityButton
-                          onClick={() =>
-                            handleUpdateQuantity(
-                              item.product_id,
-                              -1,
-                              item.options?.map((opt) => ({
-                                option_id: opt.option_id,
-                                option_value_id: opt.option_value_id,
-                              }))
-                            )
-                          }
-                        >
-                          -
-                        </QuantityButton>
-                        <span>{item.quantity}</span>
-                        <QuantityButton
-                          onClick={() =>
-                            handleUpdateQuantity(
-                              item.product_id,
-                              1,
-                              item.options?.map((opt) => ({
-                                option_id: opt.option_id,
-                                option_value_id: opt.option_value_id,
-                              }))
-                            )
-                          }
-                        >
-                          +
-                        </QuantityButton>
-                      </CartItemQuantity>
-                    </CartItem>
-                  ))}
-                </CartItems>
-
-                <CartTotal>
-                  <span>Total:</span>
-                  <span>R$ {calculateTotal().toFixed(2)}</span>
-                </CartTotal>
-
-                <SubmitButton
-                  onClick={handleContinue}
-                  disabled={cart.length === 0}
+                <h3
+                  style={{
+                    fontSize: "1rem",
+                    fontWeight: "600",
+                    marginBottom: theme.spacing.sm,
+                    color: theme.colors.text,
+                  }}
                 >
-                  Continuar Pedido
-                </SubmitButton>
-              </>
-            ) : (
-              (() => {
-                return (
-                  <form onSubmit={handleSubmit}>
-                    {pdvMode === "new-session" && (
-                      <FormGroup>
-                        <Label>Nome da comanda / Mesa</Label>
-                        <Input
-                          type="text"
-                          name="table"
-                          value={formData.table}
-                          onChange={handleInputChange}
-                          required
-                        />
-                      </FormGroup>
-                    )}
+                  Comandas Abertas
+                </h3>
 
-                    <FormGroup>
-                      <Label>Observações</Label>
-                      <TextArea
-                        name="notes"
-                        value={formData.notes}
-                        onChange={handleInputChange}
-                        placeholder="Ex: servir refrigerante somente com o lanche."
-                      />
-                    </FormGroup>
-
-                    {error && <ErrorMessage>{error}</ErrorMessage>}
-
-                    <SubmitButton type="submit" disabled={isSubmitting}>
-                      {isSubmitting
-                        ? "Enviando..."
-                        : pdvMode === "new-session"
-                        ? "Finalizar Pedido"
-                        : "Adicionar à Comanda"}
-                    </SubmitButton>
-
-                    <SubmitButton
-                      type="button"
-                      onClick={handleBack}
-                      style={{
-                        background: theme.colors.background,
-                        color: theme.colors.text,
-                        border: `1px solid ${theme.colors.border}`,
-                      }}
-                    >
-                      Voltar ao Carrinho
-                    </SubmitButton>
-                  </form>
-                );
-              })()
-            )}
-          </>
-        )}
-      </CartContainer>
-
-      <Modal
-        open={!!modalProduct}
-        onClose={() => setModalProduct(null)}
-        title={modalProduct?.name}
-        width="640px"
-      >
-        {modalProduct && (
-          <ModalContentContainer>
-            <ModalProductImage
-              src={modalProduct.thumbnail}
-              alt={modalProduct.name}
-            />
-            <ModalDescription>{modalProduct.description}</ModalDescription>
-            <QuantityRow>
-              <QuantityButton
-                onClick={() => setModalQuantity((q) => Math.max(1, q - 1))}
-              >
-                -
-              </QuantityButton>
-              <QuantityValue>{modalQuantity}</QuantityValue>
-              <QuantityButton onClick={() => setModalQuantity((q) => q + 1)}>
-                +
-              </QuantityButton>
-            </QuantityRow>
-            <div
-              style={{
-                maxHeight: 320,
-                overflowY: "auto",
-                marginBottom: 16,
-                paddingRight: 4,
-              }}
-            >
-              {modalProduct.options && modalProduct.options.length > 0 && (
-                <OptionsContainer>
-                  {modalProduct.options.map((option) => (
-                    <OptionGroup key={option.id} style={{ marginBottom: 18 }}>
-                      <OptionTitle
-                        style={{ fontSize: "1rem", fontWeight: 600 }}
-                      >
-                        {option.name}
-                        {option.required && <span className="required">*</span>}
-                      </OptionTitle>
-                      <OptionValues style={{ gap: 10 }}>
-                        {option.values.map((value) => {
-                          const isSelected = (
-                            selectedOptions[option.id!] || []
-                          ).includes(value.id!);
-                          const priceIncrement = Number(value.price_increment);
-                          return (
-                            <OptionValue
-                              key={value.id}
-                              isSelected={isSelected}
-                              onClick={() =>
-                                handleOptionChange(
-                                  option.id!,
-                                  value.id!,
-                                  option.type === "multiple"
-                                )
-                              }
-                              style={{
-                                minWidth: 0,
-                                fontSize: "0.98rem",
-                                padding: "8px 10px",
-                                borderRadius: 6,
-                              }}
-                            >
-                              <input
-                                type={
-                                  option.type === "multiple"
-                                    ? "checkbox"
-                                    : "radio"
-                                }
-                                name={`option-${option.id}`}
-                                checked={isSelected}
-                                onChange={() => {}} // Handled by onClick
-                                style={{ marginRight: 8 }}
-                              />
-                              <OptionValueInfo>
-                                <OptionValueName
-                                  style={{
-                                    fontSize: "0.98rem",
-                                    fontWeight: 500,
-                                  }}
-                                >
-                                  {value.name}
-                                </OptionValueName>
-                                <OptionValuePrice
-                                  color={
-                                    priceIncrement > 0
-                                      ? "#28a745"
-                                      : priceIncrement < 0
-                                      ? "#dc3545"
-                                      : undefined
-                                  }
-                                  style={{ fontSize: "0.95rem" }}
-                                >
-                                  {priceIncrement > 0
-                                    ? `+R$ ${priceIncrement.toFixed(2)}`
-                                    : priceIncrement < 0
-                                    ? `-R$ ${Math.abs(priceIncrement).toFixed(
-                                        2
-                                      )}`
-                                    : "Grátis"}
-                                </OptionValuePrice>
-                              </OptionValueInfo>
-                            </OptionValue>
-                          );
-                        })}
-                      </OptionValues>
-                    </OptionGroup>
-                  ))}
-                </OptionsContainer>
-              )}
-              {modalProduct.addons && modalProduct.addons.length > 0 && (
-                <div style={{ margin: "18px 0 8px 0" }}>
+                {tableSessions.filter((s) => s.status === "open").length ===
+                0 ? (
                   <div
                     style={{
-                      fontWeight: 600,
-                      color: "#222",
-                      marginBottom: 8,
-                      fontSize: "1rem",
-                    }}
-                  >
-                    Adicionais
-                  </div>
-                  <div
-                    style={{
+                      textAlign: "center",
+                      color: theme.colors.textSecondary,
+                      padding: theme.spacing.md,
+                      fontSize: "0.9rem",
+                      flex: 1,
                       display: "flex",
-                      flexDirection: "column",
-                      gap: 18,
-                      width: "100%",
+                      alignItems: "center",
+                      justifyContent: "center",
                     }}
                   >
-                    {modalProduct.addons.map((addon) => {
-                      const max = addon.max_quantity || 99;
-                      const min = addon.is_required ? 1 : 0;
-                      const value = selectedAddons[addon.id] || 0;
-                      return (
+                    Nenhuma comanda aberta
+                  </div>
+                ) : (
+                  <SessionSelectionContainer>
+                    {tableSessions
+                      .filter((s) => s.status === "open")
+                      .sort(
+                        (a, b) =>
+                          new Date(b.opened_at).getTime() -
+                          new Date(a.opened_at).getTime()
+                      )
+                      .map((session) => (
                         <div
-                          key={addon.id}
+                          key={session.id}
+                          onClick={() => handleSessionSelection(session)}
                           style={{
                             display: "flex",
+                            justifyContent: "space-between",
                             alignItems: "center",
-                            gap: 28,
-                            background: "#fafbfc",
-                            border: "1px solid #ececec",
-                            borderRadius: 10,
-                            padding: "18px 28px",
-                            width: "100%",
+                            padding: theme.spacing.md,
+                            marginBottom: theme.spacing.sm,
+                            background: theme.colors.background,
+                            border: `1px solid ${theme.colors.border}`,
+                            borderRadius: theme.borderRadius.md,
+                            cursor: "pointer",
+                            transition: "all 0.2s ease",
                           }}
                         >
-                          {addon.ingredient?.thumbnail && (
-                            <img
-                              src={addon.ingredient.thumbnail}
-                              alt={addon.ingredient.name}
-                              style={{
-                                width: 54,
-                                height: 54,
-                                objectFit: "cover",
-                                borderRadius: 8,
-                                border: "1px solid #ddd",
-                                flexShrink: 0,
-                              }}
-                            />
-                          )}
-                          <div
+                          <div>
+                            <SessionName>{session.table}</SessionName>
+                            <SessionInfo>
+                              Aberta em:{" "}
+                              {new Date(session.opened_at).toLocaleString(
+                                "pt-BR"
+                              )}
+                            </SessionInfo>
+                          </div>
+                          <button
                             style={{
-                              flex: 1,
-                              minWidth: 0,
-                              display: "flex",
-                              flexDirection: "column",
-                              justifyContent: "center",
+                              background: theme.colors.primary,
+                              color: "#fff",
+                              border: "none",
+                              borderRadius: theme.borderRadius.sm,
+                              padding: `${theme.spacing.sm} ${theme.spacing.md}`,
+                              fontSize: "0.8rem",
+                              fontWeight: "600",
+                              cursor: "pointer",
                             }}
                           >
+                            Novo Pedido
+                          </button>
+                        </div>
+                      ))}
+                  </SessionSelectionContainer>
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <CartHeader>
+                <CartTitle>Carrinho</CartTitle>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: theme.spacing.sm,
+                  }}
+                >
+                  <CartMode>
+                    {pdvMode === "new-session"
+                      ? "🆕 Nova Comanda"
+                      : `📋 ${selectedSession?.table}`}
+                  </CartMode>
+                  <BackButton onClick={handleBackToSelection}>
+                    ← Voltar
+                  </BackButton>
+                </div>
+              </CartHeader>
+
+              {!showForm ? (
+                <>
+                  <CartItems>
+                    {cart.map((item) => (
+                      <CartItem key={item.product_id + (item.note || "")}>
+                        <CartItemThumbnail
+                          src={item.thumbnail}
+                          alt={item.name}
+                        />
+                        <CartItemInfo>
+                          <CartItemName>{item.name}</CartItemName>
+                          {item.note && (
                             <div
                               style={{
-                                fontWeight: 600,
-                                whiteSpace: "nowrap",
-                                overflow: "hidden",
-                                textOverflow: "ellipsis",
-                                fontSize: "1.18rem",
+                                fontSize: "0.85rem",
+                                color: "#888",
+                                margin: "2px 0 0 0",
+                                fontStyle: "italic",
                               }}
                             >
-                              {addon.ingredient?.name}
+                              {item.note}
                             </div>
+                          )}
+                          {item.options && item.options.length > 0 && (
                             <div
                               style={{
-                                fontSize: "1.07rem",
+                                fontSize: "0.8rem",
                                 color: "#666",
-                                marginTop: 4,
+                                margin: "2px 0 0 0",
                               }}
                             >
-                              Valor unitário:{" "}
-                              <b>
-                                R${" "}
-                                {(
-                                  Number(addon.extra_price) +
-                                  Number(addon.ingredient?.unit_price || 0)
-                                ).toFixed(2)}
-                              </b>
-                              {addon.max_quantity &&
-                                ` | Máx: ${addon.max_quantity}`}
-                              {addon.is_required ? (
-                                <span
-                                  style={{ color: "#d32f2f", marginLeft: 10 }}
-                                >
-                                  (Obrigatório)
-                                </span>
-                              ) : null}
+                              {item.options.map((opt, index) => (
+                                <div key={index} style={{ marginLeft: "8px" }}>
+                                  {opt.value_name}
+                                </div>
+                              ))}
                             </div>
-                          </div>
+                          )}
+                          {item.addons && item.addons.length > 0 && (
+                            <div
+                              style={{
+                                fontSize: "0.8rem",
+                                color: "#666",
+                                margin: "2px 0 0 0",
+                              }}
+                            >
+                              {item.addons.map((addon, index) => {
+                                let addonName = addon.name;
+                                let unitPrice = 0;
+                                if (
+                                  !addonName ||
+                                  typeof addon.ingredient === "undefined"
+                                ) {
+                                  // Buscar no array de produtos
+                                  const prod = products.find(
+                                    (p) => p.id === item.product_id
+                                  );
+                                  const prodAddon = prod?.addons?.find(
+                                    (a) => a.id === addon.product_addon_id
+                                  );
+                                  addonName = prodAddon?.ingredient?.name || "";
+                                  unitPrice =
+                                    Number(prodAddon?.ingredient?.unit_price) ||
+                                    0;
+                                } else if (addon.ingredient) {
+                                  unitPrice =
+                                    Number(addon.ingredient.unit_price) || 0;
+                                }
+                                const extraPrice =
+                                  Number(addon.extra_price) || 0;
+                                return (
+                                  <div
+                                    key={index}
+                                    style={{ marginLeft: "8px" }}
+                                  >
+                                    • Adicional: {addon.quantity}x {addonName}
+                                    {extraPrice + unitPrice > 0 && (
+                                      <span style={{ color: "#28a745" }}>
+                                        {" "}
+                                        (+R${" "}
+                                        {(extraPrice + unitPrice).toFixed(2)})
+                                      </span>
+                                    )}
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          )}
+                          <CartItemPrice>
+                            R$ {item.price.toFixed(2)}
+                          </CartItemPrice>
+                        </CartItemInfo>
+                        <CartItemQuantity>
+                          <QuantityButton
+                            onClick={() =>
+                              handleUpdateQuantity(
+                                item.product_id,
+                                -1,
+                                item.options?.map((opt) => ({
+                                  option_id: opt.option_id,
+                                  option_value_id: opt.option_value_id,
+                                }))
+                              )
+                            }
+                          >
+                            -
+                          </QuantityButton>
+                          <span>{item.quantity}</span>
+                          <QuantityButton
+                            onClick={() =>
+                              handleUpdateQuantity(
+                                item.product_id,
+                                1,
+                                item.options?.map((opt) => ({
+                                  option_id: opt.option_id,
+                                  option_value_id: opt.option_value_id,
+                                }))
+                              )
+                            }
+                          >
+                            +
+                          </QuantityButton>
+                        </CartItemQuantity>
+                      </CartItem>
+                    ))}
+                  </CartItems>
+
+                  <CartTotal>
+                    <span>Total:</span>
+                    <span>R$ {calculateTotal().toFixed(2)}</span>
+                  </CartTotal>
+
+                  <SubmitButton
+                    onClick={handleContinue}
+                    disabled={cart.length === 0}
+                  >
+                    Continuar Pedido
+                  </SubmitButton>
+                </>
+              ) : (
+                (() => {
+                  return (
+                    <form onSubmit={handleSubmit}>
+                      {pdvMode === "new-session" && (
+                        <FormGroup>
+                          <Label>Nome da comanda / Mesa</Label>
+                          <Input
+                            type="text"
+                            name="table"
+                            value={formData.table}
+                            onChange={handleInputChange}
+                            required
+                          />
+                        </FormGroup>
+                      )}
+
+                      <FormGroup>
+                        <Label>Observações</Label>
+                        <TextArea
+                          name="notes"
+                          value={formData.notes}
+                          onChange={handleInputChange}
+                          placeholder="Ex: servir refrigerante somente com o lanche."
+                        />
+                      </FormGroup>
+
+                      {error && <ErrorMessage>{error}</ErrorMessage>}
+
+                      <SubmitButton type="submit" disabled={isSubmitting}>
+                        {isSubmitting
+                          ? "Enviando..."
+                          : pdvMode === "new-session"
+                          ? "Finalizar Pedido"
+                          : "Adicionar à Comanda"}
+                      </SubmitButton>
+
+                      <SubmitButton
+                        type="button"
+                        onClick={handleBack}
+                        style={{
+                          background: theme.colors.background,
+                          color: theme.colors.text,
+                          border: `1px solid ${theme.colors.border}`,
+                        }}
+                      >
+                        Voltar ao Carrinho
+                      </SubmitButton>
+                    </form>
+                  );
+                })()
+              )}
+            </>
+          )}
+        </CartContainer>
+
+        <Modal
+          open={!!modalProduct}
+          onClose={() => setModalProduct(null)}
+          title={modalProduct?.name}
+          width="640px"
+        >
+          {modalProduct && (
+            <ModalContentContainer>
+              <ModalProductImage
+                src={modalProduct.thumbnail}
+                alt={modalProduct.name}
+              />
+              <ModalDescription>{modalProduct.description}</ModalDescription>
+              <QuantityRow>
+                <QuantityButton
+                  onClick={() => setModalQuantity((q) => Math.max(1, q - 1))}
+                >
+                  -
+                </QuantityButton>
+                <QuantityValue>{modalQuantity}</QuantityValue>
+                <QuantityButton onClick={() => setModalQuantity((q) => q + 1)}>
+                  +
+                </QuantityButton>
+              </QuantityRow>
+              <div
+                style={{
+                  maxHeight: 320,
+                  overflowY: "auto",
+                  marginBottom: 16,
+                  paddingRight: 4,
+                }}
+              >
+                {modalProduct.options && modalProduct.options.length > 0 && (
+                  <OptionsContainer>
+                    {modalProduct.options.map((option) => (
+                      <OptionGroup key={option.id} style={{ marginBottom: 18 }}>
+                        <OptionTitle
+                          style={{ fontSize: "1rem", fontWeight: 600 }}
+                        >
+                          {option.name}
+                          {option.required && (
+                            <span className="required">*</span>
+                          )}
+                        </OptionTitle>
+                        <OptionValues style={{ gap: 10 }}>
+                          {option.values.map((value) => {
+                            const isSelected = (
+                              selectedOptions[option.id!] || []
+                            ).includes(value.id!);
+                            const priceIncrement = Number(
+                              value.price_increment
+                            );
+                            return (
+                              <OptionValue
+                                key={value.id}
+                                isSelected={isSelected}
+                                onClick={() =>
+                                  handleOptionChange(
+                                    option.id!,
+                                    value.id!,
+                                    option.type === "multiple"
+                                  )
+                                }
+                                style={{
+                                  minWidth: 0,
+                                  fontSize: "0.98rem",
+                                  padding: "8px 10px",
+                                  borderRadius: 6,
+                                }}
+                              >
+                                <input
+                                  type={
+                                    option.type === "multiple"
+                                      ? "checkbox"
+                                      : "radio"
+                                  }
+                                  name={`option-${option.id}`}
+                                  checked={isSelected}
+                                  onChange={() => {}} // Handled by onClick
+                                  style={{ marginRight: 8 }}
+                                />
+                                <OptionValueInfo>
+                                  <OptionValueName
+                                    style={{
+                                      fontSize: "0.98rem",
+                                      fontWeight: 500,
+                                    }}
+                                  >
+                                    {value.name}
+                                  </OptionValueName>
+                                  <OptionValuePrice
+                                    color={
+                                      priceIncrement > 0
+                                        ? "#28a745"
+                                        : priceIncrement < 0
+                                        ? "#dc3545"
+                                        : undefined
+                                    }
+                                    style={{ fontSize: "0.95rem" }}
+                                  >
+                                    {priceIncrement > 0
+                                      ? `+R$ ${priceIncrement.toFixed(2)}`
+                                      : priceIncrement < 0
+                                      ? `-R$ ${Math.abs(priceIncrement).toFixed(
+                                          2
+                                        )}`
+                                      : "Grátis"}
+                                  </OptionValuePrice>
+                                </OptionValueInfo>
+                              </OptionValue>
+                            );
+                          })}
+                        </OptionValues>
+                      </OptionGroup>
+                    ))}
+                  </OptionsContainer>
+                )}
+                {modalProduct.addons && modalProduct.addons.length > 0 && (
+                  <div style={{ margin: "18px 0 8px 0" }}>
+                    <div
+                      style={{
+                        fontWeight: 600,
+                        color: "#222",
+                        marginBottom: 8,
+                        fontSize: "1rem",
+                      }}
+                    >
+                      Adicionais
+                    </div>
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 18,
+                        width: "100%",
+                      }}
+                    >
+                      {modalProduct.addons.map((addon) => {
+                        const max = addon.max_quantity || 99;
+                        const min = addon.is_required ? 1 : 0;
+                        const value = selectedAddons[addon.id] || 0;
+                        return (
                           <div
+                            key={addon.id}
                             style={{
                               display: "flex",
                               alignItems: "center",
-                              gap: 14,
-                              marginLeft: "auto",
+                              gap: 28,
+                              background: "#fafbfc",
+                              border: "1px solid #ececec",
+                              borderRadius: 10,
+                              padding: "18px 28px",
+                              width: "100%",
                             }}
                           >
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setSelectedAddons((prev) => ({
-                                  ...prev,
-                                  [addon.id]: Math.max(min, value - 1),
-                                }))
-                              }
+                            {addon.ingredient?.thumbnail && (
+                              <img
+                                src={addon.ingredient.thumbnail}
+                                alt={addon.ingredient.name}
+                                style={{
+                                  width: 54,
+                                  height: 54,
+                                  objectFit: "cover",
+                                  borderRadius: 8,
+                                  border: "1px solid #ddd",
+                                  flexShrink: 0,
+                                }}
+                              />
+                            )}
+                            <div
                               style={{
-                                background: "#eee",
-                                border: "none",
-                                borderRadius: 6,
-                                width: 40,
-                                height: 40,
-                                fontWeight: 700,
-                                fontSize: 26,
-                                cursor: "pointer",
+                                flex: 1,
+                                minWidth: 0,
+                                display: "flex",
+                                flexDirection: "column",
+                                justifyContent: "center",
                               }}
                             >
-                              -
-                            </button>
-                            <span
+                              <div
+                                style={{
+                                  fontWeight: 600,
+                                  whiteSpace: "nowrap",
+                                  overflow: "hidden",
+                                  textOverflow: "ellipsis",
+                                  fontSize: "1.18rem",
+                                }}
+                              >
+                                {addon.ingredient?.name}
+                              </div>
+                              <div
+                                style={{
+                                  fontSize: "1.07rem",
+                                  color: "#666",
+                                  marginTop: 4,
+                                }}
+                              >
+                                Valor unitário:{" "}
+                                <b>
+                                  R${" "}
+                                  {(
+                                    Number(addon.extra_price) +
+                                    Number(addon.ingredient?.unit_price || 0)
+                                  ).toFixed(2)}
+                                </b>
+                                {addon.max_quantity &&
+                                  ` | Máx: ${addon.max_quantity}`}
+                                {addon.is_required ? (
+                                  <span
+                                    style={{ color: "#d32f2f", marginLeft: 10 }}
+                                  >
+                                    (Obrigatório)
+                                  </span>
+                                ) : null}
+                              </div>
+                            </div>
+                            <div
                               style={{
-                                minWidth: 28,
-                                textAlign: "center",
-                                fontWeight: 600,
-                                fontSize: 22,
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 14,
+                                marginLeft: "auto",
                               }}
                             >
-                              {value}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                setSelectedAddons((prev) => ({
-                                  ...prev,
-                                  [addon.id]: Math.min(max, value + 1),
-                                }))
-                              }
-                              style={{
-                                background: "#eee",
-                                border: "none",
-                                borderRadius: 6,
-                                width: 40,
-                                height: 40,
-                                fontWeight: 700,
-                                fontSize: 26,
-                                cursor: "pointer",
-                              }}
-                            >
-                              +
-                            </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSelectedAddons((prev) => ({
+                                    ...prev,
+                                    [addon.id]: Math.max(min, value - 1),
+                                  }))
+                                }
+                                style={{
+                                  background: "#eee",
+                                  border: "none",
+                                  borderRadius: 6,
+                                  width: 40,
+                                  height: 40,
+                                  fontWeight: 700,
+                                  fontSize: 26,
+                                  cursor: "pointer",
+                                }}
+                              >
+                                -
+                              </button>
+                              <span
+                                style={{
+                                  minWidth: 28,
+                                  textAlign: "center",
+                                  fontWeight: 600,
+                                  fontSize: 22,
+                                }}
+                              >
+                                {value}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setSelectedAddons((prev) => ({
+                                    ...prev,
+                                    [addon.id]: Math.min(max, value + 1),
+                                  }))
+                                }
+                                style={{
+                                  background: "#eee",
+                                  border: "none",
+                                  borderRadius: 6,
+                                  width: 40,
+                                  height: 40,
+                                  fontWeight: 700,
+                                  fontSize: 26,
+                                  cursor: "pointer",
+                                }}
+                              >
+                                +
+                              </button>
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
+                )}
+              </div>
+              {optionErrors.length > 0 && (
+                <OptionErrorMessage>
+                  {optionErrors.map((error, index) => (
+                    <div key={index}>{error}</div>
+                  ))}
+                </OptionErrorMessage>
               )}
-            </div>
-            {optionErrors.length > 0 && (
-              <OptionErrorMessage>
-                {optionErrors.map((error, index) => (
-                  <div key={index}>{error}</div>
-                ))}
-              </OptionErrorMessage>
-            )}
-            <ModalTextarea
-              placeholder="Observações para o pedido (ex: sem cebola, ao ponto, etc)"
-              value={productNote}
-              onChange={(e) => setProductNote(e.target.value)}
-            />
-            <AddToCartButton onClick={handleAddToCartWithNote}>
-              Adicionar ao Carrinho
-            </AddToCartButton>
-          </ModalContentContainer>
-        )}
-      </Modal>
-    </Container>
+              <ModalTextarea
+                placeholder="Observações para o pedido (ex: sem cebola, ao ponto, etc)"
+                value={productNote}
+                onChange={(e) => setProductNote(e.target.value)}
+              />
+              <AddToCartButton onClick={handleAddToCartWithNote}>
+                Adicionar ao Carrinho
+              </AddToCartButton>
+            </ModalContentContainer>
+          )}
+        </Modal>
+      </Container>
+    </LayoutContainer>
   );
 }

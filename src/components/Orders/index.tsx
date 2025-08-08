@@ -9,6 +9,8 @@ import type { Order } from "../../services/api/ordersApi";
 import { useSubscriptionError } from "../../hooks/useSubscriptionError";
 import { FaWhatsapp } from "react-icons/fa";
 import { handlePrintOrder } from "../../utils/print";
+import { Container } from "@/styles/globalStyles";
+import LayoutContainer from "@/layout/LayoutContainer";
 
 const notificationSound = new Audio("/notification.mp3");
 
@@ -114,155 +116,179 @@ export default function Orders() {
     return <S.LoadingMessage>Carregando pedidos...</S.LoadingMessage>;
 
   return (
-    <S.Container>
-      <h1>Painel de Pedidos</h1>
-      {error && <S.ErrorMessage>{error}</S.ErrorMessage>}
-      <S.KanbanBoard>
-        {statuses.map((status) => (
-          <S.Column key={status}>
-            <S.StatusHeader status={status}>
-              {getStatusLabel(status)} ({groupedOrders[status]?.length || 0})
-            </S.StatusHeader>
-            <S.OrderListWrapper>
-              {groupedOrders[status]?.map((order) => (
-                <S.OrderCard key={order.id}>
-                  <S.OrderHeader>
-                    <S.OrderId>#{order.id}</S.OrderId>
-                    <S.OrderTotal>R$ {order.total_amount}</S.OrderTotal>
-                  </S.OrderHeader>
-                  <div
-                    style={{
-                      margin: "4px 0 8px 0",
-                      fontWeight: 500,
-                      color: "#666",
-                    }}
-                  >
-                    Tipo:{" "}
-                    {order.type === "dinein"
-                      ? "Comanda"
-                      : order.type === "delivery"
-                      ? "Delivery"
-                      : order.type}
-                  </div>
-                  <S.OrderInfo>
-                    <div>
-                      <strong>Cliente:</strong>{" "}
-                      {order.table_session_id
-                        ? order.table_session?.table
-                        : order.delivery_name}
+    <LayoutContainer>
+      <Container>
+        <h1>Painel de Pedidos</h1>
+        {error && <S.ErrorMessage>{error}</S.ErrorMessage>}
+        <S.KanbanBoard>
+          {statuses.map((status) => (
+            <S.Column key={status}>
+              <S.StatusHeader status={status}>
+                {getStatusLabel(status)} ({groupedOrders[status]?.length || 0})
+              </S.StatusHeader>
+              <S.OrderListWrapper>
+                {groupedOrders[status]?.map((order) => (
+                  <S.OrderCard key={order.id}>
+                    <S.OrderHeader>
+                      <S.OrderId>#{order.id}</S.OrderId>
+                      <S.OrderTotal>R$ {order.total_amount}</S.OrderTotal>
+                    </S.OrderHeader>
+                    <div
+                      style={{
+                        margin: "4px 0 8px 0",
+                        fontWeight: 500,
+                        color: "#666",
+                      }}
+                    >
+                      Tipo:{" "}
+                      {order.type === "dinein"
+                        ? "Comanda"
+                        : order.type === "delivery"
+                        ? "Delivery"
+                        : order.type}
                     </div>
-                    {!order.table_session_id && (
-                      <>
-                        <div>
-                          <strong>Endereço:</strong> {order.delivery_address}
-                        </div>
-                        <div>
-                          <strong>Telefone:</strong> {order.delivery_phone}
-                          {order.delivery_phone && (
-                            <button
-                              style={{
-                                marginLeft: "0.5rem",
-                                background: "none",
-                                border: "none",
-                                cursor: "pointer",
-                                padding: 0,
-                                display: "inline-flex",
-                                alignItems: "center",
-                              }}
-                              title="Abrir WhatsApp"
-                              onClick={() => {
-                                const phone = order.delivery_phone?.replace(
-                                  /\D/g,
-                                  ""
-                                );
-                                window.open(`https://wa.me/${phone}`, "_blank");
-                              }}
-                            >
-                              <FaWhatsapp size={20} color="#25D366" />
-                            </button>
-                          )}
-                        </div>
-                        <div>
-                          <strong>Pagamento:</strong> {order.payment_method}
-                        </div>
-                      </>
-                    )}
-                  </S.OrderInfo>
-                  <S.OrderItems>
-                    <strong>Itens:</strong>
+                    <S.OrderInfo>
+                      <div>
+                        <strong>Cliente:</strong>{" "}
+                        {order.table_session_id
+                          ? order.table_session?.table
+                          : order.delivery_name}
+                      </div>
+                      {!order.table_session_id && (
+                        <>
+                          <div>
+                            <strong>Endereço:</strong> {order.delivery_address}
+                          </div>
+                          <div>
+                            <strong>Telefone:</strong> {order.delivery_phone}
+                            {order.delivery_phone && (
+                              <button
+                                style={{
+                                  marginLeft: "0.5rem",
+                                  background: "none",
+                                  border: "none",
+                                  cursor: "pointer",
+                                  padding: 0,
+                                  display: "inline-flex",
+                                  alignItems: "center",
+                                }}
+                                title="Abrir WhatsApp"
+                                onClick={() => {
+                                  const phone = order.delivery_phone?.replace(
+                                    /\D/g,
+                                    ""
+                                  );
+                                  window.open(
+                                    `https://wa.me/${phone}`,
+                                    "_blank"
+                                  );
+                                }}
+                              >
+                                <FaWhatsapp size={20} color="#25D366" />
+                              </button>
+                            )}
+                          </div>
+                          <div>
+                            <strong>Pagamento:</strong> {order.payment_method}
+                          </div>
+                        </>
+                      )}
+                    </S.OrderInfo>
+                    <S.OrderItems>
+                      <strong>Itens:</strong>
 
-                    {order.items.map((item) => (
-                      <S.OrderItem key={item.id}>
-                        <div
-                          style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            width: "100%",
-                          }}
-                        >
+                      {order.items.map((item) => (
+                        <S.OrderItem key={item.id}>
                           <div
                             style={{
                               display: "flex",
-                              alignItems: "flex-start",
+                              flexDirection: "column",
                               width: "100%",
                             }}
                           >
-                            <S.ItemThumbnail src={item.product.thumbnail} />
                             <div
                               style={{
                                 display: "flex",
-                                flexDirection: "column",
-                                marginLeft: 12,
-                                flex: 1,
-                                minWidth: 0,
+                                alignItems: "flex-start",
+                                width: "100%",
                               }}
                             >
-                              <span
+                              <S.ItemThumbnail src={item.product.thumbnail} />
+                              <div
                                 style={{
-                                  fontWeight: 600,
-                                  fontSize: "1.05em",
-                                  whiteSpace: "nowrap",
-                                  overflow: "hidden",
-                                  textOverflow: "ellipsis",
+                                  display: "flex",
+                                  flexDirection: "column",
+                                  marginLeft: 12,
+                                  flex: 1,
+                                  minWidth: 0,
                                 }}
                               >
-                                {item.quantity}x {item.product.name}
-                              </span>
-                              {item.product.description && (
                                 <span
                                   style={{
-                                    color: "#888",
-                                    fontSize: "0.93em",
-                                    marginTop: 2,
-                                    whiteSpace: "normal",
+                                    fontWeight: 600,
+                                    fontSize: "1.05em",
+                                    whiteSpace: "nowrap",
                                     overflow: "hidden",
                                     textOverflow: "ellipsis",
-                                    maxWidth: 260,
                                   }}
                                 >
-                                  {item.product.description}
+                                  {item.quantity}x {item.product.name}
                                 </span>
-                              )}
-                              {item.note && (
-                                <span
-                                  style={{
-                                    color: "#b71c1c",
-                                    fontSize: "0.92em",
-                                    marginTop: 2,
-                                  }}
-                                >
-                                  {item.note}
-                                </span>
-                              )}
+                                {item.product.description && (
+                                  <span
+                                    style={{
+                                      color: "#888",
+                                      fontSize: "0.93em",
+                                      marginTop: 2,
+                                      whiteSpace: "normal",
+                                      overflow: "hidden",
+                                      textOverflow: "ellipsis",
+                                      maxWidth: 260,
+                                    }}
+                                  >
+                                    {item.product.description}
+                                  </span>
+                                )}
+                                {item.note && (
+                                  <span
+                                    style={{
+                                      color: "#b71c1c",
+                                      fontSize: "0.92em",
+                                      marginTop: 2,
+                                    }}
+                                  >
+                                    {item.note}
+                                  </span>
+                                )}
+                              </div>
                             </div>
-                          </div>
-                          {item.order_options &&
-                            item.order_options.length > 0 && (
-                              <div style={{ marginTop: 4 }}>
-                                {item.order_options.map(
-                                  (orderOption, index) => (
+                            {item.order_options &&
+                              item.order_options.length > 0 && (
+                                <div style={{ marginTop: 4 }}>
+                                  {item.order_options.map(
+                                    (orderOption, index) => (
+                                      <div
+                                        key={index}
+                                        style={{
+                                          fontSize: "0.92em",
+                                          color: "#444",
+                                          marginLeft: 8,
+                                          marginBottom: 2,
+                                        }}
+                                      >
+                                        {orderOption.option_value.name}
+                                      </div>
+                                    )
+                                  )}
+                                </div>
+                              )}
+                            {/* Adicionais do produto: mostrar só no formato novo, quantidade e nome */}
+                            {item.order_addons &&
+                              item.order_addons.length > 0 && (
+                                <div style={{ marginTop: 4 }}>
+                                  {item.order_addons.map((addon, idx) => (
                                     <div
-                                      key={index}
+                                      key={idx}
                                       style={{
                                         fontSize: "0.92em",
                                         color: "#444",
@@ -270,91 +296,74 @@ export default function Orders() {
                                         marginBottom: 2,
                                       }}
                                     >
-                                      {orderOption.option_value.name}
+                                      • {addon.quantity}x {addon.addon?.name}
                                     </div>
-                                  )
-                                )}
-                              </div>
-                            )}
-                          {item.order_addons &&
-                            item.order_addons.length > 0 && (
-                              <div style={{ marginTop: 4 }}>
-                                {item.order_addons.map((addon, idx) => (
-                                  <div
-                                    key={idx}
-                                    style={{
-                                      fontSize: "0.92em",
-                                      color: "#444",
-                                      marginLeft: 8,
-                                      marginBottom: 2,
-                                    }}
-                                  >
-                                    • Adicional: {addon.quantity}x{" "}
-                                    {addon.ingredient?.name}
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                        </div>
-                      </S.OrderItem>
-                    ))}
-                  </S.OrderItems>
-                  <S.StatusSelect
-                    value={order.status}
-                    onChange={(e) => handleStatusChange(order, e.target.value)}
-                  >
-                    {statuses.map((status) => (
-                      <option key={status} value={status}>
-                        {getStatusLabel(status)}
-                      </option>
-                    ))}
-                  </S.StatusSelect>
-                  {/* Botão de imprimir */}
-                  <button
-                    style={{
-                      marginTop: "0.75rem",
-                      width: "100%",
-                      background: "#222",
-                      color: "#fff",
-                      border: "none",
-                      borderRadius: 6,
-                      padding: "0.5rem",
-                      fontWeight: 600,
-                      cursor: "pointer",
-                    }}
-                    onClick={() => {
-                      const orderForPrint = {
-                        ...order,
-                        items: order.items.map((item) => ({
-                          ...item,
-                          note: [
-                            ...(item.order_options || []).map(
-                              (option) => `${option.option_value.name}`
-                            ),
-                            ...(item.order_addons || []).map(
-                              (addon) =>
-                                `${addon.quantity}x ${addon.ingredient?.name}`
-                            ),
-                          ].join(", "),
-                        })),
-                      };
-                      handlePrintOrder(orderForPrint);
-                    }}
-                  >
-                    Imprimir
-                  </button>
-                  {order.status === "completed" ||
-                  order.status === "cancelled" ? (
-                    <S.FinishBtn onClick={() => handleFinishOrder(order)}>
-                      Finalizar
-                    </S.FinishBtn>
-                  ) : null}
-                </S.OrderCard>
-              ))}
-            </S.OrderListWrapper>
-          </S.Column>
-        ))}
-      </S.KanbanBoard>
-    </S.Container>
+                                  ))}
+                                </div>
+                              )}
+                          </div>
+                        </S.OrderItem>
+                      ))}
+                    </S.OrderItems>
+                    <S.StatusSelect
+                      value={order.status}
+                      onChange={(e) =>
+                        handleStatusChange(order, e.target.value)
+                      }
+                    >
+                      {statuses.map((status) => (
+                        <option key={status} value={status}>
+                          {getStatusLabel(status)}
+                        </option>
+                      ))}
+                    </S.StatusSelect>
+                    {/* Botão de imprimir */}
+                    <button
+                      style={{
+                        marginTop: "0.75rem",
+                        width: "100%",
+                        background: "#222",
+                        color: "#fff",
+                        border: "none",
+                        borderRadius: 6,
+                        padding: "0.5rem",
+                        fontWeight: 600,
+                        cursor: "pointer",
+                      }}
+                      onClick={() => {
+                        const orderForPrint = {
+                          ...order,
+                          items: order.items.map((item) => ({
+                            ...item,
+                            note: [
+                              ...(item.order_options || []).map(
+                                (option) => `${option.option_value.name}`
+                              ),
+                              ...(item.order_addons || []).map(
+                                (addon) =>
+                                  `${addon.quantity}x ${addon.addon?.name}`
+                              ),
+                            ].join(", "),
+                          })),
+                        };
+                        handlePrintOrder(orderForPrint);
+                      }}
+                    >
+                      Imprimir
+                    </button>
+                    {order.status === "completed" ||
+                    order.status === "cancelled" ? (
+                      <S.FinishBtn onClick={() => handleFinishOrder(order)}>
+                        Finalizar
+                      </S.FinishBtn>
+                    ) : null}
+                  </S.OrderCard>
+                ))}
+              </S.OrderListWrapper>
+            </S.Column>
+          ))}
+        </S.KanbanBoard>
+      </Container>
+    </LayoutContainer>
   );
 }

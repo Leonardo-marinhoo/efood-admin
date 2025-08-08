@@ -1,11 +1,176 @@
-import ProductList from "@/components/ProductList";
-import Container from "@/components/ui/Container";
+import { useGetProductsQuery, type Product } from "@/services/api/productsApi";
+import { useGetCategoriesQuery } from "@/services/api/productCategoriesApi";
+import { Container } from "@/styles/globalStyles";
+import type { ProductCategory } from "@/types/product/Category";
+import { IoIosAddCircle } from "react-icons/io";
+import LayoutContainer from "@/layout/LayoutContainer";
+import PageHero from "@/layout/PageHero";
+import * as S from "./styles";
+import ProductEditor from "@/containers/ProductEditor";
+import IngredientEditor from "@/containers/IngredientEditor";
+import CategoryEditor from "@/containers/CategoryEditor";
+import AddonEditor from "@/containers/AddonEditor";
+import { useState } from "react";
+
+type OrderedProductsData = {
+  category: ProductCategory;
+  products: Product[];
+};
 
 const ProductsPage = () => {
+  const { data: products, isLoading } = useGetProductsQuery();
+  const { data: categories, isLoading: isLoadingCategories } =
+    useGetCategoriesQuery();
+  const [isModalOpen, setModalOpen] = useState<boolean>(false);
+  const [isIngredientEditorOpen, setIngredientEditorOpen] =
+    useState<boolean>(false);
+  const [isAddonEditorOpen, setAddonEditorOpen] = useState<boolean>(false);
+  const [modalCategory, setModalCategory] = useState<ProductCategory>();
+  const [editProductId, setEditProductId] = useState<number | null>(null);
+  const [isCategoryEditorOpen, setCategoryEditorOpen] =
+    useState<boolean>(false);
+  const [editCategory, setEditCategory] = useState<ProductCategory>();
+  const handleOpenCategoryEditor = (category: ProductCategory) => {
+    setEditCategory(category);
+    setCategoryEditorOpen(true);
+  };
+
+  // Mapeia produtos por categoriaId
+  const productsByCategory: Record<number, Product[]> = {};
+  products?.forEach((product) => {
+    const categoryId = product.category.id;
+    if (!productsByCategory[categoryId]) {
+      productsByCategory[categoryId] = [];
+    }
+    productsByCategory[categoryId].push(product);
+  });
+
+  // Lista final de categorias e seus produtos
+  const productsData: OrderedProductsData[] =
+    categories
+      ?.slice()
+      .reverse()
+      .map((category) => ({
+        category,
+        products: productsByCategory[category.id] || [],
+      })) || [];
+
+  const handleOpenModal = (category: ProductCategory) => {
+    setModalCategory(category);
+    setModalOpen(true);
+    setEditProductId(null);
+  };
+
+  const handleEditProduct = (productId: number, category: ProductCategory) => {
+    setEditProductId(productId);
+    setModalCategory(category);
+    setModalOpen(true);
+  };
+
+  if (isLoading || isLoadingCategories) {
+    return <div>Carregando Produtos e Categorias...</div>;
+  }
   return (
-    <Container>
-      <ProductList />
-    </Container>
+    <LayoutContainer>
+      {isModalOpen && modalCategory && (
+        <ProductEditor
+          onClose={() => setModalOpen(false)}
+          category={modalCategory}
+          productId={editProductId}
+          onOpenIngredientEditor={() => setIngredientEditorOpen(true)}
+        />
+      )}
+      {isAddonEditorOpen && (
+        <AddonEditor onClose={() => setAddonEditorOpen(false)} />
+      )}
+      {isIngredientEditorOpen && (
+        <IngredientEditor onClose={() => setIngredientEditorOpen(false)} />
+      )}
+      {isCategoryEditorOpen && (
+        <CategoryEditor
+          onClose={() => setCategoryEditorOpen(false)}
+          category={editCategory}
+        />
+      )}
+      <Container>
+        <PageHero />
+        <S.CategoriesContainer>
+          {/* Tab colapsada para criar nova categoria */}
+          <S.CategoryTab>
+            <S.TabHeader
+              style={{ cursor: "pointer", opacity: 0.7 }}
+              onClick={() => {
+                setCategoryEditorOpen(true);
+                setEditCategory(undefined);
+              }}
+            >
+              <S.TabName
+                style={{ color: "#aaa", display: "flex", alignItems: "center" }}
+              >
+                <IoIosAddCircle style={{ marginRight: 8 }} />
+                Criar nova categoria
+              </S.TabName>
+            </S.TabHeader>
+          </S.CategoryTab>
+          {productsData?.map(({ category, products }) => (
+            <S.CategoryTab key={category.id}>
+              <S.TabHeader>
+                <S.TabName>
+                  {category.icon_image && (
+                    <img
+                      src={category.icon_image}
+                      alt="icone"
+                      style={{
+                        width: 24,
+                        height: 24,
+                        objectFit: "contain",
+                        marginRight: 8,
+                        verticalAlign: "middle",
+                      }}
+                    />
+                  )}
+                  {category.name}
+                </S.TabName>
+                <S.TabQuantity>Produtos: {products.length}</S.TabQuantity>
+                <button
+                  style={{ marginLeft: "1rem", cursor: "pointer" }}
+                  onClick={() => handleOpenCategoryEditor(category)}
+                >
+                  Editar Categoria
+                </button>
+              </S.TabHeader>
+              <S.TabBody>
+                {products.map((product, index) => (
+                  <S.ProductCard
+                    key={index}
+                    onClick={() => handleEditProduct(product.id, category)}
+                  >
+                    <S.ProductThumbnail>
+                      <img src={product.thumbnail} />
+                    </S.ProductThumbnail>
+                    <S.ProductBody>
+                      <S.ProductName>{product.name}</S.ProductName>
+                      <S.ProductDescription>
+                        {product.description}
+                      </S.ProductDescription>
+                      <S.ProductFooter>
+                        <S.PriceBadge>R$ {product.price}</S.PriceBadge>
+                      </S.ProductFooter>
+                    </S.ProductBody>
+                  </S.ProductCard>
+                ))}
+                <S.ProductCard onClick={() => handleOpenModal(category)}>
+                  <S.ProductPlaceholder>
+                    <IoIosAddCircle />
+                    Adicionar Produto
+                  </S.ProductPlaceholder>
+                </S.ProductCard>
+              </S.TabBody>
+            </S.CategoryTab>
+          ))}
+        </S.CategoriesContainer>
+      </Container>
+    </LayoutContainer>
   );
 };
 

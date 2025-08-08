@@ -75,7 +75,7 @@ export function Sidebar({
             <S.LogoImage src={logo} alt="FoodIA Logo" />
           )}
         </S.LogoLink>
-        <S.Divider />
+        {/* <S.Divider /> */}
       </S.Logo>
       <S.Nav>
         {sidebarLinks.map((item) => (

@@ -15,7 +15,7 @@ export const Aside = styled.aside<{ $collapsed?: boolean }>`
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 0 0 24px 24px;
+  padding: 0 0 24px 0px;
   z-index: 1200;
   transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   overflow: visible;
@@ -97,6 +97,7 @@ export const Nav = styled.nav`
   gap: 4px;
   width: 100%;
   flex: 1;
+  padding-left: 0.5rem;
 `;
 
 export const NavLink = styled.div<{ $active?: boolean; $collapsed?: boolean }>`

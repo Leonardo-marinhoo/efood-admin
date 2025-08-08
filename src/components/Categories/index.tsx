@@ -13,6 +13,8 @@ import type {
 import CategoryForm from "../CategoryForm";
 import { FaThLarge } from "react-icons/fa";
 import { useTheme } from "styled-components";
+import { Container } from "@/styles/globalStyles";
+import LayoutContainer from "@/layout/LayoutContainer";
 
 export default function Categories() {
   const { data: categories = [], isLoading } = useGetCategoriesQuery();
@@ -172,106 +174,108 @@ export default function Categories() {
   const theme = useTheme();
 
   return (
-    <S.Container>
-      <S.Header>
-        <S.Title>Categorias</S.Title>
-        <S.AddButton onClick={() => handleOpenModal()}>
-          Nova Categoria
-        </S.AddButton>
-      </S.Header>
+    <LayoutContainer>
+      <Container>
+        <S.Header>
+          <S.Title>Categorias</S.Title>
+          <S.AddButton onClick={() => handleOpenModal()}>
+            Nova Categoria
+          </S.AddButton>
+        </S.Header>
 
-      <S.Grid>
-        {categories.map((category) => (
-          <S.Card key={category.id}>
-            <S.CardBanner>
-              <S.CategoryNavTitle>
-                Como os clientes verão no seu cardápio:
-              </S.CategoryNavTitle>
-              <S.CategoryNavMock>
-                <span
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 4,
-                    fontWeight: 500,
-                    color: theme.colors.primary,
-                  }}
-                >
-                  <FaThLarge size={20} color={theme.colors.primary} /> Todos
-                </span>
-                <span style={{ color: "#ddd", fontWeight: 700 }}>|</span>
-                <span
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 4,
-                    fontWeight: 500,
-                  }}
-                >
-                  {category.icon_image && (
-                    <img
+        <S.Grid>
+          {categories.map((category) => (
+            <S.Card key={category.id}>
+              <S.CardBanner>
+                <S.CategoryNavTitle>
+                  Como os clientes verão no seu cardápio:
+                </S.CategoryNavTitle>
+                <S.CategoryNavMock>
+                  <span
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 4,
+                      fontWeight: 500,
+                      color: theme.colors.primary,
+                    }}
+                  >
+                    <FaThLarge size={20} color={theme.colors.primary} /> Todos
+                  </span>
+                  <span style={{ color: "#ddd", fontWeight: 700 }}>|</span>
+                  <span
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: 4,
+                      fontWeight: 500,
+                    }}
+                  >
+                    {category.icon_image && (
+                      <img
+                        src={category.icon_image}
+                        alt={category.name + " icon"}
+                        style={{
+                          width: 20,
+                          height: 20,
+                          objectFit: "contain",
+                          borderRadius: 4,
+                        }}
+                      />
+                    )}
+                    {category.name}
+                  </span>
+                </S.CategoryNavMock>
+                <S.CategoryNavOverlay />
+              </S.CardBanner>
+              <S.CardContent>
+                {category.icon_image && !iconLoadError[category.id] && (
+                  <S.CardIcon>
+                    <S.IconImage
                       src={category.icon_image}
-                      alt={category.name + " icon"}
-                      style={{
-                        width: 20,
-                        height: 20,
-                        objectFit: "contain",
-                        borderRadius: 4,
+                      alt={`${category.name} icon`}
+                      onError={() => {
+                        handleImageError(category.id, "icon");
                       }}
                     />
-                  )}
-                  {category.name}
-                </span>
-              </S.CategoryNavMock>
-              <S.CategoryNavOverlay />
-            </S.CardBanner>
-            <S.CardContent>
-              {category.icon_image && !iconLoadError[category.id] && (
-                <S.CardIcon>
-                  <S.IconImage
-                    src={category.icon_image}
-                    alt={`${category.name} icon`}
-                    onError={() => {
-                      handleImageError(category.id, "icon");
-                    }}
-                  />
-                </S.CardIcon>
-              )}
-              <S.CardHeader>
-                <S.CardTitle>{category.name}</S.CardTitle>
-                <S.CardActions>
-                  <S.ActionButton onClick={() => handleOpenModal(category)}>
-                    Editar
-                  </S.ActionButton>
-                  <S.ActionButton
-                    className="delete"
-                    onClick={() => handleDelete(category.id)}
-                  >
-                    Excluir
-                  </S.ActionButton>
-                </S.CardActions>
-              </S.CardHeader>
-              {category.description && (
-                <S.CardDescription>{category.description}</S.CardDescription>
-              )}
-            </S.CardContent>
-          </S.Card>
-        ))}
-      </S.Grid>
+                  </S.CardIcon>
+                )}
+                <S.CardHeader>
+                  <S.CardTitle>{category.name}</S.CardTitle>
+                  <S.CardActions>
+                    <S.ActionButton onClick={() => handleOpenModal(category)}>
+                      Editar
+                    </S.ActionButton>
+                    <S.ActionButton
+                      className="delete"
+                      onClick={() => handleDelete(category.id)}
+                    >
+                      Excluir
+                    </S.ActionButton>
+                  </S.CardActions>
+                </S.CardHeader>
+                {category.description && (
+                  <S.CardDescription>{category.description}</S.CardDescription>
+                )}
+              </S.CardContent>
+            </S.Card>
+          ))}
+        </S.Grid>
 
-      {isModalOpen && (
-        <CategoryForm
-          editingCategory={editingCategory}
-          formData={formData}
-          bannerPreview={bannerPreview}
-          iconPreview={iconPreview}
-          error={error}
-          onInputChange={handleInputChange}
-          onImageChange={handleImageChange}
-          onSubmit={handleSubmit}
-          onClose={handleCloseModal}
-        />
-      )}
-    </S.Container>
+        {isModalOpen && (
+          <CategoryForm
+            editingCategory={editingCategory}
+            formData={formData}
+            bannerPreview={bannerPreview}
+            iconPreview={iconPreview}
+            error={error}
+            onInputChange={handleInputChange}
+            onImageChange={handleImageChange}
+            onSubmit={handleSubmit}
+            onClose={handleCloseModal}
+          />
+        )}
+      </Container>
+    </LayoutContainer>
   );
 }

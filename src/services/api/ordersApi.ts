@@ -52,21 +52,22 @@ export type OrderItemOption = {
 export type OrderItemAddon = {
   id: number;
   order_item_id: number;
-  ingredient_id: number;
+  addon_id: number;
   quantity: number;
   unit_price: string;
   extra_price: string;
   total_price: string;
   created_at: string;
   updated_at: string;
-  ingredient: {
+  addon: {
     id: number;
     tenant_id: number;
+    ingredient_id: number;
     name: string;
-    unit: string;
-    unit_price: string;
-    stock_quantity: string;
-    thumbnail: string | null;
+    extra_price: string;
+    max_quantity: number;
+    is_required: number;
+    order: number;
     created_at: string;
     updated_at: string;
   };

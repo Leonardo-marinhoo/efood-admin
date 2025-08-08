@@ -1,10 +1,10 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
-import { baseQueryWithReauth } from "./baseQueryWithReauth";
+import { baseQuery } from "./baseApi";
 import type { User, LoginRequest, LoginResponse } from "../../types/auth";
 
 export const authApi = createApi({
   reducerPath: "authApi",
-  baseQuery: baseQueryWithReauth,
+  baseQuery: baseQuery,
   tagTypes: ["User"],
   endpoints: (builder) => ({
     login: builder.mutation<LoginResponse, LoginRequest>({
@@ -12,19 +12,12 @@ export const authApi = createApi({
         url: "tenant/login",
         method: "POST",
         body: credentials,
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
       }),
       invalidatesTags: ["User"],
     }),
     getMe: builder.query<User, void>({
       query: () => ({
         url: "tenant/user",
-        headers: {
-          Accept: "application/json",
-        },
       }),
       providesTags: ["User"],
     }),

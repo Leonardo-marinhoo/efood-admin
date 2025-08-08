@@ -198,10 +198,8 @@ const CartContainer = styled.div`
   height: 100%;
   display: flex;
   flex-direction: column;
-
-  @media (max-width: ${theme.breakpoints.md}) {
-    padding: ${theme.spacing.md};
-  }
+  width: 33%;
+  overflow-y: scroll;
 
   @media (max-width: ${theme.breakpoints.sm}) {
     height: auto;

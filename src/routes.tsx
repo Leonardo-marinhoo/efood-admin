@@ -1,7 +1,6 @@
 import { Routes as RouterRoutes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "./contexts/AuthContext";
 import Login from "./pages/Login";
-import Products from "./components/Products";
 import Categories from "./components/Categories";
 import Orders from "./components/Orders";
 import PDV from "./components/PDV";
@@ -49,14 +48,6 @@ export function Routes() {
         element={
           <ProtectedRoute>
             <PDV />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/products"
-        element={
-          <ProtectedRoute>
-            <Products />
           </ProtectedRoute>
         }
       />

@@ -7,11 +7,14 @@ import { ordersApi } from "./services/api/ordersApi";
 import { tenantApi } from "./services/api/tenantApi";
 import { tableSessionsApi } from "./services/api/tableSessionsApi";
 import { authApi } from "./services/api/authApi";
+import { ingredientsApi } from "./services/api/ingredientsApi";
 import { productAddonsApi } from "./services/api/productAddonsApi";
+import layoutReducer from "./store/layoutSlice";
 
 export const store = configureStore({
   reducer: {
     auth: authReducer,
+    layout: layoutReducer,
     [productCategoriesApi.reducerPath]: productCategoriesApi.reducer,
     [productsApi.reducerPath]: productsApi.reducer,
     [productOptionsApi.reducerPath]: productOptionsApi.reducer,
@@ -19,6 +22,7 @@ export const store = configureStore({
     [tenantApi.reducerPath]: tenantApi.reducer,
     [tableSessionsApi.reducerPath]: tableSessionsApi.reducer,
     [authApi.reducerPath]: authApi.reducer,
+    [ingredientsApi.reducerPath]: ingredientsApi.reducer,
     [productAddonsApi.reducerPath]: productAddonsApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
@@ -30,6 +34,7 @@ export const store = configureStore({
       tenantApi.middleware,
       tableSessionsApi.middleware,
       authApi.middleware,
+      ingredientsApi.middleware,
       productAddonsApi.middleware
     ),
 });

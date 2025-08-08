@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { Container } from "../../components/ui/Container";
 import { Flex } from "../../components/ui/Flex";
 import { Card } from "../../components/ui/Card";
 import {
@@ -49,6 +48,8 @@ import {
   SwitchSlider,
   TextField,
 } from "./styles";
+import { Container } from "@/styles/globalStyles";
+import LayoutContainer from "@/layout/LayoutContainer";
 
 /** Função utilitária para formatar datas timestamp para dd/mm/yyyy */
 function formatDate(dateStr?: string | null) {
@@ -258,24 +259,9 @@ export default function EstablishmentInfoEdit() {
     );
   }
 
-  if (error) {
-    return (
-      <Container>
-        <Card>
-          <Flex direction="column" align="center" gap="16px">
-            <Text size="4" style={{ color: "red" }}>
-              Erro ao carregar informações do estabelecimento
-            </Text>
-          </Flex>
-        </Card>
-      </Container>
-    );
-  }
-
   return (
-    <GlobalStyles>
+    <LayoutContainer>
       <Container>
-        {/* Sessão do Plano/Assinatura */}
         {tenantInfo?.subscription && (
           <PlanSection bg={planBanner}>
             <CreditCard>
@@ -720,6 +706,6 @@ export default function EstablishmentInfoEdit() {
           </Flex>
         </Card>
       </Container>
-    </GlobalStyles>
+    </LayoutContainer>
   );
 }

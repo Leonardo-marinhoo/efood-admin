@@ -1,30 +1,14 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
 import { baseQuery } from "./baseApi";
-import type { ProductOption } from "./productOptionsApi";
+import type { Product } from "@/types/product";
 
-export type ProductImage = {
-  id: number;
-  product_id: number;
-  file_name: string;
-  file_path: string;
-  full_file_path: string;
-  is_primary: number;
-  order: number;
-  created_at: string;
-  updated_at: string;
-};
-
-export type Product = {
-  id: number;
+export type CreateProductPayload = {
   name: string;
-  description: string;
+  description?: string;
   price: number;
   stock_quantity: number;
   category_id: number;
-  category_name: string;
-  images: ProductImage[];
-  thumbnail: string;
-  options: ProductOption[];
+  images?: File[];
 };
 
 export const productsApi = createApi({
@@ -63,9 +47,6 @@ export const productsApi = createApi({
         method: "POST",
         body,
         formData: true,
-        headers: {
-          Accept: "application/json",
-        },
       }),
       invalidatesTags: ["Product"],
     }),
@@ -77,13 +58,6 @@ export const productsApi = createApi({
           method: "POST",
           body: data,
           formData: true,
-          headers: {
-            Accept: "application/json",
-            "Access-Control-Allow-Origin": "*",
-            "Access-Control-Allow-Methods":
-              "GET, POST, PUT, PATCH, DELETE, OPTIONS",
-            "Access-Control-Allow-Headers": "Content-Type, Authorization",
-          },
         };
       },
       invalidatesTags: ["Product"],

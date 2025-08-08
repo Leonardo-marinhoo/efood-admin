@@ -1,9 +1,9 @@
-import { createContext, useContext } from "react";
+import { createContext, useContext, useEffect } from "react";
 import type { ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { useLoginMutation } from "../services/api/authApi";
-import { setCredentials, logout } from "../store/authSlice";
+import { useGetMeQuery, useLoginMutation } from "../services/api/authApi";
+import { setCredentials, logout, setLoading } from "../store/authSlice";
 import type { RootState } from "../store";
 import type { User } from "../types/auth";
 
@@ -20,9 +20,10 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { user, isAuthenticated, isLoading } = useSelector(
+  const { user, isAuthenticated, isLoading, token } = useSelector(
     (state: RootState) => state.auth
   );
+  const { refetch: getMe } = useGetMeQuery();
 
   const [login] = useLoginMutation();
 
@@ -53,6 +54,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     dispatch(logout());
     navigate("/login");
   };
+  const reAuth = async () => {
+    const result = await getMe();
+    if (result.data && !result.error && token) {
+      dispatch(
+        setCredentials({
+          user: result.data,
+          token: token,
+          role_type: result.data.role?.type,
+        })
+      );
+    } else {
+      alert("Erro de Autenticação");
+      navigate("/login");
+    }
+  };
+
+  useEffect(() => {
+    if (token && !user) {
+      dispatch(setLoading(true));
+      reAuth();
+    } else {
+      navigate("./login");
+    }
+  }, []);
 
   return (
     <AuthContext.Provider

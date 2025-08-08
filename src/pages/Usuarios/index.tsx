@@ -1,5 +1,4 @@
 import React from "react";
-import { Container } from "../../components/ui/Container";
 import { Card } from "../../components/ui/Card";
 import { PageHeader } from "../../components/ui/PageHeader";
 import {
@@ -9,6 +8,8 @@ import {
 import * as S from "./styles";
 import { useState } from "react";
 import { Modal } from "../../components/ui/Modal";
+import { Container } from "@/styles/globalStyles";
+import LayoutContainer from "@/layout/LayoutContainer";
 
 const Usuarios: React.FC = () => {
   const { data, isLoading, error, refetch } = useGetTenantUsersQuery();
@@ -61,108 +62,110 @@ const Usuarios: React.FC = () => {
   };
 
   return (
-    <Container>
-      <PageHeader
-        title="Usuários do Estabelecimento"
-        actions={
-          <S.AddButton type="button" onClick={handleOpenModal}>
-            + Adicionar Usuário
-          </S.AddButton>
-        }
-        style={{ marginBottom: 24 }}
-      />
-      <Card>
-        {isLoading && <S.Loading>Carregando...</S.Loading>}
-        {error && <S.Error>Erro ao carregar usuários.</S.Error>}
-        {data && (
-          <S.UsersTable>
-            <thead>
-              <tr>
-                <th>Nome</th>
-                <th>Email</th>
-                <th>Função</th>
-                <th>Criado em</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.users.map((user) => (
-                <tr key={user.id}>
-                  <td>{user.name}</td>
-                  <td>{user.email}</td>
-                  <td>{user.role?.description || user.role?.name}</td>
-                  <td>{new Date(user.created_at).toLocaleDateString()}</td>
-                </tr>
-              ))}
-            </tbody>
-          </S.UsersTable>
-        )}
-      </Card>
-      <Modal
-        open={modalOpen}
-        onClose={handleCloseModal}
-        title="Adicionar Usuário"
-      >
-        <form onSubmit={handleSubmit}>
-          <S.FormGroup>
-            <S.Label>Nome</S.Label>
-            <S.Input
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              required
-            />
-          </S.FormGroup>
-          <S.FormGroup>
-            <S.Label>Email</S.Label>
-            <S.Input
-              name="email"
-              type="email"
-              value={form.email}
-              onChange={handleChange}
-              required
-            />
-          </S.FormGroup>
-          <S.FormGroup>
-            <S.Label>Senha</S.Label>
-            <S.Input
-              name="password"
-              type="password"
-              value={form.password}
-              onChange={handleChange}
-              required
-            />
-          </S.FormGroup>
-          <S.FormGroup>
-            <S.Label>Tipo</S.Label>
-            <S.Select
-              name="role_type"
-              value={form.role_type}
-              onChange={handleChange}
-              required
-            >
-              <option value="kitchen">Cozinha</option>
-              <option value="delivery">Entregador</option>
-            </S.Select>
-          </S.FormGroup>
-          {formError && <S.Error>{formError}</S.Error>}
-          <div
-            style={{
-              display: "flex",
-              justifyContent: "flex-end",
-              gap: 8,
-              marginTop: 16,
-            }}
-          >
-            <S.AddButton type="submit" disabled={isCreating}>
-              {isCreating ? "Adicionando..." : "Adicionar"}
+    <LayoutContainer>
+      <Container>
+        <PageHeader
+          title="Usuários do Estabelecimento"
+          actions={
+            <S.AddButton type="button" onClick={handleOpenModal}>
+              + Adicionar Usuário
             </S.AddButton>
-            <S.CancelButton type="button" onClick={handleCloseModal}>
-              Cancelar
-            </S.CancelButton>
-          </div>
-        </form>
-      </Modal>
-    </Container>
+          }
+          style={{ marginBottom: 24 }}
+        />
+        <Card>
+          {isLoading && <S.Loading>Carregando...</S.Loading>}
+          {error && <S.Error>Erro ao carregar usuários.</S.Error>}
+          {data && (
+            <S.UsersTable>
+              <thead>
+                <tr>
+                  <th>Nome</th>
+                  <th>Email</th>
+                  <th>Função</th>
+                  <th>Criado em</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.users.map((user) => (
+                  <tr key={user.id}>
+                    <td>{user.name}</td>
+                    <td>{user.email}</td>
+                    <td>{user.role?.description || user.role?.name}</td>
+                    <td>{new Date(user.created_at).toLocaleDateString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </S.UsersTable>
+          )}
+        </Card>
+        <Modal
+          open={modalOpen}
+          onClose={handleCloseModal}
+          title="Adicionar Usuário"
+        >
+          <form onSubmit={handleSubmit}>
+            <S.FormGroup>
+              <S.Label>Nome</S.Label>
+              <S.Input
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+                required
+              />
+            </S.FormGroup>
+            <S.FormGroup>
+              <S.Label>Email</S.Label>
+              <S.Input
+                name="email"
+                type="email"
+                value={form.email}
+                onChange={handleChange}
+                required
+              />
+            </S.FormGroup>
+            <S.FormGroup>
+              <S.Label>Senha</S.Label>
+              <S.Input
+                name="password"
+                type="password"
+                value={form.password}
+                onChange={handleChange}
+                required
+              />
+            </S.FormGroup>
+            <S.FormGroup>
+              <S.Label>Tipo</S.Label>
+              <S.Select
+                name="role_type"
+                value={form.role_type}
+                onChange={handleChange}
+                required
+              >
+                <option value="kitchen">Cozinha</option>
+                <option value="delivery">Entregador</option>
+              </S.Select>
+            </S.FormGroup>
+            {formError && <S.Error>{formError}</S.Error>}
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: 8,
+                marginTop: 16,
+              }}
+            >
+              <S.AddButton type="submit" disabled={isCreating}>
+                {isCreating ? "Adicionando..." : "Adicionar"}
+              </S.AddButton>
+              <S.CancelButton type="button" onClick={handleCloseModal}>
+                Cancelar
+              </S.CancelButton>
+            </div>
+          </form>
+        </Modal>
+      </Container>
+    </LayoutContainer>
   );
 };
 

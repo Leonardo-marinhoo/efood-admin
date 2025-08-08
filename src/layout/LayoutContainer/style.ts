@@ -1,0 +1,26 @@
+import { theme } from "@/styles/theme";
+import styled from "styled-components";
+
+export const Layout = styled.div`
+  display: flex;
+  flex-direction: row;
+  width: 100dvw;
+  height: 100dvh;
+  padding-left: ${theme.sidebarWidth}px;
+`;
+
+export const SideLayout = styled.div`
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  height: 100%;
+  width: 100%;
+`;
+
+export const MainContent = styled.main`
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+`;

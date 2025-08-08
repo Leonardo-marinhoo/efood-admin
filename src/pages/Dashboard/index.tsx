@@ -9,6 +9,8 @@ import { CSVLink } from "react-csv";
 import { FaDollarSign, FaReceipt, FaChartLine, FaEdit } from "react-icons/fa";
 import Swal from "sweetalert2";
 import { Modal } from "../../components/ui/Modal";
+import { Container } from "@/styles/globalStyles";
+import LayoutContainer from "@/layout/LayoutContainer";
 
 type Period = "today" | "7d" | "30d" | "all";
 
@@ -172,241 +174,243 @@ export default function Dashboard() {
   if (isLoading) return <div>Carregando dados...</div>;
 
   return (
-    <S.Container>
-      <S.Title>Métricas - Pedidos Pagos</S.Title>
-      <S.FilterContainer>
-        <S.FilterButton
-          active={period === "today"}
-          onClick={() => setPeriod("today")}
-        >
-          Hoje
-        </S.FilterButton>
-        <S.FilterButton
-          active={period === "7d"}
-          onClick={() => setPeriod("7d")}
-        >
-          Últimos 7 dias
-        </S.FilterButton>
-        <S.FilterButton
-          active={period === "30d"}
-          onClick={() => setPeriod("30d")}
-        >
-          Últimos 30 dias
-        </S.FilterButton>
-        <S.FilterButton
-          active={period === "all"}
-          onClick={() => setPeriod("all")}
-        >
-          Todos
-        </S.FilterButton>
-      </S.FilterContainer>
-      <S.BentoGrid>
-        <S.BentoBox variant="primary">
-          <S.IconWrapper>
-            <FaDollarSign />
-          </S.IconWrapper>
-          <S.MetricTitle>Receita Total (Pagos)</S.MetricTitle>
-          <S.MetricValue>{formatCurrency(stats.totalRevenue)}</S.MetricValue>
-        </S.BentoBox>
-        <S.BentoBox variant="dark">
-          <S.IconWrapper>
-            <FaReceipt />
-          </S.IconWrapper>
-          <S.MetricTitle>Total de Pedidos (Pagos)</S.MetricTitle>
-          <S.MetricValue>{stats.totalOrders}</S.MetricValue>
-        </S.BentoBox>
-        <S.BentoBox variant="dark">
-          <S.IconWrapper>
-            <FaChartLine />
-          </S.IconWrapper>
-          <S.MetricTitle>Ticket Médio (Pagos)</S.MetricTitle>
-          <S.MetricValue>{formatCurrency(stats.averageTicket)}</S.MetricValue>
-        </S.BentoBox>
-      </S.BentoGrid>
-
-      {/* Seção do Histórico de Pedidos */}
-      <S.TableContainer>
-        <S.SectionTitle>Histórico de Vendas - Pedidos Pagos</S.SectionTitle>
-        <S.DateFilterContainer>
-          <S.DateInput
-            type="date"
-            value={startDate ? formatDateForInput(startDate) : ""}
-            onChange={(e) => setStartDate(e.target.valueAsDate)}
-          />
-          <span>até</span>
-          <S.DateInput
-            type="date"
-            value={endDate ? formatDateForInput(endDate) : ""}
-            onChange={(e) => setEndDate(e.target.valueAsDate)}
-          />
-          <CSVLink
-            data={csvData}
-            headers={csvHeaders}
-            filename={"historico_vendas_pagos.csv"}
-            style={{ textDecoration: "none", marginLeft: "auto" }}
+    <LayoutContainer>
+      <Container>
+        <S.Title>Métricas - Pedidos Pagos</S.Title>
+        <S.FilterContainer>
+          <S.FilterButton
+            active={period === "today"}
+            onClick={() => setPeriod("today")}
           >
-            <S.ExportButton>Exportar</S.ExportButton>
-          </CSVLink>
-        </S.DateFilterContainer>
-        <S.OrderTable>
-          <thead>
-            <tr>
-              <th>Pedido</th>
-              <th>Data</th>
-              <th>Itens</th>
-              <th>Valor Total</th>
-              <th>Pagamento</th>
-              <th>Status</th>
-              <th>Ações</th>
-            </tr>
-          </thead>
-          <tbody>
-            {filteredOrdersForTable.map((order) => (
-              <tr key={order.id}>
-                <td>#{order.id}</td>
-                <td>{new Date(order.created_at).toLocaleString("pt-BR")}</td>
-                <td>
-                  {order.items.map((item) => (
-                    <div key={item.id}>
-                      {item.quantity}x {item.product.name}
-                    </div>
-                  ))}
-                </td>
-                <td>{formatCurrency(Number(order.total_amount))}</td>
-                <td>{order.payment_method}</td>
-                <td>
-                  <span
-                    style={{
-                      color: "#28a745",
-                      fontWeight: "600",
-                      fontSize: "0.9rem",
-                    }}
-                  >
-                    ✅ Pago
-                  </span>
-                </td>
-                <td>
-                  <button
-                    onClick={() => handleEditPaymentClick(order)}
-                    style={{
-                      background: "#007bff",
-                      color: "#fff",
-                      border: "none",
-                      borderRadius: "4px",
-                      padding: "6px 12px",
-                      cursor: "pointer",
-                      fontSize: "0.9rem",
-                      display: "flex",
-                      alignItems: "center",
-                      gap: "4px",
-                    }}
-                  >
-                    <FaEdit size={14} />
-                    Editar
-                  </button>
-                </td>
+            Hoje
+          </S.FilterButton>
+          <S.FilterButton
+            active={period === "7d"}
+            onClick={() => setPeriod("7d")}
+          >
+            Últimos 7 dias
+          </S.FilterButton>
+          <S.FilterButton
+            active={period === "30d"}
+            onClick={() => setPeriod("30d")}
+          >
+            Últimos 30 dias
+          </S.FilterButton>
+          <S.FilterButton
+            active={period === "all"}
+            onClick={() => setPeriod("all")}
+          >
+            Todos
+          </S.FilterButton>
+        </S.FilterContainer>
+        <S.BentoGrid>
+          <S.BentoBox variant="primary">
+            <S.IconWrapper>
+              <FaDollarSign />
+            </S.IconWrapper>
+            <S.MetricTitle>Receita Total (Pagos)</S.MetricTitle>
+            <S.MetricValue>{formatCurrency(stats.totalRevenue)}</S.MetricValue>
+          </S.BentoBox>
+          <S.BentoBox variant="dark">
+            <S.IconWrapper>
+              <FaReceipt />
+            </S.IconWrapper>
+            <S.MetricTitle>Total de Pedidos (Pagos)</S.MetricTitle>
+            <S.MetricValue>{stats.totalOrders}</S.MetricValue>
+          </S.BentoBox>
+          <S.BentoBox variant="dark">
+            <S.IconWrapper>
+              <FaChartLine />
+            </S.IconWrapper>
+            <S.MetricTitle>Ticket Médio (Pagos)</S.MetricTitle>
+            <S.MetricValue>{formatCurrency(stats.averageTicket)}</S.MetricValue>
+          </S.BentoBox>
+        </S.BentoGrid>
+
+        {/* Seção do Histórico de Pedidos */}
+        <S.TableContainer>
+          <S.SectionTitle>Histórico de Vendas - Pedidos Pagos</S.SectionTitle>
+          <S.DateFilterContainer>
+            <S.DateInput
+              type="date"
+              value={startDate ? formatDateForInput(startDate) : ""}
+              onChange={(e) => setStartDate(e.target.valueAsDate)}
+            />
+            <span>até</span>
+            <S.DateInput
+              type="date"
+              value={endDate ? formatDateForInput(endDate) : ""}
+              onChange={(e) => setEndDate(e.target.valueAsDate)}
+            />
+            <CSVLink
+              data={csvData}
+              headers={csvHeaders}
+              filename={"historico_vendas_pagos.csv"}
+              style={{ textDecoration: "none", marginLeft: "auto" }}
+            >
+              <S.ExportButton>Exportar</S.ExportButton>
+            </CSVLink>
+          </S.DateFilterContainer>
+          <S.OrderTable>
+            <thead>
+              <tr>
+                <th>Pedido</th>
+                <th>Data</th>
+                <th>Itens</th>
+                <th>Valor Total</th>
+                <th>Pagamento</th>
+                <th>Status</th>
+                <th>Ações</th>
               </tr>
-            ))}
-          </tbody>
-        </S.OrderTable>
-        {/* Modal de edição de método de pagamento */}
-        <Modal
-          open={showEditModal && !!selectedOrder}
-          onClose={() => {
-            setShowEditModal(false);
-            setSelectedOrder(null);
-            setSelectedPaymentMethod(null);
-          }}
-          title="Editar Método de Pagamento"
-        >
-          {selectedOrder && (
-            <div style={{ minWidth: 240, maxWidth: 400, margin: "0 auto" }}>
-              <div style={{ marginBottom: "16px" }}>
-                <strong>Pedido:</strong> #{selectedOrder.id}
-              </div>
-              <div style={{ marginBottom: "16px" }}>
-                <strong>Valor:</strong>{" "}
-                {formatCurrency(Number(selectedOrder.total_amount))}
-              </div>
-              <div style={{ marginBottom: "16px" }}>
-                <label
+            </thead>
+            <tbody>
+              {filteredOrdersForTable.map((order) => (
+                <tr key={order.id}>
+                  <td>#{order.id}</td>
+                  <td>{new Date(order.created_at).toLocaleString("pt-BR")}</td>
+                  <td>
+                    {order.items.map((item) => (
+                      <div key={item.id}>
+                        {item.quantity}x {item.product.name}
+                      </div>
+                    ))}
+                  </td>
+                  <td>{formatCurrency(Number(order.total_amount))}</td>
+                  <td>{order.payment_method}</td>
+                  <td>
+                    <span
+                      style={{
+                        color: "#28a745",
+                        fontWeight: "600",
+                        fontSize: "0.9rem",
+                      }}
+                    >
+                      ✅ Pago
+                    </span>
+                  </td>
+                  <td>
+                    <button
+                      onClick={() => handleEditPaymentClick(order)}
+                      style={{
+                        background: "#007bff",
+                        color: "#fff",
+                        border: "none",
+                        borderRadius: "4px",
+                        padding: "6px 12px",
+                        cursor: "pointer",
+                        fontSize: "0.9rem",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "4px",
+                      }}
+                    >
+                      <FaEdit size={14} />
+                      Editar
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </S.OrderTable>
+          {/* Modal de edição de método de pagamento */}
+          <Modal
+            open={showEditModal && !!selectedOrder}
+            onClose={() => {
+              setShowEditModal(false);
+              setSelectedOrder(null);
+              setSelectedPaymentMethod(null);
+            }}
+            title="Editar Método de Pagamento"
+          >
+            {selectedOrder && (
+              <div style={{ minWidth: 240, maxWidth: 400, margin: "0 auto" }}>
+                <div style={{ marginBottom: "16px" }}>
+                  <strong>Pedido:</strong> #{selectedOrder.id}
+                </div>
+                <div style={{ marginBottom: "16px" }}>
+                  <strong>Valor:</strong>{" "}
+                  {formatCurrency(Number(selectedOrder.total_amount))}
+                </div>
+                <div style={{ marginBottom: "16px" }}>
+                  <label
+                    style={{
+                      display: "block",
+                      marginBottom: "8px",
+                      fontWeight: 600,
+                    }}
+                  >
+                    Método de Pagamento:
+                  </label>
+                  <select
+                    value={selectedPaymentMethod || ""}
+                    onChange={(e) =>
+                      setSelectedPaymentMethod(e.target.value as PaymentMethod)
+                    }
+                    style={{
+                      width: "100%",
+                      padding: "12px",
+                      fontSize: "16px",
+                      borderRadius: "4px",
+                      border: "1px solid #ccc",
+                    }}
+                  >
+                    <option value={PaymentMethod.Pix}>Pix</option>
+                    <option value={PaymentMethod.Debit}>Débito</option>
+                    <option value={PaymentMethod.Credit}>Crédito</option>
+                    <option value={PaymentMethod.Money}>Dinheiro</option>
+                  </select>
+                </div>
+                <div
                   style={{
-                    display: "block",
-                    marginBottom: "8px",
-                    fontWeight: 600,
+                    display: "flex",
+                    gap: "12px",
+                    justifyContent: "flex-end",
                   }}
                 >
-                  Método de Pagamento:
-                </label>
-                <select
-                  value={selectedPaymentMethod || ""}
-                  onChange={(e) =>
-                    setSelectedPaymentMethod(e.target.value as PaymentMethod)
-                  }
-                  style={{
-                    width: "100%",
-                    padding: "12px",
-                    fontSize: "16px",
-                    borderRadius: "4px",
-                    border: "1px solid #ccc",
-                  }}
-                >
-                  <option value={PaymentMethod.Pix}>Pix</option>
-                  <option value={PaymentMethod.Debit}>Débito</option>
-                  <option value={PaymentMethod.Credit}>Crédito</option>
-                  <option value={PaymentMethod.Money}>Dinheiro</option>
-                </select>
+                  <button
+                    onClick={() => {
+                      setShowEditModal(false);
+                      setSelectedOrder(null);
+                      setSelectedPaymentMethod(null);
+                    }}
+                    style={{
+                      padding: "8px 16px",
+                      borderRadius: "4px",
+                      border: "1px solid #ccc",
+                      background: "#eee",
+                      cursor: "pointer",
+                      fontSize: "14px",
+                    }}
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    onClick={handleConfirmPaymentUpdate}
+                    disabled={
+                      !selectedPaymentMethod ||
+                      updatingOrderId === selectedOrder.id
+                    }
+                    style={{
+                      padding: "8px 16px",
+                      borderRadius: "4px",
+                      border: "none",
+                      background: "#EA1D2C",
+                      color: "#fff",
+                      cursor: "pointer",
+                      fontWeight: 600,
+                      fontSize: "14px",
+                    }}
+                  >
+                    {updatingOrderId === selectedOrder.id
+                      ? "Atualizando..."
+                      : "Confirmar"}
+                  </button>
+                </div>
               </div>
-              <div
-                style={{
-                  display: "flex",
-                  gap: "12px",
-                  justifyContent: "flex-end",
-                }}
-              >
-                <button
-                  onClick={() => {
-                    setShowEditModal(false);
-                    setSelectedOrder(null);
-                    setSelectedPaymentMethod(null);
-                  }}
-                  style={{
-                    padding: "8px 16px",
-                    borderRadius: "4px",
-                    border: "1px solid #ccc",
-                    background: "#eee",
-                    cursor: "pointer",
-                    fontSize: "14px",
-                  }}
-                >
-                  Cancelar
-                </button>
-                <button
-                  onClick={handleConfirmPaymentUpdate}
-                  disabled={
-                    !selectedPaymentMethod ||
-                    updatingOrderId === selectedOrder.id
-                  }
-                  style={{
-                    padding: "8px 16px",
-                    borderRadius: "4px",
-                    border: "none",
-                    background: "#EA1D2C",
-                    color: "#fff",
-                    cursor: "pointer",
-                    fontWeight: 600,
-                    fontSize: "14px",
-                  }}
-                >
-                  {updatingOrderId === selectedOrder.id
-                    ? "Atualizando..."
-                    : "Confirmar"}
-                </button>
-              </div>
-            </div>
-          )}
-        </Modal>
-      </S.TableContainer>
-    </S.Container>
+            )}
+          </Modal>
+        </S.TableContainer>
+      </Container>
+    </LayoutContainer>
   );
 }

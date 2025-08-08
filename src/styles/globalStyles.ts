@@ -1,4 +1,4 @@
-import { createGlobalStyle } from "styled-components";
+import styled, { createGlobalStyle } from "styled-components";
 
 export const GlobalStyle = createGlobalStyle`
   * {
@@ -67,4 +67,20 @@ export const GlobalStyle = createGlobalStyle`
     outline: 2px solid ${(props) => props.theme.colors.primary};
     outline-offset: 2px;
   }
+`;
+
+type ContainerProps = {
+  $flexDirection?: "row" | "column";
+};
+
+export const Container = styled.div<ContainerProps>`
+  display: flex;
+  flex-direction: ${(props) =>
+    props.$flexDirection ? props.$flexDirection : "column"};
+  padding: 2dvw;
+  margin: 0 auto;
+  width: 100%;
+  height: 100%;
+  padding-bottom: 4rem;
+  overflow: auto;
 `;
