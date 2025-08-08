@@ -8,6 +8,7 @@ export const Hero = styled.div`
   width: 100%;
   height: 100%;
   min-height: 32%;
+  max-height: 32%;
   overflow: hidden;
   border-radius: 16px;
   background-color: #ff2c2c;
