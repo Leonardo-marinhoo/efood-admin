@@ -575,11 +575,25 @@ const CartMode = styled.div`
 
 // Definir tipo para addon no carrinho
 interface AddonCartItem {
-  product_addon_id: number;
+  id: number;
+  order_item_id?: number;
+  addon_id: number;
   quantity: number;
-  name?: string;
-  extra_price?: number | string;
-  ingredient?: Ingredient;
+  unit_price?: string;
+  extra_price?: string;
+  total_price?: string;
+  addon: {
+    id: number;
+    tenant_id?: number;
+    ingredient_id: number;
+    name: string;
+    extra_price: string;
+    max_quantity?: number;
+    is_required?: number;
+    order?: number;
+    created_at?: string;
+    updated_at?: string;
+  };
 }
 
 type CartItem = {
@@ -614,18 +628,27 @@ interface Ingredient {
   updated_at?: string;
 }
 // Tipo para addon do produto (não do carrinho)
-interface ProductAddon {
+interface ProductAddonRelation {
   id: number;
   product_id: number;
-  ingredient_id: number;
-  extra_price: string;
-  max_quantity?: number;
-  is_required?: boolean | number;
-  order?: number;
-  created_at?: string;
-  updated_at?: string;
-  ingredient: Ingredient;
+  addon_id: number;
+  created_at: string;
+  updated_at: string;
+  addon: {
+    id: number;
+    tenant_id: number;
+    ingredient_id: number;
+    name: string;
+    extra_price: string;
+    max_quantity: number;
+    is_required: number;
+    order: number;
+    created_at: string;
+    updated_at: string;
+    ingredient: Ingredient;
+  };
 }
+// Removido: interface ProductAddon
 
 // Renomear tipo Product para PDVProduct
 interface PDVProduct {
@@ -656,7 +679,7 @@ interface PDVProduct {
       updated_at?: string;
     }>;
   }>;
-  addons?: ProductAddon[];
+  addons?: ProductAddonRelation[];
 }
 
 export default function PDV() {
@@ -665,11 +688,7 @@ export default function PDV() {
     data: products = [],
     isLoading,
     error: productsError,
-  } = useGetProductsQuery() as {
-    data: PDVProduct[];
-    isLoading: boolean;
-    error: any;
-  };
+  } = useGetProductsQuery();
   const {
     data: categories = [],
     isLoading: isLoadingCategories,
@@ -773,13 +792,11 @@ export default function PDV() {
       if (item.addons && item.addons.length > 0) {
         const prod = products.find((p) => p.id === item.product_id);
         item.addons.forEach((addon) => {
-          let extra = Number(addon.extra_price) || 0;
+          let extra = Number(addon.addon.extra_price) || 0;
           let unit = 0;
           if (prod) {
-            const prodAddon = prod.addons?.find(
-              (a) => a.id === addon.product_addon_id
-            );
-            unit = Number(prodAddon?.ingredient?.unit_price) || 0;
+            const prodAddon = prod.addons?.find((a) => a.id === addon.addon.id);
+            unit = Number(prodAddon?.addon.extra_price) || 0;
           }
           addonsSum += (extra + unit) * addon.quantity;
         });
@@ -814,7 +831,7 @@ export default function PDV() {
             })) || [],
           addons:
             item.addons?.map((addon) => ({
-              product_addon_id: addon.product_addon_id,
+              addon_id: addon.addon.id,
               quantity: addon.quantity,
             })) || [],
         })),
@@ -864,8 +881,8 @@ export default function PDV() {
                 // Adicionar addons se existirem
                 if (cartItem.addons && cartItem.addons.length > 0) {
                   const addonsTexto = cartItem.addons.map((addon) => {
-                    const addonNome = addon.name || ""; // Assuming 'name' is available in the cart item
-                    const preco = Number(addon.extra_price || 0);
+                    const addonNome = addon.addon.name || "";
+                    const preco = Number(addon.addon.extra_price || 0);
                     let addonCompleto = `${addonNome}`;
                     if (preco > 0) {
                       addonCompleto += ` (+R$ ${preco.toFixed(2)})`;
@@ -1084,13 +1101,14 @@ export default function PDV() {
     // Montar addons selecionados
     const addonsArray = (modalProduct.addons || [])
       .filter(
-        (addon) => selectedAddons[addon.id] && selectedAddons[addon.id] > 0
+        (addonRel) =>
+          selectedAddons[addonRel.id] && selectedAddons[addonRel.id] > 0
       )
-      .map((addon) => ({
-        product_addon_id: addon.id,
-        quantity: selectedAddons[addon.id],
-        name: addon.ingredient?.name,
-        extra_price: addon.extra_price,
+      .map((addonRel) => ({
+        id: Math.floor(Math.random() * 1000000), // id temporário para o carrinho
+        addon_id: addonRel.addon.id,
+        quantity: selectedAddons[addonRel.id],
+        addon: addonRel.addon,
       }));
 
     setCart((prevCart) => {
@@ -1361,46 +1379,22 @@ export default function PDV() {
                                 margin: "2px 0 0 0",
                               }}
                             >
-                              {item.addons.map((addon, index) => {
-                                let addonName = addon.name;
-                                let unitPrice = 0;
-                                if (
-                                  !addonName ||
-                                  typeof addon.ingredient === "undefined"
-                                ) {
-                                  // Buscar no array de produtos
-                                  const prod = products.find(
-                                    (p) => p.id === item.product_id
-                                  );
-                                  const prodAddon = prod?.addons?.find(
-                                    (a) => a.id === addon.product_addon_id
-                                  );
-                                  addonName = prodAddon?.ingredient?.name || "";
-                                  unitPrice =
-                                    Number(prodAddon?.ingredient?.unit_price) ||
-                                    0;
-                                } else if (addon.ingredient) {
-                                  unitPrice =
-                                    Number(addon.ingredient.unit_price) || 0;
-                                }
-                                const extraPrice =
-                                  Number(addon.extra_price) || 0;
-                                return (
-                                  <div
-                                    key={index}
-                                    style={{ marginLeft: "8px" }}
-                                  >
-                                    • Adicional: {addon.quantity}x {addonName}
-                                    {extraPrice + unitPrice > 0 && (
+                              {item.addons.map((addon, index) => (
+                                <div key={index} style={{ marginLeft: "8px" }}>
+                                  • {addon.quantity}x {addon.addon?.name}
+                                  {addon.addon?.extra_price &&
+                                    Number(addon.addon.extra_price) > 0 && (
                                       <span style={{ color: "#28a745" }}>
                                         {" "}
-                                        (+R${" "}
-                                        {(extraPrice + unitPrice).toFixed(2)})
+                                        (+R$
+                                        {Number(
+                                          addon.addon.extra_price
+                                        ).toFixed(2)}
+                                        )
                                       </span>
                                     )}
-                                  </div>
-                                );
-                              })}
+                                </div>
+                              ))}
                             </div>
                           )}
                           <CartItemPrice>
@@ -1648,8 +1642,8 @@ export default function PDV() {
                       }}
                     >
                       {modalProduct.addons.map((addon) => {
-                        const max = addon.max_quantity || 99;
-                        const min = addon.is_required ? 1 : 0;
+                        const max = addon.addon.max_quantity || 99;
+                        const min = addon.addon.is_required ? 1 : 0;
                         const value = selectedAddons[addon.id] || 0;
                         return (
                           <div
@@ -1665,10 +1659,10 @@ export default function PDV() {
                               width: "100%",
                             }}
                           >
-                            {addon.ingredient?.thumbnail && (
+                            {addon.addon?.ingredient.thumbnail && (
                               <img
-                                src={addon.ingredient.thumbnail}
-                                alt={addon.ingredient.name}
+                                src={addon.addon.ingredient.thumbnail}
+                                alt={addon.addon.ingredient.name}
                                 style={{
                                   width: 54,
                                   height: 54,
@@ -1697,7 +1691,7 @@ export default function PDV() {
                                   fontSize: "1.18rem",
                                 }}
                               >
-                                {addon.ingredient?.name}
+                                {addon.addon.ingredient?.name}
                               </div>
                               <div
                                 style={{
@@ -1710,13 +1704,15 @@ export default function PDV() {
                                 <b>
                                   R${" "}
                                   {(
-                                    Number(addon.extra_price) +
-                                    Number(addon.ingredient?.unit_price || 0)
+                                    Number(addon.addon.extra_price) +
+                                    Number(
+                                      addon.addon.ingredient?.unit_price || 0
+                                    )
                                   ).toFixed(2)}
                                 </b>
-                                {addon.max_quantity &&
-                                  ` | Máx: ${addon.max_quantity}`}
-                                {addon.is_required ? (
+                                {addon.addon.max_quantity &&
+                                  ` | Máx: ${addon.addon.max_quantity}`}
+                                {addon.addon.is_required ? (
                                   <span
                                     style={{ color: "#d32f2f", marginLeft: 10 }}
                                   >

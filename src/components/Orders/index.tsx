@@ -98,6 +98,7 @@ export default function Orders() {
     finishOrder({
       id: order.id,
     });
+    refetch();
   };
 
   const activeOrders = orders.filter((order) => !order.finished);

@@ -40,14 +40,15 @@ export const TabBody = styled.div`
   min-height: 10rem;
   background-color: white;
   padding: 2rem;
-  gap: 1rem;
+  gap: 1%;
+  flex-wrap: wrap;
 `;
 
 export const ProductCard = styled.div`
   display: flex;
   flex-direction: column;
   height: 20rem;
-  width: 20%;
+  width: 19%;
   background: white;
   border-radius: 8px;
   overflow: hidden;

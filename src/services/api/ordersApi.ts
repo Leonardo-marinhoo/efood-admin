@@ -1,6 +1,8 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
 import { baseQuery } from "./baseApi";
 import type { TableSession } from "./tableSessionsApi";
+import type { Ingredient } from "./ingredientsApi";
+import type { Addon } from "./productAddonsApi";
 
 export type OrderItemProduct = {
   id: number;
@@ -57,20 +59,7 @@ export type OrderItemAddon = {
   unit_price: string;
   extra_price: string;
   total_price: string;
-  created_at: string;
-  updated_at: string;
-  addon: {
-    id: number;
-    tenant_id: number;
-    ingredient_id: number;
-    name: string;
-    extra_price: string;
-    max_quantity: number;
-    is_required: number;
-    order: number;
-    created_at: string;
-    updated_at: string;
-  };
+  addon: Addon;
 };
 
 export type OrderItem = {
@@ -122,7 +111,7 @@ export type CreateOrderRequest = {
       option_value_id: number;
     }>;
     addons?: Array<{
-      product_addon_id: number;
+      addon_id: number;
       quantity: number;
     }>;
   }[];
