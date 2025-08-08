@@ -51,7 +51,7 @@ export function Routes() {
           </ProtectedRoute>
         }
       />
-      <Route path="/pproducts" element={<ProductsPage />} />
+      <Route path="/products" element={<ProductsPage />} />
       <Route
         path="/categories"
         element={
