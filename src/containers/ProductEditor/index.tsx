@@ -146,45 +146,6 @@ const ProductEditor = ({
           <IoClose />
         </S.ContentHeader>
         <S.ContentBody>
-          {/* Botões TOGGLE para abrir IngredientEditor e AddonEditor no modo edição */}
-          {isEdit && (
-            <div style={{ display: "flex", gap: 12, marginBottom: 16 }}>
-              {onOpenIngredientEditor && (
-                <button
-                  type="button"
-                  style={{
-                    background: "#ff8484",
-                    color: "#fff",
-                    border: "none",
-                    borderRadius: 6,
-                    padding: "8px 16px",
-                    fontWeight: 500,
-                    cursor: "pointer",
-                    fontSize: 14,
-                  }}
-                  onClick={onOpenIngredientEditor}
-                >
-                  + Adicionar Insumo
-                </button>
-              )}
-              <button
-                type="button"
-                style={{
-                  background: "#4caf50",
-                  color: "#fff",
-                  border: "none",
-                  borderRadius: 6,
-                  padding: "8px 16px",
-                  fontWeight: 500,
-                  cursor: "pointer",
-                  fontSize: 14,
-                }}
-                onClick={() => setAddonViewerOpen(true)}
-              >
-                + Adicionais
-              </button>
-            </div>
-          )}
           <S.Row>
             <S.InputGroup>
               <S.FilePlaceholder htmlFor="product-file">

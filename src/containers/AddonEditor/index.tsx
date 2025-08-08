@@ -43,8 +43,11 @@ const AddonEditor = ({ onClose }: AddonEditorProps) => {
   );
 
   const onSubmit = async (data: AddonFormData) => {
+    console.log("AddonEditor onSubmit chamado");
+    console.log("Dados enviados:", data);
     try {
-      await createAddon({ ...data, order: 1 }).unwrap();
+      const result = await createAddon({ ...data, order: 1 }).unwrap();
+      console.log("Resultado da criação do addon:", result);
       Swal.fire({
         icon: "success",
         title: "Adicional criado com sucesso!",
@@ -54,6 +57,7 @@ const AddonEditor = ({ onClose }: AddonEditorProps) => {
       reset();
       onClose();
     } catch (error) {
+      console.error("Erro ao criar addon:", error);
       Swal.fire({
         icon: "error",
         title: "Erro ao criar adicional",

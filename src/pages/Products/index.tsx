@@ -1,4 +1,4 @@
-import { useGetProductsQuery, type Product } from "@/services/api/productsApi";
+import { useGetProductsQuery } from "@/services/api/productsApi";
 import { useGetCategoriesQuery } from "@/services/api/productCategoriesApi";
 import { Container } from "@/styles/globalStyles";
 import type { ProductCategory } from "@/types/product/Category";
@@ -8,9 +8,12 @@ import PageHero from "@/layout/PageHero";
 import * as S from "./styles";
 import ProductEditor from "@/containers/ProductEditor";
 import IngredientEditor from "@/containers/IngredientEditor";
+import IngredientViewer from "@/containers/IngredientViewer";
 import CategoryEditor from "@/containers/CategoryEditor";
 import AddonEditor from "@/containers/AddonEditor";
+import AddonViewer from "@/containers/AddonViewer";
 import { useState } from "react";
+import type { Product } from "@/types/product";
 
 type OrderedProductsData = {
   category: ProductCategory;
@@ -18,6 +21,8 @@ type OrderedProductsData = {
 };
 
 const ProductsPage = () => {
+  const [isIngredientViewerOpen, setIngredientViewerOpen] =
+    useState<boolean>(false);
   const { data: products, isLoading } = useGetProductsQuery();
   const { data: categories, isLoading: isLoadingCategories } =
     useGetCategoriesQuery();
@@ -25,6 +30,7 @@ const ProductsPage = () => {
   const [isIngredientEditorOpen, setIngredientEditorOpen] =
     useState<boolean>(false);
   const [isAddonEditorOpen, setAddonEditorOpen] = useState<boolean>(false);
+  const [isAddonViewerOpen, setAddonViewerOpen] = useState<boolean>(false);
   const [modalCategory, setModalCategory] = useState<ProductCategory>();
   const [editProductId, setEditProductId] = useState<number | null>(null);
   const [isCategoryEditorOpen, setCategoryEditorOpen] =
@@ -80,8 +86,26 @@ const ProductsPage = () => {
           onOpenIngredientEditor={() => setIngredientEditorOpen(true)}
         />
       )}
+      {isAddonViewerOpen && (
+        <AddonViewer
+          onClose={() => setAddonViewerOpen(false)}
+          onOpenAddonEditor={() => {
+            setAddonEditorOpen(true);
+            setAddonViewerOpen(false);
+          }}
+        />
+      )}
       {isAddonEditorOpen && (
         <AddonEditor onClose={() => setAddonEditorOpen(false)} />
+      )}
+      {isIngredientViewerOpen && (
+        <IngredientViewer
+          onClose={() => setIngredientViewerOpen(false)}
+          onOpenIngredientEditor={() => {
+            setIngredientEditorOpen(true);
+            setIngredientViewerOpen(false);
+          }}
+        />
       )}
       {isIngredientEditorOpen && (
         <IngredientEditor onClose={() => setIngredientEditorOpen(false)} />
@@ -94,6 +118,40 @@ const ProductsPage = () => {
       )}
       <Container>
         <PageHero />
+        <div style={{ display: "flex", gap: 12, marginBottom: 16 }}>
+          <button
+            type="button"
+            style={{
+              background: "#4caf50",
+              color: "#fff",
+              border: "none",
+              borderRadius: 6,
+              padding: "8px 16px",
+              fontWeight: 500,
+              cursor: "pointer",
+              fontSize: 14,
+            }}
+            onClick={() => setAddonViewerOpen(true)}
+          >
+            Gerenciar Adicionais
+          </button>
+          <button
+            type="button"
+            style={{
+              background: "#2196f3",
+              color: "#fff",
+              border: "none",
+              borderRadius: 6,
+              padding: "8px 16px",
+              fontWeight: 500,
+              cursor: "pointer",
+              fontSize: 14,
+            }}
+            onClick={() => setIngredientViewerOpen(true)}
+          >
+            Gerenciar Insumos
+          </button>
+        </div>
         <S.CategoriesContainer>
           {/* Tab colapsada para criar nova categoria */}
           <S.CategoryTab>

@@ -11,7 +11,6 @@ export type AddonViewerProps = {
 
 const AddonViewer = ({ onClose, onOpenAddonEditor }: AddonViewerProps) => {
   const { data: addons, isLoading: loadingAddons } = useGetAddonsQuery();
-  const [addonEditorOpen, setAddonEditorOpen] = React.useState(false);
 
   return (
     <S.Modal>
@@ -34,7 +33,7 @@ const AddonViewer = ({ onClose, onOpenAddonEditor }: AddonViewerProps) => {
               fontSize: 14,
               marginBottom: 16,
             }}
-            onClick={() => setAddonEditorOpen(true)}
+            onClick={onOpenAddonEditor}
           >
             + Novo Adicional
           </button>
@@ -94,9 +93,6 @@ const AddonViewer = ({ onClose, onOpenAddonEditor }: AddonViewerProps) => {
               </div>
             )}
           </div>
-          {addonEditorOpen && (
-            <AddonEditor onClose={() => setAddonEditorOpen(false)} />
-          )}
         </S.ContentBody>
       </S.Content>
     </S.Modal>
