@@ -35,12 +35,7 @@ type ProductModalProps = {
   onOpenIngredientEditor?: () => void;
 };
 
-const ProductEditor = ({
-  category,
-  onClose,
-  productId,
-  onOpenIngredientEditor,
-}: ProductModalProps) => {
+const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
   const [createProduct] = useCreateProductMutation();
   const [updateProduct] = useUpdateProductMutation();
   const [addProductImages] = useAddProductImagesMutation();
@@ -182,7 +177,7 @@ const ProductEditor = ({
             </S.Column>
           </S.Row>
           {/* Imagens existentes do produto - agora com botão de adicionar dentro do container */}
-          {isEdit && productData?.images?.length > 0 && (
+          {isEdit && (
             <div style={{ margin: "16px 0" }}>
               <span
                 style={{
@@ -362,14 +357,10 @@ const ProductEditor = ({
             </p>
           </S.ObsMessage>
           <S.Row>
-            {/* <S.InputGroup>
-              <S.InputLabel>Custo</S.InputLabel>
-              <S.TextInput placeholder="R$:" type="number" />
-            </S.InputGroup> */}
             <S.InputGroup>
               <S.InputLabel>Preço</S.InputLabel>
               <S.TextInput
-                placeholder="R$:"
+                placeholder="R$: 0.00"
                 step="0.01"
                 type=" number"
                 {...register("price", { valueAsNumber: true })}

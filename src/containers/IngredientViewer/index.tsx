@@ -1,19 +1,28 @@
 import * as S from "../IngredientEditor/styles";
 import { IoClose } from "react-icons/io5";
-import React from "react";
-import { useGetIngredientsQuery } from "@/services/api/ingredientsApi";
+import {
+  useDeleteIngredientMutation,
+  useGetIngredientsQuery,
+} from "@/services/api/ingredientsApi";
+import type { Ingredient } from "@/types/product/Ingredient";
+import Swal from "sweetalert2";
 
 export type IngredientViewerProps = {
   onClose: () => void;
-  onOpenIngredientEditor?: () => void;
+  onOpenIngredientEditor: (EditIngredient?: Ingredient) => void;
 };
 
 const IngredientViewer = ({
   onClose,
   onOpenIngredientEditor,
 }: IngredientViewerProps) => {
-  const { data: ingredients, isLoading: loadingIngredients } =
-    useGetIngredientsQuery();
+  const {
+    data: ingredients,
+    isLoading: loadingIngredients,
+    refetch,
+  } = useGetIngredientsQuery();
+
+  const [deleteIngredient] = useDeleteIngredientMutation();
 
   return (
     <S.Modal>
@@ -36,7 +45,7 @@ const IngredientViewer = ({
               fontSize: 14,
               marginBottom: 16,
             }}
-            onClick={onOpenIngredientEditor}
+            onClick={() => onOpenIngredientEditor()}
           >
             + Novo Insumo
           </button>
@@ -81,6 +90,50 @@ const IngredientViewer = ({
                       <span style={{ fontSize: 12, color: "#888" }}>
                         Estoque: {ingredient.stock_quantity}
                       </span>
+                      <button
+                        type="button"
+                        onClick={() => onOpenIngredientEditor(ingredient)}
+                      >
+                        Editar
+                      </button>
+                      <button
+                        type="button"
+                        style={{
+                          background: "#ffeded",
+                          color: "#d00",
+                          border: "none",
+                          borderRadius: 4,
+                          padding: "2px 8px",
+                          fontSize: 12,
+                          cursor: "pointer",
+                        }}
+                        title="Excluir insumo"
+                        onClick={async (e) => {
+                          e.stopPropagation();
+                          const confirm = window.confirm(
+                            `Deseja realmente excluir o insumo "${ingredient.name}"?`
+                          );
+                          if (!confirm) return;
+                          try {
+                            await deleteIngredient(ingredient.id).unwrap();
+                            await refetch();
+                            Swal.fire({
+                              icon: "success",
+                              title: "Insumo excluído!",
+                              showConfirmButton: false,
+                              timer: 800,
+                            });
+                          } catch {
+                            Swal.fire({
+                              icon: "error",
+                              title: "Erro ao excluir insumo",
+                              showConfirmButton: true,
+                            });
+                          }
+                        }}
+                      >
+                        Excluir
+                      </button>
                     </div>
                   </div>
                 ))}

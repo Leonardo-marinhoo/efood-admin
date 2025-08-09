@@ -14,6 +14,8 @@ import AddonEditor from "@/containers/AddonEditor";
 import AddonViewer from "@/containers/AddonViewer";
 import { useState } from "react";
 import type { Product } from "@/types/product";
+import type { Ingredient } from "@/types/product/Ingredient";
+import { set } from "date-fns";
 
 type OrderedProductsData = {
   category: ProductCategory;
@@ -29,6 +31,7 @@ const ProductsPage = () => {
   const [isModalOpen, setModalOpen] = useState<boolean>(false);
   const [isIngredientEditorOpen, setIngredientEditorOpen] =
     useState<boolean>(false);
+  const [EditIngredient, setEditIngredient] = useState<Ingredient>();
   const [isAddonEditorOpen, setAddonEditorOpen] = useState<boolean>(false);
   const [isAddonViewerOpen, setAddonViewerOpen] = useState<boolean>(false);
   const [modalCategory, setModalCategory] = useState<ProductCategory>();
@@ -73,6 +76,16 @@ const ProductsPage = () => {
     setModalOpen(true);
   };
 
+  const handleEditIngredient = (EditIngredient?: Ingredient) => {
+    if (EditIngredient) {
+      setIngredientEditorOpen(true);
+      setEditIngredient(EditIngredient);
+    } else {
+      setIngredientEditorOpen(true);
+      setEditIngredient(undefined);
+    }
+  };
+
   if (isLoading || isLoadingCategories) {
     return <div>Carregando Produtos e Categorias...</div>;
   }
@@ -101,14 +114,14 @@ const ProductsPage = () => {
       {isIngredientViewerOpen && (
         <IngredientViewer
           onClose={() => setIngredientViewerOpen(false)}
-          onOpenIngredientEditor={() => {
-            setIngredientEditorOpen(true);
-            setIngredientViewerOpen(false);
-          }}
+          onOpenIngredientEditor={handleEditIngredient}
         />
       )}
       {isIngredientEditorOpen && (
-        <IngredientEditor onClose={() => setIngredientEditorOpen(false)} />
+        <IngredientEditor
+          onClose={() => setIngredientEditorOpen(false)}
+          EditIngredient={EditIngredient}
+        />
       )}
       {isCategoryEditorOpen && (
         <CategoryEditor
