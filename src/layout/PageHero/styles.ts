@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import bgImg from "../../assets/SectionBanner/background-gradient.svg";
+import { theme } from "@/styles/theme";
 
 export const Hero = styled.div`
   position: relative;
@@ -11,7 +12,7 @@ export const Hero = styled.div`
   max-height: 32%;
   overflow: hidden;
   border-radius: 16px;
-  background-color: #ff2c2c;
+  background-color: #ff3f3f;
   padding: 2% 4%;
   margin-bottom: 4dvh;
 
@@ -38,17 +39,26 @@ export const HeroInfo = styled.div`
 `;
 export const HeroTitle = styled.h2`
   font-weight: 600;
-  /* text-transform: uppercase; */
   font-size: 2rem;
   color: white;
+
+  @media (max-width: ${theme.breakpoints.md}) {
+    padding: 0.5rem;
+    font-size: 1.2rem;
+  }
 `;
 export const HeroDescription = styled.p`
   font-family: "Poppins";
-  font-weight: 300;
-  color: #efefef;
+  font-weight: 400;
+  color: #f4f4f4;
   max-width: 70%;
   margin-top: 0.5rem;
   font-size: 0.9rem;
+  @media (max-width: ${theme.breakpoints.md}) {
+    margin-top: 0;
+    padding: 0 0.5rem;
+    font-size: 0.8rem;
+  }
 `;
 
 export const HeroButton = styled.button`
@@ -62,6 +72,9 @@ export const HeroButton = styled.button`
   color: white;
   padding: 0.5rem 2rem;
   margin-top: 1rem;
+  @media (max-width: ${theme.breakpoints.md}) {
+    /* display: none; */
+  }
 `;
 export const HeroIllustration = styled.img`
   height: 320%;
@@ -70,4 +83,10 @@ export const HeroIllustration = styled.img`
   margin-right: 5%;
   margin-top: 25%;
   z-index: 2;
+
+  @media (max-width: ${theme.breakpoints.md}) {
+    position: absolute;
+    left: 65%;
+    height: 120%;
+  }
 `;

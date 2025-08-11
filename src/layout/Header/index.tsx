@@ -1,10 +1,18 @@
 import * as S from "./style";
-const Header = () => {
+import { IoMdMenu } from "react-icons/io";
+
+type HeaderProps = {
+  toggleCollapse: () => void;
+};
+
+const Header = ({ toggleCollapse }: HeaderProps) => {
   return (
     <S.Header>
       <S.Container>
-        <span>searchbar</span>
-        <span>tenant info</span>
+        <S.MobileLogo />
+        <S.SidebarToggle>
+          <IoMdMenu onClick={toggleCollapse} size={30} />
+        </S.SidebarToggle>
       </S.Container>
     </S.Header>
   );

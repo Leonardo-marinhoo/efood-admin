@@ -6,7 +6,11 @@ export const Layout = styled.div`
   flex-direction: row;
   width: 100dvw;
   height: 100dvh;
-  padding-left: ${theme.sidebarWidth}px;
+  /* padding-left: ${theme.sidebarWidth}px; */
+
+  @media (max-width: ${theme.breakpoints.md}) {
+    padding-left: 0;
+  }
 `;
 
 export const SideLayout = styled.div`

@@ -1,8 +1,9 @@
 import styled from "styled-components";
 import { theme } from "../../styles/theme";
+import logoColapsed from "../../assets/logo-colapsed.png";
+import logo from "../../assets/logo.png";
 
 export const Aside = styled.aside<{ $collapsed?: boolean }>`
-  position: fixed;
   top: 0;
   left: 0;
   height: 100vh;
@@ -20,60 +21,64 @@ export const Aside = styled.aside<{ $collapsed?: boolean }>`
   transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   overflow: visible;
 
-  @media (max-width: ${theme.breakpoints.sm}) {
-    position: static;
-    width: 100%;
-    height: auto;
+  @media (max-width: ${theme.breakpoints.md}) {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: ${({ $collapsed }) => (!$collapsed ? "0" : "100dvw")};
+    overflow: hidden;
+    height: 100dvh;
     border-radius: 0;
     padding: 0;
-    background: transparent;
+    padding-bottom: 1rem;
+    background: #f5f5f5;
+    z-index: 10000;
   }
 `;
 
-export const Logo = styled.div<{ $collapsed?: boolean }>`
-  font-size: 2rem;
-  font-weight: bold;
+export const LogoContainer = styled.div<{ $collapsed?: boolean }>`
   height: ${({ theme }) => theme.headerHeight}px;
-  letter-spacing: 1px;
   display: flex;
   flex-direction: column;
   width: 100%;
   align-items: center;
   justify-content: center;
-  position: relative;
   margin-bottom: ${({ theme }) => theme.contentPaddingTop}px;
   background-color: white;
+
+  padding: 1rem;
+
+  svg {
+    display: none;
+  }
+
+  @media (max-width: ${theme.breakpoints.md}) {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+
+    svg {
+      display: block;
+    }
+  }
 `;
 
-export const LogoImage = styled.img`
-  height: 40px;
-  width: auto;
-  object-fit: contain;
-`;
+export const LogoImage = styled.div<{ $collapsed?: boolean }>`
+  height: 100%;
+  width: 40%;
+  cursor: pointer;
 
-export const LogoImageCollapsed = styled.img`
-  height: 32px;
-  width: auto;
-  object-fit: contain;
-`;
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
 
-export const LogoText = styled.span<{ $collapsed?: boolean }>`
-  display: ${({ $collapsed }) => ($collapsed ? "none" : "flex")};
-  align-items: center;
-  color: #181818;
-  gap: 8px;
-`;
+  background-image: ${({ $collapsed }) =>
+    $collapsed ? `url(${logoColapsed})` : `url(${logo})`};
 
-export const LogoIcon = styled.span`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 4px;
-  width: 32px;
-  height: 32px;
-  background-color: ${theme.colors.primary};
-  color: #fff;
-  font-size: 1.2rem;
+  @media (max-width: ${theme.breakpoints.md}) {
+    background-image: url("${logo}");
+    background-position-x: 1rem;
+  }
 `;
 
 export const Divider = styled.div`
@@ -129,6 +134,11 @@ export const NavLink = styled.div<{ $active?: boolean; $collapsed?: boolean }>`
     margin-left: ${({ $collapsed }) => ($collapsed ? "0" : "8px")};
     overflow: hidden;
     white-space: nowrap;
+
+    @media (max-width: ${theme.breakpoints.md}) {
+      width: 50%;
+      opacity: 1;
+    }
   }
 `;
 
@@ -179,6 +189,10 @@ export const Label = styled.div<{ $collapsed?: boolean }>`
   transition: opacity 0.2s, width 0.2s, margin 0.2s;
   overflow: hidden;
   white-space: nowrap;
+
+  @media (max-width: ${theme.breakpoints.md}) {
+    width: 100%;
+  }
 `;
 
 export const CollapseButtonWrapper = styled.div`
