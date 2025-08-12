@@ -36,6 +36,7 @@ import { useForm } from "react-hook-form";
 import {
   useUpdateCategoryMutation,
   useCreateCategoryMutation,
+  useGetCategoriesQuery,
 } from "@/services/api/productCategoriesApi";
 import type { Category } from "@/services/api/productCategoriesApi";
 import { useGetProductsQuery } from "@/services/api/productsApi";
@@ -43,6 +44,9 @@ import { useGetProductsQuery } from "@/services/api/productsApi";
 const categorySchema = z.object({
   name: z.string().min(1, "Nome Obrigatório"),
   iconFile: z.instanceof(FileList).optional(),
+  hour_control: z.string(),
+  opening_hours: z.string().optional(),
+  closing_hours: z.string().optional(),
 });
 
 type CategoryFormData = z.infer<typeof categorySchema>;
@@ -55,17 +59,26 @@ type CategoryEditorProps = {
 const CategoryEditor = ({ category, onClose }: CategoryEditorProps) => {
   const isEdit = !!category;
   const [updateCategory] = useUpdateCategoryMutation();
+  const { refetch: refetchCategories } = useGetCategoriesQuery();
   const [createCategory] = useCreateCategoryMutation();
   const { refetch: refetchProducts } = useGetProductsQuery();
   const { register, handleSubmit, watch, reset } = useForm<CategoryFormData>({
     resolver: zodResolver(categorySchema),
     defaultValues: {
       name: category?.name || "",
+      hour_control: category?.hour_control.toString(),
+      opening_hours: category?.opening_hours?.toString().slice(0, 5) || "",
+      closing_hours: category?.closing_hours?.toString().slice(0, 5) || "",
     },
   });
 
   const iconPreview = watch("iconFile");
   const [selectedIcon, setSelectedIcon] = useState<string | null>(null);
+
+  const formatTime = (time?: string) => {
+    if (!time) return null;
+    return time.length === 5 ? `${time}:00` : time; // adiciona ":00" se faltar segundos
+  };
 
   const onSubmit = async (data: CategoryFormData) => {
     let iconFile = data.iconFile?.[0];
@@ -77,10 +90,14 @@ const CategoryEditor = ({ category, onClose }: CategoryEditorProps) => {
     const formData: any = {
       name: data.name,
       iconFile,
+      hour_control: data.hour_control,
+      opening_hours: formatTime(data.opening_hours),
+      closing_hours: formatTime(data.closing_hours),
     };
     try {
       if (isEdit && category) {
         await updateCategory({ id: category.id, data: formData }).unwrap();
+        refetchProducts();
         alert("Categoria atualizada");
       } else {
         await createCategory(formData).unwrap();
@@ -126,7 +143,7 @@ const CategoryEditor = ({ category, onClose }: CategoryEditorProps) => {
                       if (input) input.click();
                     }}
                   >
-                    Carregar novo ícone
+                    Carregar ícone Personalizado
                   </S.CancelButton>
                   <S.FileInput
                     id="icon-file"
@@ -201,6 +218,39 @@ const CategoryEditor = ({ category, onClose }: CategoryEditorProps) => {
                 />
               </S.InputGroup>
             </S.Column>
+          </S.Row>
+          <S.Row>
+            <S.InputGroup>
+              <S.InputLabel>
+                Controlar Horário de disponibilidade ?{" "}
+              </S.InputLabel>
+              <S.Row>
+                <input type="radio" value={1} {...register("hour_control")} />
+                <span style={{ marginRight: 16 }}>Sim</span>
+                <input type="radio" value={0} {...register("hour_control")} />
+                <span>Não</span>
+              </S.Row>
+            </S.InputGroup>
+            {watch("hour_control") === "1" && (
+              <>
+                <S.InputGroup>
+                  <S.InputLabel>Horário Abertura</S.InputLabel>
+                  <S.TextInput
+                    type="time"
+                    placeholder="16:00"
+                    {...register("opening_hours")}
+                  />
+                </S.InputGroup>
+                <S.InputGroup>
+                  <S.InputLabel>Horário Fechamento</S.InputLabel>
+                  <S.TextInput
+                    type="time"
+                    placeholder="23:50"
+                    {...register("closing_hours")}
+                  />
+                </S.InputGroup>
+              </>
+            )}
           </S.Row>
         </S.ContentBody>
         <S.ContentFooter>

@@ -7,6 +7,9 @@ export type Category = {
   description: string | null;
   banner_image: string | null;
   icon_image: string | null;
+  hour_control: string; // '1' for true, '0' for false
+  opening_hours?: string | null;
+  closing_hours?: string | null;
 };
 
 export type CreateCategoryRequest = {
@@ -21,6 +24,9 @@ export type UpdateCategoryRequest = {
   description?: string;
   bannerFile?: File;
   iconFile?: File;
+  hour_control: string; // '1' for true, '0' for false
+  opening_hours: string | null;
+  closing_hours: string | null;
 };
 
 export const productCategoriesApi = createApi({
@@ -70,31 +76,10 @@ export const productCategoriesApi = createApi({
       { id: number; data: UpdateCategoryRequest }
     >({
       query: ({ id, data }) => {
-        const formData = new FormData();
-
-        // Ensure name is always sent
-        if (!data.name) {
-          throw new Error("Name is required");
-        }
-
-        // Add _method=PUT for Laravel to handle it as a PUT request
-        formData.append("_method", "PUT");
-        formData.append("name", data.name);
-
-        if (data.description) {
-          formData.append("description", data.description);
-        }
-        if (data.bannerFile) {
-          formData.append("bannerFile", data.bannerFile);
-        }
-        if (data.iconFile) {
-          formData.append("iconFile", data.iconFile);
-        }
-
         return {
           url: `tenant/product-categories/${id}`,
           method: "POST", // Laravel expects POST for FormData with _method=PUT
-          body: formData,
+          body: { ...data, _method: "PUT" },
           formData: true,
         };
       },
