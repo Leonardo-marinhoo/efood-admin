@@ -2,6 +2,7 @@ import { useGetProductsQuery } from "@/services/api/productsApi";
 import { useGetCategoriesQuery } from "@/services/api/productCategoriesApi";
 import { Container } from "@/styles/globalStyles";
 import type { ProductCategory } from "@/types/product/Category";
+import type { Category } from "@/services/api/productCategoriesApi";
 import { IoIosAddCircle } from "react-icons/io";
 import LayoutContainer from "@/layout/LayoutContainer";
 import PageHero from "@/layout/PageHero";
@@ -38,9 +39,16 @@ const ProductsPage = () => {
   const [editProductId, setEditProductId] = useState<number | null>(null);
   const [isCategoryEditorOpen, setCategoryEditorOpen] =
     useState<boolean>(false);
-  const [editCategory, setEditCategory] = useState<ProductCategory>();
+  const [editCategory, setEditCategory] = useState<Category>();
   const handleOpenCategoryEditor = (category: ProductCategory) => {
-    setEditCategory(category);
+    // Converter ProductCategory para Category (com valores padrão para campos obrigatórios)
+    const categoryForEditor = {
+      ...category,
+      hour_control: "0", // valor padrão
+      opening_hours: null,
+      closing_hours: null,
+    };
+    setEditCategory(categoryForEditor);
     setCategoryEditorOpen(true);
   };
 
@@ -226,6 +234,36 @@ const ProductsPage = () => {
                       </S.ProductDescription>
                       <S.ProductFooter>
                         <S.PriceBadge>R$ {product.price}</S.PriceBadge>
+                        {product.cost_per_unit &&
+                          typeof product.cost_per_unit === "number" && (
+                            <div
+                              style={{
+                                fontSize: "0.75rem",
+                                color: "#666",
+                                lineHeight: "1.2",
+                              }}
+                            >
+                              <div>
+                                Custo: R$ {product.cost_per_unit.toFixed(2)}
+                              </div>
+                              <div
+                                style={{
+                                  color: "#4caf50",
+                                  fontWeight: "500",
+                                  marginTop: "2px",
+                                }}
+                              >
+                                Margem:{" "}
+                                {(
+                                  ((Number(product.price) -
+                                    product.cost_per_unit) /
+                                    Number(product.price)) *
+                                  100
+                                ).toFixed(1)}
+                                %
+                              </div>
+                            </div>
+                          )}
                       </S.ProductFooter>
                     </S.ProductBody>
                   </S.ProductCard>

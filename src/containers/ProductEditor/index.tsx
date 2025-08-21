@@ -22,7 +22,10 @@ import { useDetachAddonFromProductMutation } from "@/services/api/productAddonsA
 const productSchema = z.object({
   name: z.string().min(1, "Nome Obrigatório"),
   description: z.string(),
-  price: z.number().min(0, "Preço Obrigatório"),
+  price: z.number().min(0.01, "Preço deve ser maior que zero"),
+  cost_per_unit: z
+    .number()
+    .min(0.01, "Custo de Produção deve ser maior que zero"),
   images: z.instanceof(FileList).optional(),
 });
 
@@ -54,8 +57,14 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
             typeof productData?.price === "string"
               ? Number(productData?.price)
               : productData?.price || 0,
+          cost_per_unit: productData?.cost_per_unit || 0,
         }
-      : undefined,
+      : {
+          name: "",
+          description: "",
+          price: 0.01,
+          cost_per_unit: 0.01,
+        },
   });
   console.log("form errors:", formState.errors);
   const thumbnailPreview = watch("images");
@@ -78,6 +87,7 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
           typeof productData.price === "string"
             ? Number(productData.price)
             : productData.price,
+        cost_per_unit: productData.cost_per_unit || 0.01,
       });
     }
   }, [isEdit, productData, reset]);
@@ -87,6 +97,7 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
     formData.append("name", data.name);
     formData.append("description", data.description ? data.description : "");
     formData.append("price", String(data.price));
+    formData.append("cost_per_unit", String(data.cost_per_unit));
     formData.append("stock_quantity", "1");
     formData.append("category_id", String(category.id));
 
@@ -356,7 +367,7 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
               apenas quando o produto não possuir Ficha técnica.
             </p>
           </S.ObsMessage>
-          <S.Row>
+          <S.RowThreeColumns>
             <S.InputGroup>
               <S.InputLabel>Preço</S.InputLabel>
               <S.TextInput
@@ -365,6 +376,25 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
                 type=" number"
                 {...register("price", { valueAsNumber: true })}
               />
+              {formState.errors.price && (
+                <span style={{ color: "red", fontSize: "0.8rem" }}>
+                  {formState.errors.price.message}
+                </span>
+              )}
+            </S.InputGroup>
+            <S.InputGroup>
+              <S.InputLabel>Custo de Produção</S.InputLabel>
+              <S.TextInput
+                placeholder="R$: 0.00"
+                step="0.01"
+                type="number"
+                {...register("cost_per_unit", { valueAsNumber: true })}
+              />
+              {formState.errors.cost_per_unit && (
+                <span style={{ color: "red", fontSize: "0.8rem" }}>
+                  {formState.errors.cost_per_unit.message}
+                </span>
+              )}
             </S.InputGroup>
             <S.InputGroup>
               <S.InputLabel>Categoria</S.InputLabel>
@@ -375,7 +405,7 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
                 value={category.name}
               />
             </S.InputGroup>
-          </S.Row>
+          </S.RowThreeColumns>
           {/* Seção de Adicionais do Produto */}
           <div style={{ margin: "24px 0" }}>
             <h3 style={{ fontSize: "1.1rem", marginBottom: 8 }}>

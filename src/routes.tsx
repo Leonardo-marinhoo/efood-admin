@@ -11,6 +11,7 @@ import Usuarios from "./pages/Usuarios";
 import Pacotes from "./pages/Pacotes/index";
 import Entregas from "./pages/Entregas/index";
 import ProductsPage from "./pages/Products";
+import POS from "./pages/POS";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -48,6 +49,14 @@ export function Routes() {
         element={
           <ProtectedRoute>
             <PDV />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/pos"
+        element={
+          <ProtectedRoute>
+            <POS />
           </ProtectedRoute>
         }
       />

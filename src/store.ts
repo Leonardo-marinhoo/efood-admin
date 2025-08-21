@@ -9,6 +9,7 @@ import { tableSessionsApi } from "./services/api/tableSessionsApi";
 import { authApi } from "./services/api/authApi";
 import { ingredientsApi } from "./services/api/ingredientsApi";
 import { productAddonsApi } from "./services/api/productAddonsApi";
+import { orderApiV2 } from "./services/api/orderApiV2";
 import layoutReducer from "./store/layoutSlice";
 
 export const store = configureStore({
@@ -24,6 +25,7 @@ export const store = configureStore({
     [authApi.reducerPath]: authApi.reducer,
     [ingredientsApi.reducerPath]: ingredientsApi.reducer,
     [productAddonsApi.reducerPath]: productAddonsApi.reducer,
+    [orderApiV2.reducerPath]: orderApiV2.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(
@@ -35,7 +37,8 @@ export const store = configureStore({
       tableSessionsApi.middleware,
       authApi.middleware,
       ingredientsApi.middleware,
-      productAddonsApi.middleware
+      productAddonsApi.middleware,
+      orderApiV2.middleware
     ),
 });
 

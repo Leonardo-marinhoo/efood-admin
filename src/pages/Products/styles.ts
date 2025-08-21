@@ -30,7 +30,7 @@ export const TabName = styled.span`
 `;
 export const TabQuantity = styled.span`
   color: #a6a6a6;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   margin-left: 1rem;
 `;
 
@@ -47,7 +47,7 @@ export const TabBody = styled.div`
 export const ProductCard = styled.div`
   display: flex;
   flex-direction: column;
-  height: 20rem;
+  height: 22rem;
   width: 19%;
   background: white;
   border-radius: 8px;
@@ -76,14 +76,14 @@ export const ProductBody = styled.div`
   flex-direction: column;
   border: 1px solid #efefef;
   height: 50%;
-  padding: 0.5rem 1rem;
+  padding: 0.75rem 1rem;
   border-radius: 0 0 8px 8px;
 `;
 
 export const ProductName = styled.span`
   font-weight: 500;
   color: #1c1c1c;
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   font-family: "Poppins";
   margin-bottom: 0.25rem;
 `;
@@ -91,12 +91,13 @@ export const ProductName = styled.span`
 export const ProductDescription = styled.p`
   font-family: "Poppins";
   font-weight: 400;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   display: -webkit-box;
-  -webkit-line-clamp: 3; /* ou 1, 3... */
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
   color: #777777;
+  margin-bottom: 0.5rem;
 `;
 
 export const ProductPlaceholder = styled.div`
@@ -119,15 +120,18 @@ export const ProductPlaceholder = styled.div`
 
 export const ProductFooter = styled.div`
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   margin-top: auto;
   margin-bottom: 0.5rem;
+  gap: 0.25rem;
 `;
 export const PriceBadge = styled.div`
   background: #d1ffd4;
   color: #29b306;
   border: 1px solid #3cb025;
   border-radius: 16px;
-  padding: 0 0.5rem;
-  font-size: 0.9rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 500;
 `;

@@ -12,6 +12,7 @@ import {
 
 export const vendasLinks = [
   { to: "/pdv", label: "PDV", icon: <MdPointOfSale size={20} /> },
+  { to: "/pos", label: "POS", icon: <MdPointOfSale size={20} /> },
   { to: "/comandas", label: "Comandas", icon: <MdTableRestaurant size={20} /> },
   { to: "/orders", label: "Pedidos", icon: <MdListAlt size={20} /> },
 ];

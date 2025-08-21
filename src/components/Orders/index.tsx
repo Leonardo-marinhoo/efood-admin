@@ -146,16 +146,20 @@ export default function Orders() {
                         ? "Comanda"
                         : order.type === "delivery"
                         ? "Delivery"
+                        : order.type === "takeout"
+                        ? "Retirada"
                         : order.type}
                     </div>
                     <S.OrderInfo>
                       <div>
                         <strong>Cliente:</strong>{" "}
-                        {order.table_session_id
+                        {order.type === "takeout"
+                          ? order.delivery_name
+                          : order.table_session_id
                           ? order.table_session?.table
                           : order.delivery_name}
                       </div>
-                      {!order.table_session_id && (
+                      {order.type === "delivery" && !order.table_session_id && (
                         <>
                           <div>
                             <strong>Endereço:</strong> {order.delivery_address}
@@ -195,6 +199,20 @@ export default function Orders() {
                         </>
                       )}
                     </S.OrderInfo>
+                    {order.notes && (
+                      <div
+                        style={{
+                          margin: "8px 0",
+                          padding: "8px",
+                          backgroundColor: "#fff3cd",
+                          border: "1px solid #ffeaa7",
+                          borderRadius: "4px",
+                          fontSize: "0.9em",
+                        }}
+                      >
+                        <strong>Observações:</strong> {order.notes}
+                      </div>
+                    )}
                     <S.OrderItems>
                       <strong>Itens:</strong>
 

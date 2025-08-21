@@ -71,6 +71,14 @@ export const Row = styled.div`
   max-height: 12rem;
 `;
 
+export const RowThreeColumns = styled.div`
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  width: 100%;
+  gap: 1rem;
+  margin-bottom: 2rem;
+`;
+
 export const Column = styled.div`
   display: flex;
   flex-direction: column;

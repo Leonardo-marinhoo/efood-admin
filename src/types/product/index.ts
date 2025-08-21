@@ -34,6 +34,7 @@ export type Product = {
   name: string;
   description: string;
   price: string;
+  cost_per_unit: number;
   stock_quantity: number;
   category_id: number;
   tenant_id: number;

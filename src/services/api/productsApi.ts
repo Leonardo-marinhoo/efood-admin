@@ -6,6 +6,7 @@ export type CreateProductPayload = {
   name: string;
   description?: string;
   price: number;
+  cost_per_unit: number;
   stock_quantity: number;
   category_id: number;
   images?: File[];
@@ -26,6 +27,19 @@ export const productsApi = createApi({
       }),
       keepUnusedDataFor: 10, // dados expiram no time setado
       providesTags: ["Product"],
+    }),
+    getProductsByCategory: builder.query<Product[], number>({
+      query: (categoryId) => ({
+        url: `tenant/product-categories/${categoryId}/products`,
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+      }),
+      keepUnusedDataFor: 10,
+      providesTags: (_result, _error, categoryId) => [
+        { type: "Product", id: `category-${categoryId}` },
+      ],
     }),
     getProduct: builder.query<Product, number>({
       query: (id) => ({
@@ -116,6 +130,7 @@ export const productsApi = createApi({
 
 export const {
   useGetProductsQuery,
+  useGetProductsByCategoryQuery,
   useGetProductQuery,
   useCreateProductMutation,
   useUpdateProductMutation,

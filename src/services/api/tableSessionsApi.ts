@@ -27,7 +27,7 @@ export const tableSessionsApi = createApi({
           Accept: "application/json",
         },
       }),
-      keepUnusedDataFor: 5,
+      keepUnusedDataFor: 0,
       providesTags: ["TableSession"],
     }),
     closeTableSession: builder.mutation<TableSession, { sessionId: number }>({

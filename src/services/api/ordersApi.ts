@@ -1,7 +1,6 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
 import { baseQuery } from "./baseApi";
 import type { TableSession } from "./tableSessionsApi";
-import type { Ingredient } from "./ingredientsApi";
 import type { Addon } from "./productAddonsApi";
 
 export type OrderItemProduct = {
