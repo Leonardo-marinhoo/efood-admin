@@ -1,9 +1,7 @@
 import { Routes as RouterRoutes, Route, Navigate } from "react-router-dom";
 import { useAuth } from "./contexts/AuthContext";
 import Login from "./pages/Login";
-import Categories from "./components/Categories";
 import Orders from "./components/Orders";
-import PDV from "./components/PDV";
 import EstablishmentInfoEdit from "./pages/EstablishmentInfoEdit";
 import Dashboard from "./pages/Dashboard";
 import TableSessions from "./pages/TableSessions";
@@ -12,6 +10,7 @@ import Pacotes from "./pages/Pacotes/index";
 import Entregas from "./pages/Entregas/index";
 import ProductsPage from "./pages/Products";
 import POS from "./pages/POS";
+import DRE from "./pages/DRE/index";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -45,14 +44,6 @@ export function Routes() {
     <RouterRoutes>
       <Route path="/login" element={<Login />} />
       <Route
-        path="/pdv"
-        element={
-          <ProtectedRoute>
-            <PDV />
-          </ProtectedRoute>
-        }
-      />
-      <Route
         path="/pos"
         element={
           <ProtectedRoute>
@@ -61,14 +52,6 @@ export function Routes() {
         }
       />
       <Route path="/products" element={<ProductsPage />} />
-      <Route
-        path="/categories"
-        element={
-          <ProtectedRoute>
-            <Categories />
-          </ProtectedRoute>
-        }
-      />
       <Route
         path="/orders"
         element={
@@ -90,14 +73,6 @@ export function Routes() {
         element={
           <ProtectedRoute>
             <EstablishmentInfoEdit />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/comandas"
-        element={
-          <ProtectedRoute>
-            <TableSessions />
           </ProtectedRoute>
         }
       />
@@ -125,7 +100,15 @@ export function Routes() {
           </ProtectedRoute>
         }
       />
-      <Route path="/" element={<Navigate to="/pdv" replace />} />
+      <Route
+        path="/dre"
+        element={
+          <ProtectedRoute>
+            <DRE />
+          </ProtectedRoute>
+        }
+      />
+      <Route path="/" element={<Navigate to="/pos" replace />} />
     </RouterRoutes>
   );
 }

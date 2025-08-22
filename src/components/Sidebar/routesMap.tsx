@@ -8,12 +8,11 @@ import {
   MdStore,
   MdPeople,
   MdDeliveryDining,
+  MdAssessment,
 } from "react-icons/md";
 
 export const vendasLinks = [
-  { to: "/pdv", label: "PDV", icon: <MdPointOfSale size={20} /> },
   { to: "/pos", label: "POS", icon: <MdPointOfSale size={20} /> },
-  { to: "/comandas", label: "Comandas", icon: <MdTableRestaurant size={20} /> },
   { to: "/orders", label: "Pedidos", icon: <MdListAlt size={20} /> },
 ];
 
@@ -27,12 +26,12 @@ export const adminLinks = [
   { to: "/usuarios", label: "Usuários", icon: <MdPeople size={20} /> },
   { to: "/pacotes", label: "Pacotes", icon: <MdDeliveryDining size={20} /> },
   { to: "/products", label: "Produtos", icon: <MdFastfood size={20} /> },
-  { to: "/categories", label: "Categorias", icon: <MdCategory size={20} /> },
   {
     to: "/entregas",
     label: "Pacotes em entrega",
     icon: <MdDeliveryDining size={20} />,
   },
+  { to: "/dre", label: "Relatório DRE", icon: <MdAssessment size={20} /> },
 ];
 
 export function getSidebarLinks(role_type?: string) {

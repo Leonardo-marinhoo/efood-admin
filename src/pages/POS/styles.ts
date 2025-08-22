@@ -3,7 +3,7 @@ import styled from "styled-components";
 // Container principal da página POS
 export const POSContainer = styled.div`
   display: flex;
-  height: 100vh;
+  height: 100%;
   background-color: ${({ theme }) => theme.colors.background};
   gap: ${({ theme }) => theme.spacing.lg};
   padding: ${({ theme }) => theme.spacing.lg};
@@ -351,7 +351,7 @@ export const InvoiceColumn = styled.div`
   box-shadow: ${({ theme }) => theme.shadows.md};
   display: flex;
   flex-direction: column;
-  height: calc(100vh - ${({ theme }) => theme.spacing.xl} * 2);
+  height: 100%
   max-height: calc(100vh - ${({ theme }) => theme.spacing.xl} * 2);
 `;
 

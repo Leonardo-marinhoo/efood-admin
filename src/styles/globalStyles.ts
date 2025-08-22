@@ -81,6 +81,6 @@ export const Container = styled.div<ContainerProps>`
   margin: 0 auto;
   width: 100%;
   height: 100%;
-  padding-bottom: 4rem;
+  padding-bottom: 2rem;
   overflow: auto;
 `;

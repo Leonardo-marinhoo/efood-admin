@@ -10,6 +10,7 @@ import { authApi } from "./services/api/authApi";
 import { ingredientsApi } from "./services/api/ingredientsApi";
 import { productAddonsApi } from "./services/api/productAddonsApi";
 import { orderApiV2 } from "./services/api/orderApiV2";
+import { financialApi } from "./services/api/financialApi";
 import layoutReducer from "./store/layoutSlice";
 
 export const store = configureStore({
@@ -26,6 +27,7 @@ export const store = configureStore({
     [ingredientsApi.reducerPath]: ingredientsApi.reducer,
     [productAddonsApi.reducerPath]: productAddonsApi.reducer,
     [orderApiV2.reducerPath]: orderApiV2.reducer,
+    [financialApi.reducerPath]: financialApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware().concat(
@@ -38,7 +40,8 @@ export const store = configureStore({
       authApi.middleware,
       ingredientsApi.middleware,
       productAddonsApi.middleware,
-      orderApiV2.middleware
+      orderApiV2.middleware,
+      financialApi.middleware
     ),
 });
 

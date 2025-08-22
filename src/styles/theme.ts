@@ -19,6 +19,8 @@ export const theme = {
     warningLight: "#FFF3CD",
     info: "#17A2B8",
     infoLight: "#D1ECF1",
+    danger: "#DC3545",
+    backgroundHover: "#F1F3F4",
   },
   spacing: {
     xs: "4px",

@@ -2,9 +2,7 @@ import React, { useState, useEffect } from "react";
 import {
   MdSearch,
   MdFilterList,
-  MdFavorite,
   MdFavoriteBorder,
-  MdStar,
   MdShoppingCart,
   MdDelete,
 } from "react-icons/md";
@@ -25,7 +23,8 @@ import type {
 import ProductDetailsModal from "@/containers/ProductDetailsModal";
 import OrderCheckoutModal from "@/containers/OrderCheckoutModal";
 import type { LocalCartItem } from "@/types/order";
-import type { Order } from "@/services/api/ordersApi";
+import LayoutContainer from "@/layout/LayoutContainer";
+import { Container } from "@/styles/globalStyles";
 
 // Componente para listar comandas
 const ComandasList: React.FC<{
@@ -816,281 +815,291 @@ const POS: React.FC = () => {
     }) || [];
 
   return (
-    <S.POSContainer>
-      {/* Coluna Central - Listagem de Produtos */}
-      <S.MainColumn>
-        {/* Barra de Busca e Filtro */}
-        <S.SearchSection>
-          <S.SearchContainer>
-            <MdSearch size={20} color="#666" />
-            <S.SearchInput
-              type="text"
-              placeholder="Buscar produtos..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-            />
-          </S.SearchContainer>
-          <S.FilterButton>
-            <MdFilterList size={20} />
-            Filtros
-          </S.FilterButton>
-        </S.SearchSection>
+    <LayoutContainer>
+      <Container>
+        <S.POSContainer>
+          {/* Coluna Central - Listagem de Produtos */}
+          <S.MainColumn>
+            {/* Barra de Busca e Filtro */}
+            <S.SearchSection>
+              <S.SearchContainer>
+                <MdSearch size={20} color="#666" />
+                <S.SearchInput
+                  type="text"
+                  placeholder="Buscar produtos..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                />
+              </S.SearchContainer>
+              <S.FilterButton>
+                <MdFilterList size={20} />
+                Filtros
+              </S.FilterButton>
+            </S.SearchSection>
 
-        {/* Categorias */}
-        <S.CategoriesSection>
-          {categoriesLoading ? (
-            <S.CategoriesLoading>Carregando categorias...</S.CategoriesLoading>
-          ) : categoriesError ? (
-            <S.CategoriesError>Erro ao carregar categorias</S.CategoriesError>
-          ) : (
-            <S.CategoriesList>
-              {displayCategories.map((category: Category) => (
-                <S.CategoryItem
-                  key={category.id}
-                  $isActive={selectedCategory === category.id}
-                  onClick={() =>
-                    setSelectedCategory(
-                      selectedCategory === category.id ? null : category.id
-                    )
-                  }
-                >
-                  <S.CategoryIcon>
-                    {category.icon_image ? (
-                      <img src={category.icon_image} alt={category.name} />
-                    ) : (
-                      "🍽️"
-                    )}
-                  </S.CategoryIcon>
-                  <S.CategoryName>{category.name}</S.CategoryName>
-                </S.CategoryItem>
-              ))}
-            </S.CategoriesList>
-          )}
-        </S.CategoriesSection>
-
-        {/* Abas Produtos/Comandas */}
-        <S.TabsSection>
-          <S.TabButton
-            $isActive={activeTab === "products"}
-            onClick={() => setActiveTab("products")}
-          >
-            Produtos
-          </S.TabButton>
-          <S.TabButton
-            $isActive={activeTab === "comandas"}
-            onClick={() => setActiveTab("comandas")}
-          >
-            Comandas
-          </S.TabButton>
-        </S.TabsSection>
-
-        {/* Conteúdo baseado na aba selecionada */}
-        {activeTab === "products" ? (
-          /* Grid de Produtos */
-          <S.ProductsGrid>
-            {productsLoading ? (
-              <S.ProductsLoading>Carregando produtos...</S.ProductsLoading>
-            ) : productsError ? (
-              <S.ProductsError>Erro ao carregar produtos</S.ProductsError>
-            ) : filteredProducts.length === 0 ? (
-              <S.ProductsEmpty>
-                {selectedCategory
-                  ? "Nenhum produto encontrado nesta categoria"
-                  : "Selecione uma categoria para ver os produtos"}
-              </S.ProductsEmpty>
-            ) : (
-              filteredProducts.map((product: Product) => (
-                <S.ProductCard
-                  key={product.id}
-                  onClick={() => handleOpenProductModal(product)}
-                >
-                  <S.ProductImage
-                    src={
-                      product.thumbnail ||
-                      "https://via.placeholder.com/200x200/CCCCCC/FFFFFF?text=Sem+Imagem"
-                    }
-                    alt={product.name}
-                  />
-                  <S.ProductInfo>
-                    <S.ProductName>{product.name}</S.ProductName>
-                    <S.ProductCategory>
-                      {product.category_name}
-                    </S.ProductCategory>
-
-                    <S.PriceSection>
-                      <S.CurrentPrice>
-                        R$ {parseFloat(product.price).toFixed(2)}
-                      </S.CurrentPrice>
-                    </S.PriceSection>
-
-                    <S.ProductActions>
-                      <S.WishlistButton
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          // TODO: Implementar funcionalidade de wishlist
-                        }}
-                      >
-                        <MdFavoriteBorder size={18} />
-                      </S.WishlistButton>
-                      <S.OrderButton>
-                        <MdShoppingCart size={18} />
-                        Pedir Agora
-                      </S.OrderButton>
-                    </S.ProductActions>
-                  </S.ProductInfo>
-                </S.ProductCard>
-              ))
-            )}
-          </S.ProductsGrid>
-        ) : (
-          /* Lista de Comandas */
-          <S.ComandasSection>
-            <ComandasList onOpenComandaModal={handleOpenComandaModal} />
-          </S.ComandasSection>
-        )}
-      </S.MainColumn>
-
-      {/* Coluna Direita - Invoice */}
-      <S.InvoiceColumn>
-        <S.InvoiceHeader>
-          <h2>Pedido Atual</h2>
-          <S.CartIcon>
-            <MdShoppingCart size={24} />
-            <S.CartBadge>{cartItems.length}</S.CartBadge>
-          </S.CartIcon>
-        </S.InvoiceHeader>
-
-        <S.CartContent>
-          {/* Lista de Itens */}
-          <S.OrderItemsList>
-            {cartItems.length === 0 ? (
-              <S.EmptyCart>
-                <p>Carrinho vazio</p>
-                <span>Adicione produtos para começar</span>
-              </S.EmptyCart>
-            ) : (
-              cartItems.map((item) => (
-                <S.OrderItem key={item.id}>
-                  <S.ItemImage
-                    src={
-                      item.product.thumbnail ||
-                      "https://via.placeholder.com/60x60/CCCCCC/FFFFFF?text=?"
-                    }
-                    alt={item.product.name}
-                  />
-                  <S.ItemDetails>
-                    <S.ItemName>{item.product.name}</S.ItemName>
-                    <S.ItemPrice>R$ {item.totalPrice.toFixed(2)}</S.ItemPrice>
-                    {item.selectedAddons.length > 0 && (
-                      <S.ItemAddons>
-                        {item.selectedAddons.map((addon, index) => (
-                          <S.AddonTag key={index}>
-                            +{addon.addon.name} (x{addon.quantity})
-                          </S.AddonTag>
-                        ))}
-                      </S.ItemAddons>
-                    )}
-                    {item.selectedOptions.length > 0 && (
-                      <S.ItemOptions>
-                        {item.selectedOptions.map((option, index) => (
-                          <S.OptionTag key={index}>
-                            {option.option.name}:{" "}
-                            {option.selectedValues
-                              .map((v) => v.name)
-                              .join(", ")}
-                          </S.OptionTag>
-                        ))}
-                      </S.ItemOptions>
-                    )}
-                    {item.note && <S.ItemNote>📝 {item.note}</S.ItemNote>}
-                  </S.ItemDetails>
-                  <S.ItemActions>
-                    <S.ItemQuantity>x{item.quantity}</S.ItemQuantity>
-                    <S.RemoveButton
-                      onClick={() => handleRemoveFromCart(item.id)}
+            {/* Categorias */}
+            <S.CategoriesSection>
+              {categoriesLoading ? (
+                <S.CategoriesLoading>
+                  Carregando categorias...
+                </S.CategoriesLoading>
+              ) : categoriesError ? (
+                <S.CategoriesError>
+                  Erro ao carregar categorias
+                </S.CategoriesError>
+              ) : (
+                <S.CategoriesList>
+                  {displayCategories.map((category: Category) => (
+                    <S.CategoryItem
+                      key={category.id}
+                      $isActive={selectedCategory === category.id}
+                      onClick={() =>
+                        setSelectedCategory(
+                          selectedCategory === category.id ? null : category.id
+                        )
+                      }
                     >
-                      <MdDelete size={16} />
-                    </S.RemoveButton>
-                  </S.ItemActions>
-                </S.OrderItem>
-              ))
+                      <S.CategoryIcon>
+                        {category.icon_image ? (
+                          <img src={category.icon_image} alt={category.name} />
+                        ) : (
+                          "🍽️"
+                        )}
+                      </S.CategoryIcon>
+                      <S.CategoryName>{category.name}</S.CategoryName>
+                    </S.CategoryItem>
+                  ))}
+                </S.CategoriesList>
+              )}
+            </S.CategoriesSection>
+
+            {/* Abas Produtos/Comandas */}
+            <S.TabsSection>
+              <S.TabButton
+                $isActive={activeTab === "products"}
+                onClick={() => setActiveTab("products")}
+              >
+                Produtos
+              </S.TabButton>
+              <S.TabButton
+                $isActive={activeTab === "comandas"}
+                onClick={() => setActiveTab("comandas")}
+              >
+                Comandas
+              </S.TabButton>
+            </S.TabsSection>
+
+            {/* Conteúdo baseado na aba selecionada */}
+            {activeTab === "products" ? (
+              /* Grid de Produtos */
+              <S.ProductsGrid>
+                {productsLoading ? (
+                  <S.ProductsLoading>Carregando produtos...</S.ProductsLoading>
+                ) : productsError ? (
+                  <S.ProductsError>Erro ao carregar produtos</S.ProductsError>
+                ) : filteredProducts.length === 0 ? (
+                  <S.ProductsEmpty>
+                    {selectedCategory
+                      ? "Nenhum produto encontrado nesta categoria"
+                      : "Selecione uma categoria para ver os produtos"}
+                  </S.ProductsEmpty>
+                ) : (
+                  filteredProducts.map((product: Product) => (
+                    <S.ProductCard
+                      key={product.id}
+                      onClick={() => handleOpenProductModal(product)}
+                    >
+                      <S.ProductImage
+                        src={
+                          product.thumbnail ||
+                          "https://via.placeholder.com/200x200/CCCCCC/FFFFFF?text=Sem+Imagem"
+                        }
+                        alt={product.name}
+                      />
+                      <S.ProductInfo>
+                        <S.ProductName>{product.name}</S.ProductName>
+                        <S.ProductCategory>
+                          {product.category_name}
+                        </S.ProductCategory>
+
+                        <S.PriceSection>
+                          <S.CurrentPrice>
+                            R$ {parseFloat(product.price).toFixed(2)}
+                          </S.CurrentPrice>
+                        </S.PriceSection>
+
+                        <S.ProductActions>
+                          <S.WishlistButton
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              // TODO: Implementar funcionalidade de wishlist
+                            }}
+                          >
+                            <MdFavoriteBorder size={18} />
+                          </S.WishlistButton>
+                          <S.OrderButton>
+                            <MdShoppingCart size={18} />
+                            Pedir Agora
+                          </S.OrderButton>
+                        </S.ProductActions>
+                      </S.ProductInfo>
+                    </S.ProductCard>
+                  ))
+                )}
+              </S.ProductsGrid>
+            ) : (
+              /* Lista de Comandas */
+              <S.ComandasSection>
+                <ComandasList onOpenComandaModal={handleOpenComandaModal} />
+              </S.ComandasSection>
             )}
-          </S.OrderItemsList>
+          </S.MainColumn>
 
-          {/* Resumo do Pagamento */}
-          <S.PaymentSummary>
-            <S.SummaryRow>
-              <span>Total:</span>
-              <span>R$ {total.toFixed(2)}</span>
-            </S.SummaryRow>
-          </S.PaymentSummary>
-        </S.CartContent>
+          {/* Coluna Direita - Invoice */}
+          <S.InvoiceColumn>
+            <S.InvoiceHeader>
+              <h2>Pedido Atual</h2>
+              <S.CartIcon>
+                <MdShoppingCart size={24} />
+                <S.CartBadge>{cartItems.length}</S.CartBadge>
+              </S.CartIcon>
+            </S.InvoiceHeader>
 
-        {/* Botão Finalizar Pedido */}
-        <S.PlaceOrderButton onClick={handleOpenCheckoutModal}>
-          Finalizar Pedido Agora
-        </S.PlaceOrderButton>
-      </S.InvoiceColumn>
+            <S.CartContent>
+              {/* Lista de Itens */}
+              <S.OrderItemsList>
+                {cartItems.length === 0 ? (
+                  <S.EmptyCart>
+                    <p>Carrinho vazio</p>
+                    <span>Adicione produtos para começar</span>
+                  </S.EmptyCart>
+                ) : (
+                  cartItems.map((item) => (
+                    <S.OrderItem key={item.id}>
+                      <S.ItemImage
+                        src={
+                          item.product.thumbnail ||
+                          "https://via.placeholder.com/60x60/CCCCCC/FFFFFF?text=?"
+                        }
+                        alt={item.product.name}
+                      />
+                      <S.ItemDetails>
+                        <S.ItemName>{item.product.name}</S.ItemName>
+                        <S.ItemPrice>
+                          R$ {item.totalPrice.toFixed(2)}
+                        </S.ItemPrice>
+                        {item.selectedAddons.length > 0 && (
+                          <S.ItemAddons>
+                            {item.selectedAddons.map((addon, index) => (
+                              <S.AddonTag key={index}>
+                                +{addon.addon.name} (x{addon.quantity})
+                              </S.AddonTag>
+                            ))}
+                          </S.ItemAddons>
+                        )}
+                        {item.selectedOptions.length > 0 && (
+                          <S.ItemOptions>
+                            {item.selectedOptions.map((option, index) => (
+                              <S.OptionTag key={index}>
+                                {option.option.name}:{" "}
+                                {option.selectedValues
+                                  .map((v) => v.name)
+                                  .join(", ")}
+                              </S.OptionTag>
+                            ))}
+                          </S.ItemOptions>
+                        )}
+                        {item.note && <S.ItemNote>📝 {item.note}</S.ItemNote>}
+                      </S.ItemDetails>
+                      <S.ItemActions>
+                        <S.ItemQuantity>x{item.quantity}</S.ItemQuantity>
+                        <S.RemoveButton
+                          onClick={() => handleRemoveFromCart(item.id)}
+                        >
+                          <MdDelete size={16} />
+                        </S.RemoveButton>
+                      </S.ItemActions>
+                    </S.OrderItem>
+                  ))
+                )}
+              </S.OrderItemsList>
 
-      {/* Modal de Detalhes do Produto */}
-      {isProductModalOpen && selectedProduct && (
-        <ProductDetailsModal
-          product={selectedProduct}
-          onClose={handleCloseProductModal}
-          onAddToCart={handleAddToCart}
-        />
-      )}
+              {/* Resumo do Pagamento */}
+              <S.PaymentSummary>
+                <S.SummaryRow>
+                  <span>Total:</span>
+                  <span>R$ {total.toFixed(2)}</span>
+                </S.SummaryRow>
+              </S.PaymentSummary>
+            </S.CartContent>
 
-      {/* Modal de Seleção de Modo de Checkout */}
-      {isCheckoutModalOpen && checkoutMode === "selection" && (
-        <CheckoutModeSelectionModal
-          cartItems={cartItems}
-          total={total}
-          onClose={handleCloseCheckoutModal}
-          onModeSelection={handleCheckoutModeSelection}
-          onAddToExistingSession={handleAddToExistingSession}
-          tableSessions={
-            tableSessions?.filter((s) => s.status === "open") || []
-          }
-          selectedExistingSession={selectedExistingSession}
-        />
-      )}
+            {/* Botão Finalizar Pedido */}
+            <S.PlaceOrderButton onClick={handleOpenCheckoutModal}>
+              Finalizar Pedido Agora
+            </S.PlaceOrderButton>
+          </S.InvoiceColumn>
 
-      {/* Modal de Checkout para Nova Comanda */}
-      {isCheckoutModalOpen && checkoutMode === "new-order" && (
-        <OrderCheckoutModal
-          cartItems={cartItems}
-          total={total}
-          onClose={handleCloseCheckoutModal}
-          onSuccess={handleCheckoutSuccess}
-        />
-      )}
+          {/* Modal de Detalhes do Produto */}
+          {isProductModalOpen && selectedProduct && (
+            <ProductDetailsModal
+              product={selectedProduct}
+              onClose={handleCloseProductModal}
+              onAddToCart={handleAddToCart}
+            />
+          )}
 
-      {/* Modal de Seleção de Comanda Existente */}
-      {isCheckoutModalOpen && checkoutMode === "existing-session" && (
-        <ExistingSessionSelectionModal
-          cartItems={cartItems}
-          total={total}
-          onClose={handleCloseCheckoutModal}
-          onSessionSelection={handleExistingSessionSelection}
-          selectedSession={selectedExistingSession}
-          tableSessions={
-            tableSessions?.filter((s) => s.status === "open") || []
-          }
-        />
-      )}
+          {/* Modal de Seleção de Modo de Checkout */}
+          {isCheckoutModalOpen && checkoutMode === "selection" && (
+            <CheckoutModeSelectionModal
+              cartItems={cartItems}
+              total={total}
+              onClose={handleCloseCheckoutModal}
+              onModeSelection={handleCheckoutModeSelection}
+              onAddToExistingSession={handleAddToExistingSession}
+              tableSessions={
+                tableSessions?.filter((s) => s.status === "open") || []
+              }
+              selectedExistingSession={selectedExistingSession}
+            />
+          )}
 
-      {/* Modal de Detalhes da Comanda */}
-      {isComandaModalOpen && selectedComanda && (
-        <ComandaDetailsModal
-          comanda={selectedComanda}
-          onClose={handleCloseComandaModal}
-          onPaymentMethodChange={handlePaymentMethodChange}
-          onMarkAsPaid={handleMarkAsPaid}
-          orderPaymentMethod={orderPaymentMethod}
-        />
-      )}
-    </S.POSContainer>
+          {/* Modal de Checkout para Nova Comanda */}
+          {isCheckoutModalOpen && checkoutMode === "new-order" && (
+            <OrderCheckoutModal
+              cartItems={cartItems}
+              total={total}
+              onClose={handleCloseCheckoutModal}
+              onSuccess={handleCheckoutSuccess}
+            />
+          )}
+
+          {/* Modal de Seleção de Comanda Existente */}
+          {isCheckoutModalOpen && checkoutMode === "existing-session" && (
+            <ExistingSessionSelectionModal
+              cartItems={cartItems}
+              total={total}
+              onClose={handleCloseCheckoutModal}
+              onSessionSelection={handleExistingSessionSelection}
+              selectedSession={selectedExistingSession}
+              tableSessions={
+                tableSessions?.filter((s) => s.status === "open") || []
+              }
+            />
+          )}
+
+          {/* Modal de Detalhes da Comanda */}
+          {isComandaModalOpen && selectedComanda && (
+            <ComandaDetailsModal
+              comanda={selectedComanda}
+              onClose={handleCloseComandaModal}
+              onPaymentMethodChange={handlePaymentMethodChange}
+              onMarkAsPaid={handleMarkAsPaid}
+              orderPaymentMethod={orderPaymentMethod}
+            />
+          )}
+        </S.POSContainer>
+      </Container>
+    </LayoutContainer>
   );
 };
 
