@@ -9,6 +9,8 @@ import {
   MdPeople,
   MdDeliveryDining,
   MdAssessment,
+  MdAccountBalance,
+  MdHistory,
 } from "react-icons/md";
 
 export const vendasLinks = [
@@ -17,7 +19,16 @@ export const vendasLinks = [
 ];
 
 export const adminLinks = [
-  { to: "/dashboard", label: "Dashboard", icon: <MdDashboard size={20} /> },
+  {
+    to: "/financeiro",
+    label: "Financeiro",
+    icon: <MdAccountBalance size={20} />,
+  },
+  {
+    to: "/dashboard",
+    label: "Histórico de Pedidos",
+    icon: <MdHistory size={20} />,
+  },
   {
     to: "/establishment-info-edit",
     label: "Estabelecimento",

@@ -11,6 +11,7 @@ import Entregas from "./pages/Entregas/index";
 import ProductsPage from "./pages/Products";
 import POS from "./pages/POS";
 import DRE from "./pages/DRE/index";
+import Financeiro from "./pages/Financeiro";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -105,6 +106,14 @@ export function Routes() {
         element={
           <ProtectedRoute>
             <DRE />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/financeiro"
+        element={
+          <ProtectedRoute>
+            <Financeiro />
           </ProtectedRoute>
         }
       />

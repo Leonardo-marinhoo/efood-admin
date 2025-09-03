@@ -35,6 +35,8 @@ export type DineInOrderPayload = BaseOrderPayload & {
 export type TakeoutOrderPayload = BaseOrderPayload & {
   type: "takeout";
   delivery_name: string;
+  discount?: number;
+  discount_type?: "fixed" | "percentage";
 };
 
 // Payload para pedido delivery (futuro)

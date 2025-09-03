@@ -22,6 +22,7 @@ import type {
 } from "@/services/api/productOptionsApi";
 import ProductDetailsModal from "@/containers/ProductDetailsModal";
 import OrderCheckoutModal from "@/containers/OrderCheckoutModal";
+import PaymentModal from "@/components/PaymentModal";
 import type { LocalCartItem } from "@/types/order";
 import LayoutContainer from "@/layout/LayoutContainer";
 import { Container } from "@/styles/globalStyles";
@@ -120,12 +121,14 @@ const ComandaDetailsModal: React.FC<{
   orderPaymentMethod: {
     [orderId: number]: "pix" | "credit" | "debit" | "cash" | "";
   };
+  onOpenPaymentModal: (order: any) => void;
 }> = ({
   comanda,
   onClose,
   onPaymentMethodChange,
   onMarkAsPaid,
   orderPaymentMethod,
+  onOpenPaymentModal,
 }) => {
   if (!comanda) return null;
 
@@ -252,63 +255,10 @@ const ComandaDetailsModal: React.FC<{
                   {order.payment_status !== "paid" &&
                     order.status !== "cancelled" && (
                       <S.PaymentControls>
-                        <S.PaymentMethodSelector>
-                          <S.PaymentMethodLabel>
-                            Método de Pagamento:
-                          </S.PaymentMethodLabel>
-                          <S.PaymentMethodOptions>
-                            <S.PaymentMethodOption
-                              $isSelected={
-                                orderPaymentMethod[order.id] === "pix"
-                              }
-                              onClick={() =>
-                                onPaymentMethodChange(order.id, "pix")
-                              }
-                            >
-                              <S.PaymentIcon>📱</S.PaymentIcon>
-                              PIX
-                            </S.PaymentMethodOption>
-                            <S.PaymentMethodOption
-                              $isSelected={
-                                orderPaymentMethod[order.id] === "credit"
-                              }
-                              onClick={() =>
-                                onPaymentMethodChange(order.id, "credit")
-                              }
-                            >
-                              <S.PaymentIcon>💳</S.PaymentIcon>
-                              Crédito
-                            </S.PaymentMethodOption>
-                            <S.PaymentMethodOption
-                              $isSelected={
-                                orderPaymentMethod[order.id] === "debit"
-                              }
-                              onClick={() =>
-                                onPaymentMethodChange(order.id, "debit")
-                              }
-                            >
-                              <S.PaymentIcon>💳</S.PaymentIcon>
-                              Débito
-                            </S.PaymentMethodOption>
-                            <S.PaymentMethodOption
-                              $isSelected={
-                                orderPaymentMethod[order.id] === "cash"
-                              }
-                              onClick={() =>
-                                onPaymentMethodChange(order.id, "cash")
-                              }
-                            >
-                              <S.PaymentIcon>💰</S.PaymentIcon>
-                              Dinheiro
-                            </S.PaymentMethodOption>
-                          </S.PaymentMethodOptions>
-                        </S.PaymentMethodSelector>
-
                         <S.MarkAsPaidButton
-                          onClick={() => onMarkAsPaid(order.id)}
-                          disabled={!orderPaymentMethod[order.id]}
+                          onClick={() => onOpenPaymentModal(order)}
                         >
-                          Marcar como Pago
+                          💳 Processar Pagamento
                         </S.MarkAsPaidButton>
                       </S.PaymentControls>
                     )}
@@ -548,6 +498,10 @@ const POS: React.FC = () => {
   >("selection");
   const [selectedExistingSession, setSelectedExistingSession] =
     useState<any>(null);
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [selectedOrderForPayment, setSelectedOrderForPayment] =
+    useState<any>(null);
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
 
   // Buscar categorias da API
   const {
@@ -690,6 +644,60 @@ const POS: React.FC = () => {
     method: "pix" | "credit" | "debit" | "cash" | ""
   ) => {
     setOrderPaymentMethod((prev) => ({ ...prev, [orderId]: method }));
+  };
+
+  const handleOpenPaymentModal = (order: any) => {
+    setSelectedOrderForPayment(order);
+    setIsPaymentModalOpen(true);
+  };
+
+  const handleClosePaymentModal = () => {
+    setIsPaymentModalOpen(false);
+    setSelectedOrderForPayment(null);
+  };
+
+  const handleConfirmPayment = async (paymentData: {
+    payment_method: "pix" | "credit" | "debit" | "cash";
+    discount?: number;
+    discount_type?: "fixed" | "percentage";
+  }) => {
+    if (!selectedOrderForPayment) return;
+
+    setIsProcessingPayment(true);
+
+    try {
+      await updatePaymentStatus({
+        id: selectedOrderForPayment.id,
+        payment_status: "paid",
+        payment_method: paymentData.payment_method,
+        discount: paymentData.discount,
+        discount_type: paymentData.discount_type,
+      }).unwrap();
+
+      // Atualizar o estado local
+      setSelectedComanda((prev: any) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          orders: prev.orders.map((order: any) =>
+            order.id === selectedOrderForPayment.id
+              ? { ...order, payment_status: "paid" }
+              : order
+          ),
+        };
+      });
+
+      // Refetch das comandas para atualizar os dados
+      await refetchTableSessions();
+
+      alert("Pagamento processado com sucesso!");
+      handleClosePaymentModal();
+    } catch (error) {
+      console.error("Erro ao processar pagamento:", error);
+      alert("Erro ao processar pagamento. Tente novamente.");
+    } finally {
+      setIsProcessingPayment(false);
+    }
   };
 
   const handleMarkAsPaid = async (orderId: number) => {
@@ -1095,8 +1103,18 @@ const POS: React.FC = () => {
               onPaymentMethodChange={handlePaymentMethodChange}
               onMarkAsPaid={handleMarkAsPaid}
               orderPaymentMethod={orderPaymentMethod}
+              onOpenPaymentModal={handleOpenPaymentModal}
             />
           )}
+
+          {/* Modal de Pagamento */}
+          <PaymentModal
+            order={selectedOrderForPayment}
+            isOpen={isPaymentModalOpen}
+            onClose={handleClosePaymentModal}
+            onConfirm={handleConfirmPayment}
+            isSubmitting={isProcessingPayment}
+          />
         </S.POSContainer>
       </Container>
     </LayoutContainer>

@@ -9,6 +9,7 @@ import * as S from "./styles";
 import { theme } from "../../styles/theme";
 import { Container } from "@/styles/globalStyles";
 import LayoutContainer from "@/layout/LayoutContainer";
+import PaymentModal from "@/components/PaymentModal";
 
 // Enum para métodos de pagamento
 export enum PaymentMethod {
@@ -64,6 +65,10 @@ export default function TableSessions() {
   const [orderPaymentMethod, setOrderPaymentMethod] = useState<{
     [orderId: number]: PaymentMethod | "";
   }>({});
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [selectedOrderForPayment, setSelectedOrderForPayment] =
+    useState<any>(null);
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
 
   const handleCloseSession = async (session: any) => {
     const hasUnpaidOrders = session.orders.some((order: any) => {
@@ -101,7 +106,69 @@ export default function TableSessions() {
     setShowPaymentModal(true);
   };
 
-  const handleConfirmPayment = async (orderId: number) => {
+  const handleOpenPaymentModal = (order: any) => {
+    setSelectedOrderForPayment(order);
+    setIsPaymentModalOpen(true);
+  };
+
+  const handleClosePaymentModal = () => {
+    setIsPaymentModalOpen(false);
+    setSelectedOrderForPayment(null);
+  };
+
+  const handleConfirmPayment = async (paymentData: {
+    payment_method: "pix" | "credit" | "debit" | "cash";
+    discount?: number;
+    discount_type?: "fixed" | "percentage";
+  }) => {
+    if (!selectedOrderForPayment) return;
+
+    setIsProcessingPayment(true);
+
+    try {
+      await updatePaymentStatus({
+        id: selectedOrderForPayment.id,
+        payment_status: "paid",
+        payment_method: paymentData.payment_method,
+        discount: paymentData.discount,
+        discount_type: paymentData.discount_type,
+      }).unwrap();
+
+      setSelectedSession((prev: any) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          orders: prev.orders.map((order: any) =>
+            order.id === selectedOrderForPayment.id
+              ? { ...order, payment_status: "paid" }
+              : order
+          ),
+        };
+      });
+
+      Swal.fire({
+        icon: "success",
+        title: "Pagamento processado com sucesso!",
+        showConfirmButton: false,
+        timer: 1800,
+        timerProgressBar: true,
+      });
+
+      await refetchTableSessions();
+      handleClosePaymentModal();
+    } catch (error) {
+      console.error("Erro ao processar pagamento:", error);
+      Swal.fire({
+        icon: "error",
+        title: "Erro ao processar pagamento",
+        text: "Tente novamente.",
+      });
+    } finally {
+      setIsProcessingPayment(false);
+    }
+  };
+
+  const handleConfirmPaymentOld = async (orderId: number) => {
     const paymentMethod = orderPaymentMethod[orderId];
     if (!paymentMethod) return;
     try {
@@ -533,11 +600,7 @@ export default function TableSessions() {
                                   </option>
                                 </select>
                                 <button
-                                  onClick={() => handleConfirmPayment(order.id)}
-                                  disabled={
-                                    !orderPaymentMethod[order.id] ||
-                                    updatingOrderId === order.id
-                                  }
+                                  onClick={() => handleOpenPaymentModal(order)}
                                   style={{
                                     padding: theme.spacing.sm,
                                     borderRadius: theme.borderRadius.sm,
@@ -549,9 +612,7 @@ export default function TableSessions() {
                                     minWidth: 120,
                                   }}
                                 >
-                                  {updatingOrderId === order.id
-                                    ? "Atualizando..."
-                                    : "Marcar como Pago"}
+                                  💳 Processar Pagamento
                                 </button>
                               </div>
                             )}
@@ -591,6 +652,15 @@ export default function TableSessions() {
             </div>
           </div>
         )}
+
+        {/* Modal de Pagamento */}
+        <PaymentModal
+          order={selectedOrderForPayment}
+          isOpen={isPaymentModalOpen}
+          onClose={handleClosePaymentModal}
+          onConfirm={handleConfirmPayment}
+          isSubmitting={isProcessingPayment}
+        />
       </Container>
     </LayoutContainer>
   );

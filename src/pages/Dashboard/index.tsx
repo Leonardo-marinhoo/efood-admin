@@ -11,6 +11,7 @@ import Swal from "sweetalert2";
 import { Modal } from "../../components/ui/Modal";
 import { Container } from "@/styles/globalStyles";
 import LayoutContainer from "@/layout/LayoutContainer";
+import PaymentModal from "@/components/PaymentModal";
 
 type Period = "today" | "7d" | "30d" | "all";
 
@@ -50,6 +51,10 @@ export default function Dashboard() {
   const [selectedPaymentMethod, setSelectedPaymentMethod] =
     useState<PaymentMethod | null>(null);
   const [updatingOrderId, setUpdatingOrderId] = useState<number | null>(null);
+  const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [selectedOrderForPayment, setSelectedOrderForPayment] =
+    useState<any>(null);
+  const [isProcessingPayment, setIsProcessingPayment] = useState(false);
 
   // State para o filtro de data do histórico
   const [startDate, setStartDate] = useState<Date | null>(
@@ -140,9 +145,52 @@ export default function Dashboard() {
   ];
 
   const handleEditPaymentClick = (order: any) => {
-    setSelectedOrder(order);
-    setSelectedPaymentMethod(order.payment_method as PaymentMethod);
-    setShowEditModal(true);
+    setSelectedOrderForPayment(order);
+    setIsPaymentModalOpen(true);
+  };
+
+  const handleClosePaymentModal = () => {
+    setIsPaymentModalOpen(false);
+    setSelectedOrderForPayment(null);
+  };
+
+  const handleConfirmPayment = async (paymentData: {
+    payment_method: "pix" | "credit" | "debit" | "cash";
+    discount?: number;
+    discount_type?: "fixed" | "percentage";
+  }) => {
+    if (!selectedOrderForPayment) return;
+
+    setIsProcessingPayment(true);
+
+    try {
+      await updatePaymentStatus({
+        id: selectedOrderForPayment.id,
+        payment_status: "paid",
+        payment_method: paymentData.payment_method,
+        discount: paymentData.discount,
+        discount_type: paymentData.discount_type,
+      }).unwrap();
+
+      Swal.fire({
+        icon: "success",
+        title: "Pagamento atualizado com sucesso!",
+        showConfirmButton: false,
+        timer: 1800,
+        timerProgressBar: true,
+      });
+
+      handleClosePaymentModal();
+    } catch (error) {
+      console.error("Erro ao atualizar pagamento:", error);
+      Swal.fire({
+        icon: "error",
+        title: "Erro ao atualizar pagamento",
+        text: "Tente novamente.",
+      });
+    } finally {
+      setIsProcessingPayment(false);
+    }
   };
 
   const handleConfirmPaymentUpdate = async () => {
@@ -409,6 +457,15 @@ export default function Dashboard() {
               </div>
             )}
           </Modal>
+
+          {/* Modal de Pagamento */}
+          <PaymentModal
+            order={selectedOrderForPayment}
+            isOpen={isPaymentModalOpen}
+            onClose={handleClosePaymentModal}
+            onConfirm={handleConfirmPayment}
+            isSubmitting={isProcessingPayment}
+          />
         </S.TableContainer>
       </Container>
     </LayoutContainer>

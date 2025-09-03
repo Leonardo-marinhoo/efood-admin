@@ -277,6 +277,76 @@ export const OrderSummaryTotal = styled.div`
   color: #333;
 `;
 
+// Desconto
+export const DiscountContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+`;
+
+export const DiscountTypeOptions = styled.div`
+  display: flex;
+  gap: 1rem;
+`;
+
+export const DiscountTypeOption = styled.div<{ $isSelected: boolean }>`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1rem;
+  border: 2px solid
+    ${({ $isSelected }) => ($isSelected ? "#ff0c0c" : "#e0e0e0")};
+  background: ${({ $isSelected }) => ($isSelected ? "#fff5f5" : "white")};
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex: 1;
+
+  &:hover {
+    border-color: #ff0c0c;
+    background: #fff5f5;
+  }
+
+  span {
+    font-weight: 500;
+    color: #333;
+    font-size: 0.9rem;
+  }
+`;
+
+export const DiscountInputContainer = styled.div`
+  display: flex;
+  align-items: center;
+  position: relative;
+`;
+
+export const DiscountInput = styled.input`
+  padding: 0.75rem 1rem;
+  padding-right: 3rem;
+  border: 2px solid #e0e0e0;
+  border-radius: 8px;
+  font-size: 1rem;
+  transition: border-color 0.2s ease;
+  width: 100%;
+
+  &:focus {
+    outline: none;
+    border-color: #ff0c0c;
+  }
+
+  &::placeholder {
+    color: #999;
+  }
+`;
+
+export const DiscountSymbol = styled.span`
+  position: absolute;
+  right: 1rem;
+  color: #666;
+  font-weight: 500;
+  pointer-events: none;
+`;
+
 // Botões
 export const CancelButton = styled.button`
   padding: 0.75rem 1.5rem;

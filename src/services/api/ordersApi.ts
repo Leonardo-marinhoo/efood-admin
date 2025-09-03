@@ -130,6 +130,8 @@ export type PaymentStatus = "pending" | "paid" | "cancelled";
 export type UpdatePaymentStatusRequest = {
   payment_status: PaymentStatus;
   payment_method?: string;
+  discount?: number;
+  discount_type?: "fixed" | "percentage";
 };
 
 export type ReadyForDeliveryOrdersResponse = {
@@ -187,15 +189,35 @@ export const ordersApi = createApi({
     }),
     updatePaymentStatus: builder.mutation<
       Order,
-      { id: number; payment_status: PaymentStatus; payment_method?: string }
+      {
+        id: number;
+        payment_status: PaymentStatus;
+        payment_method?: string;
+        discount?: number;
+        discount_type?: "fixed" | "percentage";
+      }
     >({
-      query: ({ id, payment_status, payment_method }) => ({
-        url: `tenant/orders/${id}/payment-status`,
-        method: "PATCH",
-        body: payment_method
-          ? { payment_status, payment_method }
-          : { payment_status },
-      }),
+      query: ({
+        id,
+        payment_status,
+        payment_method,
+        discount,
+        discount_type,
+      }) => {
+        const body: any = { payment_status };
+
+        if (payment_method) body.payment_method = payment_method;
+        if (discount && discount > 0) {
+          body.discount = discount;
+          body.discount_type = discount_type;
+        }
+
+        return {
+          url: `tenant/orders/${id}/payment-status`,
+          method: "PATCH",
+          body,
+        };
+      },
       invalidatesTags: ["Order", "TableSession"],
     }),
     finishOrder: builder.mutation<void, { id: number }>({

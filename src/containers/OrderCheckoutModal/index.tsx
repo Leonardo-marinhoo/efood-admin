@@ -44,8 +44,25 @@ const OrderCheckoutModal: React.FC<OrderCheckoutModalProps> = ({
   const [deliveryName, setDeliveryName] = useState("");
   const [notes, setNotes] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [discount, setDiscount] = useState<number>(0);
+  const [discountType, setDiscountType] = useState<"fixed" | "percentage">(
+    "fixed"
+  );
 
   const [createOrder] = useCreateDirectSaleOrderMutation();
+
+  // Função para calcular total com desconto
+  const calculateTotalWithDiscount = () => {
+    if (discount <= 0) return total;
+
+    if (discountType === "fixed") {
+      return Math.max(0, total - discount);
+    } else {
+      // Desconto em porcentagem
+      const discountAmount = (total * discount) / 100;
+      return Math.max(0, total - discountAmount);
+    }
+  };
 
   // Função auxiliar para criar payload base
   const createBasePayload = () => {
@@ -83,6 +100,7 @@ const OrderCheckoutModal: React.FC<OrderCheckoutModalProps> = ({
   const createTakeoutPayload = (): TakeoutOrderPayload => ({
     type: "takeout",
     delivery_name: deliveryName,
+    ...(discount > 0 && { discount, discount_type: discountType }),
     ...createBasePayload(),
   });
 
@@ -176,6 +194,42 @@ const OrderCheckoutModal: React.FC<OrderCheckoutModalProps> = ({
                 value={deliveryName}
                 onChange={(e) => setDeliveryName(e.target.value)}
               />
+            </S.Section>
+          )}
+
+          {/* Desconto (apenas para takeout) */}
+          {orderType === "takeout" && (
+            <S.Section>
+              <S.SectionTitle>Desconto</S.SectionTitle>
+              <S.DiscountContainer>
+                <S.DiscountTypeOptions>
+                  <S.DiscountTypeOption
+                    $isSelected={discountType === "fixed"}
+                    onClick={() => setDiscountType("fixed")}
+                  >
+                    <span>Valor Fixo (R$)</span>
+                  </S.DiscountTypeOption>
+                  <S.DiscountTypeOption
+                    $isSelected={discountType === "percentage"}
+                    onClick={() => setDiscountType("percentage")}
+                  >
+                    <span>Porcentagem (%)</span>
+                  </S.DiscountTypeOption>
+                </S.DiscountTypeOptions>
+                <S.DiscountInputContainer>
+                  <S.DiscountInput
+                    type="number"
+                    min="0"
+                    step={discountType === "fixed" ? "0.01" : "1"}
+                    placeholder={discountType === "fixed" ? "0.00" : "0"}
+                    value={discount || ""}
+                    onChange={(e) => setDiscount(Number(e.target.value) || 0)}
+                  />
+                  <S.DiscountSymbol>
+                    {discountType === "fixed" ? "R$" : "%"}
+                  </S.DiscountSymbol>
+                </S.DiscountInputContainer>
+              </S.DiscountContainer>
             </S.Section>
           )}
 
@@ -276,9 +330,28 @@ const OrderCheckoutModal: React.FC<OrderCheckoutModalProps> = ({
                 <span>Itens:</span>
                 <span>{cartItems.length}</span>
               </S.OrderSummaryItem>
+              <S.OrderSummaryItem>
+                <span>Subtotal:</span>
+                <span>R$ {total.toFixed(2)}</span>
+              </S.OrderSummaryItem>
+              {orderType === "takeout" && discount > 0 && (
+                <S.OrderSummaryItem>
+                  <span>
+                    Desconto ({discountType === "fixed" ? "R$" : "%"}):
+                  </span>
+                  <span style={{ color: "#28a745" }}>
+                    -
+                    {discountType === "fixed"
+                      ? `R$ ${discount.toFixed(2)}`
+                      : `${discount}% (R$ ${((total * discount) / 100).toFixed(
+                          2
+                        )})`}
+                  </span>
+                </S.OrderSummaryItem>
+              )}
               <S.OrderSummaryTotal>
                 <span>Total:</span>
-                <span>R$ {total.toFixed(2)}</span>
+                <span>R$ {calculateTotalWithDiscount().toFixed(2)}</span>
               </S.OrderSummaryTotal>
             </S.OrderSummary>
           </S.Section>
