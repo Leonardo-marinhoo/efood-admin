@@ -60,10 +60,10 @@ const TOPICOS_DRE = [
   },
   {
     id: "despesas_administrativas",
-    nome: "Despesas administrativas",
+    nome: "Despesas operacionais",
     categoria: "despesas",
     obrigatorio: true,
-    implementado: false,
+    implementado: true,
     isResultado: false,
     tipo: "despesa",
   },
@@ -81,7 +81,7 @@ const TOPICOS_DRE = [
     nome: "Despesas financeiras",
     categoria: "despesas",
     obrigatorio: true,
-    implementado: false,
+    implementado: true,
     isResultado: false,
     tipo: "despesa",
   },
@@ -90,7 +90,7 @@ const TOPICOS_DRE = [
     nome: "Resultado antes do IRPJ e da CSLL",
     categoria: "resultados",
     obrigatorio: true,
-    implementado: false,
+    implementado: true,
     isResultado: true,
     tipo: "resultado",
   },
@@ -108,7 +108,7 @@ const TOPICOS_DRE = [
     nome: "Resultado do exercício",
     categoria: "resultados",
     obrigatorio: true,
-    implementado: false,
+    implementado: true,
     isResultado: true,
     tipo: "resultado",
   },
@@ -175,31 +175,57 @@ export default function DRE() {
     }
 
     const data = monthData.data;
-    if (!data) return "";
+    if (!data || !data.dre) return "";
 
     switch (topicId) {
       case "receita_bruta":
-        return formatCurrency(data.revenue.total_gross);
+        return formatCurrency(data.dre["Receita Bruta"]?.gross_amount || 0);
       case "deducoes_abatimentos":
-        return "0,00"; // Implementar quando houver sistema de deduções
+        return formatCurrency(data.dre["Deduções"]?.gross_amount || 0);
       case "receita_liquida":
-        return formatCurrency(data.revenue.total_gross);
+        const receitaBruta = data.dre["Receita Bruta"]?.gross_amount || 0;
+        const deducoes = data.dre["Deduções"]?.gross_amount || 0;
+        return formatCurrency(receitaBruta - deducoes);
       case "custos_vendas":
-        return formatCurrency(data.revenue.total_cost);
+        return formatCurrency(data.dre["CPV"]?.gross_amount || 0);
       case "lucro_bruto":
-        return formatCurrency(data.revenue.gross_profit);
+        const receitaLiquida =
+          (data.dre["Receita Bruta"]?.gross_amount || 0) -
+          (data.dre["Deduções"]?.gross_amount || 0);
+        const custosVendas = data.dre["CPV"]?.gross_amount || 0;
+        return formatCurrency(receitaLiquida - custosVendas);
       case "despesas_administrativas":
-        return "-";
+        return formatCurrency(
+          data.dre["Despesa Operacional"]?.gross_amount || 0
+        );
       case "despesas_vendas":
-        return "-";
+        return "-"; // Não implementado ainda
       case "despesas_financeiras":
-        return "-";
+        return formatCurrency(
+          data.dre["Despesa Financeira"]?.gross_amount || 0
+        );
       case "resultado_antes_irpj_csll":
-        return "-";
+        const lucroBruto =
+          (data.dre["Receita Bruta"]?.gross_amount || 0) -
+          (data.dre["Deduções"]?.gross_amount || 0) -
+          (data.dre["CPV"]?.gross_amount || 0);
+        const despesasOperacionais =
+          data.dre["Despesa Operacional"]?.gross_amount || 0;
+        const despesasFinanceiras =
+          data.dre["Despesa Financeira"]?.gross_amount || 0;
+        return formatCurrency(
+          lucroBruto - despesasOperacionais - despesasFinanceiras
+        );
       case "provisao_irpj_csll":
-        return "-";
+        return "-"; // Não implementado ainda
       case "resultado_exercicio":
-        return "-";
+        const resultadoAntes =
+          (data.dre["Receita Bruta"]?.gross_amount || 0) -
+          (data.dre["Deduções"]?.gross_amount || 0) -
+          (data.dre["CPV"]?.gross_amount || 0) -
+          (data.dre["Despesa Operacional"]?.gross_amount || 0) -
+          (data.dre["Despesa Financeira"]?.gross_amount || 0);
+        return formatCurrency(resultadoAntes);
       default:
         return "";
     }

@@ -14,7 +14,36 @@ export const financialApi = createApi({
   tagTypes: ["FinancialEntry", "FinancialCategory"],
   endpoints: (builder) => ({
     // DRE (Demonstração do Resultado do Exercício)
-    getDRE: builder.query<any, { start_date: string; end_date: string }>({
+    getDRE: builder.query<
+      {
+        period: {
+          start_date: string;
+          end_date: string;
+          days: number;
+        };
+        dre: {
+          [key: string]: {
+            gross_amount: number;
+            cost_amount: number;
+            net_amount: number;
+            entries: Array<{
+              id: number;
+              type: string;
+              category: string;
+              description: string;
+              gross_amount: string;
+              cost_amount: string;
+              net_amount: string;
+              entry_date: string;
+              payment_method: string;
+              order_id: number | null;
+              order_total: number | null;
+            }>;
+          };
+        };
+      },
+      { start_date: string; end_date: string }
+    >({
       query: ({ start_date, end_date }) => ({
         url: `tenant/financial-entries/dre?start_date=${start_date}&end_date=${end_date}`,
         headers: {
