@@ -30,10 +30,6 @@ export default function ExistingOptionsSelector({
     return option.name.toLowerCase().includes(searchTerm.toLowerCase());
   });
 
-  console.log("Response:", response);
-  console.log("All options:", allOptions);
-  console.log("Available options:", availableOptions);
-  console.log("Filtered options:", filteredOptions);
 
   const handleToggleOption = (option: ProductOption) => {
     setSelectedOptions((prev) => {

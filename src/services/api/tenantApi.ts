@@ -150,11 +150,6 @@ export const tenantApi = createApi({
         if (body.banner) {
           formData.append("banner", body.banner);
         }
-        // Debug: log do FormData
-        console.log("FormData enviado para tenant/infos/edit:");
-        for (const [key, value] of formData.entries()) {
-          console.log(key, value);
-        }
         return {
           url: "tenant/infos/edit",
           method: "POST",
@@ -238,7 +233,7 @@ export const tenantApi = createApi({
       query: (body) => ({
         url: "tenant/users",
         method: "POST",
-        body,
+        body: { ...body, role: body.role_type },
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",

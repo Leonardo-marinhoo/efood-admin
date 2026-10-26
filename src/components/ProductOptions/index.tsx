@@ -17,9 +17,6 @@ export default function ProductOptions({
   onDeleteOption,
   onEditValue,
 }: ProductOptionsProps) {
-  console.log("ProductOptions render - productId:", productId);
-  console.log("ProductOptions render - options:", options);
-  console.log("ProductOptions render - options length:", options?.length);
   return (
     <S.Container>
       <S.Header>
@@ -64,7 +61,7 @@ export default function ProductOptions({
                     className="danger"
                     onClick={(e: React.MouseEvent) => {
                       e.stopPropagation();
-                      option.id && onDeleteOption(option.id);
+                      if (option.id) onDeleteOption(option.id);
                     }}
                   >
                     Remover

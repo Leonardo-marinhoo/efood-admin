@@ -29,6 +29,24 @@ export type ProductAddonRelation = {
   };
 };
 
+export type ProductModifierItem = {
+  id: number;
+  name: string;
+  price_delta_cents: number;
+  max_quantity: number;
+  is_default: boolean;
+};
+
+export type ProductModifierGroup = {
+  id: number;
+  name: string;
+  selection_type: "single" | "multiple";
+  min_selections: number;
+  max_selections: number;
+  allow_item_quantity: boolean;
+  items: ProductModifierItem[];
+};
+
 export type Product = {
   id: number;
   name: string;
@@ -46,4 +64,5 @@ export type Product = {
   images: any[];
   options: any[];
   addons: ProductAddonRelation[];
+  modifier_groups: ProductModifierGroup[];
 };

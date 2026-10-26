@@ -153,8 +153,7 @@ export default function Categories() {
         }).unwrap();
       }
       handleCloseModal();
-    } catch (error) {
-      console.log(error);
+    } catch {
       setError("Erro ao salvar categoria. Tente novamente.");
     }
   };

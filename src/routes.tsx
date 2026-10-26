@@ -1,17 +1,18 @@
 import { Routes as RouterRoutes, Route, Navigate } from "react-router-dom";
+import { lazy, Suspense } from "react";
 import { useAuth } from "./contexts/AuthContext";
-import Login from "./pages/Login";
-import Orders from "./components/Orders";
-import EstablishmentInfoEdit from "./pages/EstablishmentInfoEdit";
-import Dashboard from "./pages/Dashboard";
-import TableSessions from "./pages/TableSessions";
-import Usuarios from "./pages/Usuarios";
-import Pacotes from "./pages/Pacotes/index";
-import Entregas from "./pages/Entregas/index";
-import ProductsPage from "./pages/Products";
-import POS from "./pages/POS";
-import DRE from "./pages/DRE/index";
-import Financeiro from "./pages/Financeiro";
+const Login = lazy(() => import("./pages/Login"));
+const Orders = lazy(() => import("./components/Orders"));
+const EstablishmentInfoEdit = lazy(() => import("./pages/EstablishmentInfoEdit"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const TableSessions = lazy(() => import("./pages/TableSessions"));
+const Usuarios = lazy(() => import("./pages/Usuarios"));
+const Pacotes = lazy(() => import("./pages/Pacotes/index"));
+const Entregas = lazy(() => import("./pages/Entregas/index"));
+const ProductsPage = lazy(() => import("./pages/Products"));
+const POS = lazy(() => import("./pages/POS"));
+const DRE = lazy(() => import("./pages/DRE/index"));
+const Financeiro = lazy(() => import("./pages/Financeiro"));
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -42,6 +43,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 export function Routes() {
   return (
+    <Suspense fallback={<div style={{ display: "grid", placeItems: "center", minHeight: "100vh" }}>Carregando…</div>}>
     <RouterRoutes>
       <Route path="/login" element={<Login />} />
       <Route
@@ -52,7 +54,8 @@ export function Routes() {
           </ProtectedRoute>
         }
       />
-      <Route path="/products" element={<ProductsPage />} />
+      <Route path="/products" element={<ProtectedRoute><ProductsPage /></ProtectedRoute>} />
+      <Route path="/comandas" element={<ProtectedRoute><TableSessions /></ProtectedRoute>} />
       <Route
         path="/orders"
         element={
@@ -119,5 +122,6 @@ export function Routes() {
       />
       <Route path="/" element={<Navigate to="/pos" replace />} />
     </RouterRoutes>
+    </Suspense>
   );
 }

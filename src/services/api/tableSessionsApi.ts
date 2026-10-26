@@ -33,7 +33,7 @@ export const tableSessionsApi = createApi({
     closeTableSession: builder.mutation<TableSession, { sessionId: number }>({
       query: ({ sessionId }) => ({
         url: `tenant/table-session/${sessionId}/close`,
-        method: "PATCH",
+        method: "POST",
         headers: {
           Accept: "application/json",
         },

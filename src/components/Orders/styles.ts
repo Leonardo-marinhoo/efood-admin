@@ -14,7 +14,7 @@ const Container = styled.div`
 
 const KanbanBoard = styled.div`
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
   gap: ${theme.spacing.lg};
   margin-top: ${theme.spacing.lg};
 
@@ -226,10 +226,15 @@ export const StatusHeader = styled.div<{
   font-weight: bold;
   background: ${({ status, theme }) => {
     switch (status) {
-      case "pending":
+      case "awaiting_payment":
+      case "pending_confirmation":
         return theme.colors.warning;
-      case "processing":
+      case "confirmed":
+      case "preparing":
         return theme.colors.primary;
+      case "ready":
+      case "out_for_delivery":
+        return "#7c3aed";
       case "completed":
         return theme.colors.success;
       case "cancelled":

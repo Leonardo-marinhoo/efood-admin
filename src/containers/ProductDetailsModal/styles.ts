@@ -1,355 +1,295 @@
 import styled from "styled-components";
 
+const accent = "#e5481d";
+const ink = "#251b17";
+const muted = "#766a63";
+const line = "#e7ded6";
+const surface = "#fffdfa";
+
 export const Modal = styled.div`
-  display: flex;
-  position: absolute;
-  height: 100dvh;
-  width: 100dvw;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.55);
-  z-index: 10000;
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  background: rgb(31 20 14 / 72%);
+  backdrop-filter: blur(7px);
 `;
 
-export const Content = styled.div`
+export const Content = styled.section`
   display: flex;
   flex-direction: column;
-  height: 90dvh;
-  width: 50dvw;
-  background: white;
-  margin: auto;
-  border-radius: 16px;
-  font-family: "Poppins";
-  max-width: 800px;
-`;
+  width: min(46rem, 100%);
+  max-height: min(92dvh, 58rem);
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 35%);
+  border-radius: 1.35rem;
+  background: ${surface};
+  color: ${ink};
+  box-shadow: 0 2rem 5rem rgb(40 23 14 / 32%);
 
-export const ContentHeader = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 1rem 2rem;
-  height: 4rem;
-  border-bottom: 1px solid #d7d7d7;
-  justify-content: space-between;
-
-  svg {
-    font-size: 2rem;
-    color: #ff3737;
-  }
-  span {
-    font-weight: 500;
-    font-family: "Poppins";
-    color: #ff0c0c;
-    font-size: 1.2rem;
+  @media (max-width: 640px) {
+    width: 100%;
+    max-height: 96dvh;
+    margin-top: auto;
+    border-radius: 1.25rem 1.25rem 0 0;
   }
 `;
 
-export const ContentBody = styled.div`
+export const ContentHeader = styled.header`
   display: flex;
-  flex-direction: column;
-  padding: 2rem;
-  height: 100%;
-  overflow-y: auto;
-  gap: 2rem;
-`;
-
-export const ContentFooter = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 2rem;
-  border-top: 1px solid #d7d7d7;
-  height: 4rem;
-`;
-
-// Informações básicas do produto
-export const ProductInfo = styled.div`
-  display: flex;
-  gap: 2rem;
   align-items: flex-start;
-`;
-
-export const ProductImage = styled.img`
-  width: 200px;
-  height: 200px;
-  object-fit: cover;
-  border-radius: 12px;
-  flex-shrink: 0;
-`;
-
-export const ProductDetails = styled.div`
-  display: flex;
-  flex-direction: column;
+  justify-content: space-between;
   gap: 1rem;
-  flex: 1;
+  padding: 1.5rem 1.75rem 1.2rem;
+  border-bottom: 1px solid ${line};
+`;
+
+export const Eyebrow = styled.p`
+  margin: 0 0 0.35rem;
+  color: ${accent};
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 `;
 
 export const ProductName = styled.h2`
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #333;
   margin: 0;
+  font-size: clamp(1.35rem, 3vw, 1.85rem);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+`;
+
+export const CloseButton = styled.button`
+  display: grid;
+  flex: 0 0 auto;
+  width: 2.6rem;
+  height: 2.6rem;
+  place-items: center;
+  border: 1px solid ${line};
+  border-radius: 50%;
+  background: #fff;
+  color: ${ink};
+  font-size: 1.35rem;
+  transition: 180ms ease;
+
+  &:hover { border-color: #cfc2b8; transform: translateY(-1px); }
+  &:focus-visible { outline: 3px solid rgb(229 72 29 / 22%); outline-offset: 2px; }
+`;
+
+export const ContentBody = styled.div`
+  overflow-y: auto;
+  padding: 1.5rem 1.75rem 2rem;
+  scrollbar-color: #cdbfb4 transparent;
+
+  @media (max-width: 640px) { padding: 1.2rem 1.1rem 1.5rem; }
+`;
+
+export const ProductIntro = styled.div`
+  display: grid;
+  grid-template-columns: 6.5rem 1fr;
+  gap: 1rem;
+  align-items: center;
+  margin-bottom: 1.6rem;
+
+  @media (max-width: 480px) { grid-template-columns: 5.2rem 1fr; }
+`;
+
+export const ProductImage = styled.img`
+  width: 6.5rem;
+  aspect-ratio: 1;
+  border-radius: 1rem;
+  object-fit: cover;
+  box-shadow: 0 0.75rem 1.8rem rgb(61 43 31 / 14%);
+
+  @media (max-width: 480px) { width: 5.2rem; }
+`;
+
+export const ImagePlaceholder = styled.div`
+  display: grid;
+  width: 6.5rem;
+  aspect-ratio: 1;
+  place-items: center;
+  border-radius: 1rem;
+  background: #f1e8df;
+  color: #9b877a;
+  font-weight: 800;
 `;
 
 export const ProductDescription = styled.p`
-  font-size: 1rem;
-  color: #666;
+  margin: 0 0 0.55rem;
+  color: ${muted};
+  font-size: 0.92rem;
   line-height: 1.5;
+  text-wrap: pretty;
+`;
+
+export const ProductPrice = styled.strong`
+  color: ${accent};
+  font-size: 1.08rem;
+  font-variant-numeric: tabular-nums;
+`;
+
+export const ModifierGroup = styled.fieldset`
   margin: 0;
+  padding: 1.35rem 0 0;
+  border: 0;
+  border-top: 1px solid ${line};
+
+  & + & { margin-top: 1.35rem; }
 `;
 
-export const ProductPrice = styled.div`
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: #ff0c0c;
-`;
-
-// Seção de quantidade
-export const QuantitySection = styled.div`
+export const GroupHeader = styled.legend`
   display: flex;
-  flex-direction: column;
+  width: 100%;
+  align-items: flex-start;
+  justify-content: space-between;
   gap: 1rem;
+  padding: 0 0 0.8rem;
 `;
 
 export const SectionTitle = styled.h3`
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: #333;
-  margin: 0;
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+  font-weight: 700;
 `;
 
-export const QuantityControl = styled.div`
+export const GroupRule = styled.p`
+  margin: 0;
+  color: ${muted};
+  font-size: 0.78rem;
+`;
+
+export const Required = styled.span`
+  flex: 0 0 auto;
+  padding: 0.3rem 0.5rem;
+  border-radius: 0.35rem;
+  background: #fee8df;
+  color: #a83819;
+  font-size: 0.68rem;
+  font-weight: 700;
+`;
+
+export const ChoiceList = styled.div`
+  border-bottom: 1px solid ${line};
+`;
+
+export const ChoiceRow = styled.div<{ $selected: boolean }>`
+  display: flex;
+  min-height: 3.55rem;
+  align-items: center;
+  border-top: 1px solid ${line};
+  background: ${({ $selected }) => ($selected ? "#fff7f2" : "transparent")};
+  transition: background 180ms ease;
+`;
+
+export const ChoiceButton = styled.button`
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 0.7rem;
+  align-self: stretch;
+  padding: 0.7rem 0.2rem;
+  border: 0;
+  background: transparent;
+  color: ${ink};
+  text-align: left;
+
+  strong { margin-left: auto; color: #5f5149; font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+  &:focus-visible { outline: 3px solid rgb(229 72 29 / 18%); outline-offset: -3px; }
+`;
+
+export const ChoiceMark = styled.span<{ $selected: boolean; $multiple: boolean }>`
+  display: grid;
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid ${({ $selected }) => ($selected ? accent : "#cfc3ba")};
+  border-radius: ${({ $multiple }) => ($multiple ? "0.38rem" : "50%")};
+  background: ${({ $selected }) => ($selected ? accent : "#fff")};
+  color: #fff;
+  font-size: 0.95rem;
+`;
+
+export const CompactStepper = styled.div`
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.3rem;
+  margin-left: 0.7rem;
+  padding: 0.25rem;
+  border: 1px solid #d9cdc4;
+  border-radius: 0.65rem;
+  background: #fff;
+
+  button { display: grid; width: 1.8rem; height: 1.8rem; place-items: center; border: 0; border-radius: 0.45rem; background: #f3ede7; color: ${ink}; }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+  span { min-width: 1.3rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
 `;
 
-export const QuantityButton = styled.button<{ disabled?: boolean }>`
+export const NotesLabel = styled.label`
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 1.5rem;
+
+  > span { font-size: 0.86rem; font-weight: 700; }
+  textarea { min-height: 5.5rem; resize: vertical; padding: 0.8rem 0.9rem; border: 1px solid #d9cdc4; border-radius: 0.75rem; background: #fff; color: ${ink}; font: inherit; }
+  textarea:focus { outline: 3px solid rgb(229 72 29 / 14%); border-color: ${accent}; }
+`;
+
+export const FormError = styled.p`
+  margin: 1rem 0 0;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.7rem;
+  background: #fff0eb;
+  color: #9e3118;
+  font-size: 0.84rem;
+`;
+
+export const ContentFooter = styled.footer`
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding: 1rem 1.75rem;
+  border-top: 1px solid ${line};
+  background: rgb(255 253 250 / 95%);
+
+  @media (max-width: 480px) { padding: 0.9rem 1.1rem; }
+`;
+
+export const MainStepper = styled.div`
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.3rem;
+  border: 1px solid #d8ccc3;
+  border-radius: 0.8rem;
+
+  button { display: grid; width: 2.15rem; height: 2.15rem; place-items: center; border: 0; border-radius: 0.58rem; background: #f2ebe5; color: ${ink}; font-size: 1.1rem; }
+  span { min-width: 1.4rem; text-align: center; font-weight: 750; font-variant-numeric: tabular-nums; }
+`;
+
+export const AddToCartButton = styled.button`
+  display: inline-flex;
+  min-height: 2.8rem;
+  flex: 1;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 2px solid #ff0c0c;
-  background: white;
-  color: #ff0c0c;
-  border-radius: 8px;
-  cursor: ${({ disabled }) => (disabled ? "not-allowed" : "pointer")};
-  opacity: ${({ disabled }) => (disabled ? 0.5 : 1)};
-  transition: all 0.2s ease;
+  gap: 0.55rem;
+  border: 0;
+  border-radius: 0.8rem;
+  background: ${accent};
+  color: #fff;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  transition: transform 180ms ease, filter 180ms ease;
 
-  &:hover:not(:disabled) {
-    background: #ff0c0c;
-    color: white;
-  }
-`;
-
-export const QuantityDisplay = styled.div`
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: #333;
-  min-width: 40px;
-  text-align: center;
-`;
-
-// Seção de observações
-export const NotesSection = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-`;
-
-export const NotesTextarea = styled.textarea`
-  padding: 0.75rem 1rem;
-  border: 2px solid #e0e0e0;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-family: inherit;
-  resize: vertical;
-  min-height: 80px;
-  transition: border-color 0.2s ease;
-
-  &:focus {
-    outline: none;
-    border-color: #ff0c0c;
-  }
-
-  &::placeholder {
-    color: #999;
-  }
-`;
-
-// Seção de addons
-export const AddonsSection = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-`;
-
-export const AddonsList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-`;
-
-export const AddonItem = styled.div`
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem;
-  border: 1px solid #e0e0e0;
-  border-radius: 8px;
-  background: #fafafa;
-`;
-
-export const AddonInfo = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-`;
-
-export const AddonName = styled.div`
-  font-weight: 500;
-  color: #333;
-`;
-
-export const AddonPrice = styled.div`
-  font-size: 0.9rem;
-  color: #ff0c0c;
-  font-weight: 500;
-`;
-
-export const AddonActions = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-`;
-
-export const AddonToggleButton = styled.button<{ $isSelected: boolean }>`
-  padding: 0.5rem 1rem;
-  border: 2px solid ${({ $isSelected }) => ($isSelected ? "#ff0c0c" : "#ccc")};
-  background: ${({ $isSelected }) => ($isSelected ? "#ff0c0c" : "white")};
-  color: ${({ $isSelected }) => ($isSelected ? "white" : "#333")};
-  border-radius: 6px;
-  cursor: pointer;
-  font-weight: 500;
-  transition: all 0.2s ease;
-
-  &:hover {
-    background: ${({ $isSelected }) => ($isSelected ? "#e00000" : "#f0f0f0")};
-  }
-`;
-
-export const AddonQuantityControl = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-`;
-
-// Seção de options
-export const OptionsSection = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-`;
-
-export const OptionsList = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-`;
-
-export const OptionItem = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-`;
-
-export const OptionHeader = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-`;
-
-export const OptionName = styled.div`
-  font-weight: 500;
-  color: #333;
-`;
-
-export const RequiredBadge = styled.span<{ $isSelected?: boolean }>`
-  background: ${({ $isSelected }) => ($isSelected ? "#28a745" : "#ff0c0c")};
-  color: white;
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  transition: all 0.2s ease;
-`;
-
-export const OptionValues = styled.div`
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-`;
-
-export const OptionValue = styled.div<{
-  $isSelected: boolean;
-  $isSingle: boolean;
-}>`
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  border: 2px solid
-    ${({ $isSelected }) => ($isSelected ? "#ff0c0c" : "#e0e0e0")};
-  background: ${({ $isSelected }) => ($isSelected ? "#fff5f5" : "white")};
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  min-width: 120px;
-
-  &:hover {
-    border-color: #ff0c0c;
-    background: #fff5f5;
-  }
-`;
-
-export const OptionValueName = styled.div`
-  font-weight: 500;
-  color: #333;
-`;
-
-export const OptionValuePrice = styled.div`
-  font-size: 0.8rem;
-  color: #ff0c0c;
-  font-weight: 500;
-`;
-
-// Footer
-export const TotalPrice = styled.div`
-  font-size: 1.3rem;
-  font-weight: 700;
-  color: #ff0c0c;
-`;
-
-export const AddToCartButton = styled.button<{ disabled?: boolean }>`
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 1rem 2rem;
-  background: ${({ disabled }) => (disabled ? "#ccc" : "#ff0c0c")};
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 1.1rem;
-  font-weight: 600;
-  cursor: ${({ disabled }) => (disabled ? "not-allowed" : "pointer")};
-  transition: all 0.2s ease;
-  opacity: ${({ disabled }) => (disabled ? 0.7 : 1)};
-
-  &:hover:not(:disabled) {
-    background: #e00000;
-    transform: translateY(-2px);
-  }
+  &:hover { filter: brightness(1.05); transform: translateY(-1px); }
+  &:active { transform: translateY(1px); }
+  &:focus-visible { outline: 3px solid rgb(229 72 29 / 24%); outline-offset: 2px; }
 `;

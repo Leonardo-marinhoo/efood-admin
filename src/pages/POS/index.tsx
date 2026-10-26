@@ -15,12 +15,13 @@ import {
   useUpdatePaymentStatusMutation,
   useAddOrderToSessionMutation,
 } from "@/services/api/ordersApi";
-import type { Product, ProductAddonRelation } from "@/types/product";
-import type {
-  ProductOption,
-  OptionValue,
-} from "@/services/api/productOptionsApi";
+import type { Product } from "@/types/product";
 import ProductDetailsModal from "@/containers/ProductDetailsModal";
+import {
+  modifierUnitTotalCents,
+  serializeModifiers,
+  type SelectedModifier,
+} from "@/features/pos/modifiers";
 import OrderCheckoutModal from "@/containers/OrderCheckoutModal";
 import PaymentModal from "@/components/PaymentModal";
 import type { LocalCartItem } from "@/types/order";
@@ -595,6 +596,7 @@ const POS: React.FC = () => {
         product_id: item.product.id,
         quantity: item.quantity,
         note: item.note || undefined,
+        modifiers: serializeModifiers(item.selectedModifiers),
       }));
 
       await addOrderToSession({
@@ -742,30 +744,13 @@ const POS: React.FC = () => {
     product: Product;
     quantity: number;
     note?: string;
-    selectedAddons: Array<{
-      addon: ProductAddonRelation;
-      quantity: number;
-    }>;
-    selectedOptions: Array<{
-      option: ProductOption;
-      selectedValues: OptionValue[];
-    }>;
+    selectedModifiers: SelectedModifier[];
   }) => {
-    // Calcular preço total
-    let totalPrice =
-      parseFloat(productData.product.price) * productData.quantity;
-
-    // Adicionar custo dos addons
-    productData.selectedAddons.forEach(({ addon, quantity }) => {
-      totalPrice += parseFloat(addon.addon.extra_price) * quantity;
-    });
-
-    // Adicionar custo das options
-    productData.selectedOptions.forEach(({ selectedValues }) => {
-      selectedValues.forEach((value) => {
-        totalPrice += Number(value.price_increment) || 0;
-      });
-    });
+    const unitPriceCents = modifierUnitTotalCents(
+      Math.round(Number(productData.product.price) * 100),
+      productData.selectedModifiers
+    );
+    const totalPrice = (unitPriceCents * productData.quantity) / 100;
 
     // Criar item do carrinho
     const cartItem: LocalCartItem = {
@@ -778,34 +763,13 @@ const POS: React.FC = () => {
       },
       quantity: productData.quantity,
       note: productData.note,
-      selectedOptions: productData.selectedOptions.map(
-        ({ option, selectedValues }) => ({
-          option: {
-            id: option.id!,
-            name: option.name,
-          },
-          selectedValues: selectedValues.map((value) => ({
-            id: value.id!,
-            name: value.name,
-            price_increment: value.price_increment,
-          })),
-        })
-      ),
-      selectedAddons: productData.selectedAddons.map(({ addon, quantity }) => ({
-        addon: {
-          id: addon.addon.id,
-          name: addon.addon.name,
-          extra_price: addon.addon.extra_price,
-        },
-        quantity,
-      })),
+      selectedModifiers: productData.selectedModifiers,
       totalPrice,
     };
 
     // Adicionar ao carrinho
     setCartItems((prev) => [...prev, cartItem]);
 
-    console.log("Produto adicionado ao carrinho:", cartItem);
   };
 
   // Remover item do carrinho
@@ -996,23 +960,16 @@ const POS: React.FC = () => {
                         <S.ItemPrice>
                           R$ {item.totalPrice.toFixed(2)}
                         </S.ItemPrice>
-                        {item.selectedAddons.length > 0 && (
-                          <S.ItemAddons>
-                            {item.selectedAddons.map((addon, index) => (
-                              <S.AddonTag key={index}>
-                                +{addon.addon.name} (x{addon.quantity})
-                              </S.AddonTag>
-                            ))}
-                          </S.ItemAddons>
-                        )}
-                        {item.selectedOptions.length > 0 && (
+                        {item.selectedModifiers.length > 0 && (
                           <S.ItemOptions>
-                            {item.selectedOptions.map((option, index) => (
-                              <S.OptionTag key={index}>
-                                {option.option.name}:{" "}
-                                {option.selectedValues
-                                  .map((v) => v.name)
-                                  .join(", ")}
+                            {item.selectedModifiers.map((modifier) => (
+                              <S.OptionTag
+                                key={`${modifier.groupId}-${modifier.itemId}`}
+                              >
+                                {modifier.groupName}: {modifier.quantity > 1
+                                  ? `${modifier.quantity}x `
+                                  : ""}
+                                {modifier.itemName}
                               </S.OptionTag>
                             ))}
                           </S.ItemOptions>

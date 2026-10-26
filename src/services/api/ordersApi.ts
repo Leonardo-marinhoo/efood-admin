@@ -75,6 +75,13 @@ export type OrderItem = {
   note: string;
   order_options: OrderItemOption[];
   order_addons?: OrderItemAddon[];
+  modifiers?: Array<{
+    id: number;
+    group_name: string;
+    item_name: string;
+    quantity: number;
+    unit_price_cents: number;
+  }>;
 };
 
 export type Order = {
@@ -122,6 +129,11 @@ export type AddOrderToSessionRequest = {
     product_id: number;
     quantity: number;
     note?: string;
+    modifiers?: Array<{
+      modifier_group_id: number;
+      modifier_item_id: number;
+      quantity: number;
+    }>;
   }[];
 };
 
@@ -225,6 +237,7 @@ export const ordersApi = createApi({
         url: `tenant/orders/${id}/finish`,
         method: "PATCH",
       }),
+      invalidatesTags: ["Order", "TableSession"],
     }),
     markOrderAsDelivered: builder.mutation<Order, { id: number }>({
       query: ({ id }) => ({

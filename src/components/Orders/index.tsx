@@ -16,10 +16,18 @@ const notificationSound = new Audio("/notification.mp3");
 
 const getStatusLabel = (status: string) => {
   switch (status) {
-    case "pending":
-      return "Pendente";
-    case "processing":
-      return "Processando";
+    case "awaiting_payment":
+      return "Aguardando pagamento";
+    case "pending_confirmation":
+      return "Aguardando confirmação";
+    case "confirmed":
+      return "Confirmado";
+    case "preparing":
+      return "Em preparo";
+    case "ready":
+      return "Pronto";
+    case "out_for_delivery":
+      return "Saiu para entrega";
     case "completed":
       return "Concluído";
     case "cancelled":
@@ -33,33 +41,15 @@ export default function Orders() {
   const {
     data: orders = [],
     isLoading,
-    refetch,
     error: ordersError,
-  } = useGetOrdersQuery();
+  } = useGetOrdersQuery(undefined, { pollingInterval: Number(import.meta.env.VITE_ORDERS_UPDATE_RATE) || 6000, skipPollingIfUnfocused: true });
   const [updateOrderStatus] = useUpdateOrderStatusMutation();
   const [finishOrder] = useFinishOrderMutation();
   const [error, setError] = useState("");
   const previousOrdersRef = useRef<Order[]>([]);
-  const intervalRef = useRef<number>(0);
 
   // Verificar erros de assinatura
   useSubscriptionError(ordersError);
-
-  useEffect(() => {
-    const updateRate = Number(import.meta.env.VITE_ORDERS_UPDATE_RATE) || 30000; // Default 30 seconds
-
-    // Start polling immediately when component mounts
-    intervalRef.current = window.setInterval(() => {
-      refetch();
-    }, updateRate);
-
-    // Cleanup when component unmounts
-    return () => {
-      if (intervalRef.current) {
-        clearInterval(intervalRef.current);
-      }
-    };
-  }, [refetch]);
 
   useEffect(() => {
     if (orders.length > 0) {
@@ -95,10 +85,9 @@ export default function Orders() {
     }
   };
   const handleFinishOrder = async (order: Order) => {
-    finishOrder({
+    await finishOrder({
       id: order.id,
-    });
-    refetch();
+    }).unwrap();
   };
 
   const activeOrders = orders.filter((order) => !order.finished);
@@ -111,7 +100,16 @@ export default function Orders() {
     return acc;
   }, {} as Record<string, Order[]>);
 
-  const statuses = ["pending", "processing", "completed", "cancelled"];
+  const statuses = [
+    "awaiting_payment",
+    "pending_confirmation",
+    "confirmed",
+    "preparing",
+    "ready",
+    "out_for_delivery",
+    "completed",
+    "cancelled",
+  ];
 
   if (isLoading)
     return <S.LoadingMessage>Carregando pedidos...</S.LoadingMessage>;
@@ -279,6 +277,11 @@ export default function Orders() {
                                     {item.note}
                                   </span>
                                 )}
+                                {item.modifiers?.map((modifier) => (
+                                  <span key={modifier.id} style={{ color: "#555", fontSize: "0.9em", marginTop: 2 }}>
+                                    {modifier.quantity}× {modifier.item_name}
+                                  </span>
+                                ))}
                               </div>
                             </div>
                             {item.order_options &&

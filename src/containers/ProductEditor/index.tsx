@@ -66,7 +66,6 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
           cost_per_unit: 0.01,
         },
   });
-  console.log("form errors:", formState.errors);
   const thumbnailPreview = watch("images");
   const [uploading, setUploading] = React.useState(false);
   const [settingPrimary, setSettingPrimary] = React.useState<number | null>(

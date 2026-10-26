@@ -43,11 +43,8 @@ const AddonEditor = ({ onClose }: AddonEditorProps) => {
   );
 
   const onSubmit = async (data: AddonFormData) => {
-    console.log("AddonEditor onSubmit chamado");
-    console.log("Dados enviados:", data);
     try {
-      const result = await createAddon({ ...data, order: 1 }).unwrap();
-      console.log("Resultado da criação do addon:", result);
+      await createAddon({ ...data, order: 1 }).unwrap();
       Swal.fire({
         icon: "success",
         title: "Adicional criado com sucesso!",

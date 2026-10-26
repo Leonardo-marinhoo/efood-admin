@@ -55,7 +55,7 @@ export default function TableSessions() {
     isLoading,
     isError,
     refetch: refetchTableSessions,
-  } = useGetTableSessionsQuery();
+  } = useGetTableSessionsQuery(undefined, { pollingInterval: Number(import.meta.env.VITE_ORDERS_UPDATE_RATE) || 6000, skipPollingIfUnfocused: true });
   const [updatePaymentStatus] = useUpdatePaymentStatusMutation();
   const [closeTableSession] = useCloseTableSessionMutation();
   const [updatingOrderId, setUpdatingOrderId] = useState<number | null>(null);

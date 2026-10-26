@@ -1,388 +1,65 @@
 import styled from "styled-components";
 
+const orange = "#e5481d";
+
 export const Modal = styled.div`
-  display: flex;
-  position: absolute;
-  height: 100dvh;
-  width: 100dvw;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background-color: rgba(0, 0, 0, 0.55);
-  z-index: 10000;
+  position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center;
+  padding: 24px; background: rgba(30, 20, 16, .58); backdrop-filter: blur(5px);
 `;
-
 export const Content = styled.div`
-  display: flex;
-  flex-direction: column;
-  height: 90dvh;
-  width: 60dvw;
-  background: white;
-  margin: auto;
-  border-radius: 16px;
-  font-family: "Poppins";
-  max-width: 900px;
+  width: min(720px, 100%); max-height: calc(100dvh - 48px); display: flex; flex-direction: column;
+  overflow: hidden; border: 1px solid #eadfd9; border-radius: 22px; background: #fffdfb;
+  box-shadow: 0 28px 80px rgba(31, 19, 13, .24); font-family: "Poppins", sans-serif;
+  @media (max-width: 640px) { width: 100%; max-height: 94dvh; margin-top: auto; border-radius: 22px 22px 0 0; }
 `;
-
-export const ContentHeader = styled.div`
-  display: flex;
-  align-items: center;
-  padding: 1rem 2rem;
-  height: 4rem;
-  border-bottom: 1px solid #d7d7d7;
-  justify-content: space-between;
-
-  svg {
-    font-size: 2rem;
-    color: #ff3737;
-  }
-  span {
-    font-weight: 500;
-    font-family: "Poppins";
-    color: #ff0c0c;
-    font-size: 1.2rem;
-  }
+export const ContentHeader = styled.header`
+  display: flex; align-items: center; justify-content: space-between; padding: 22px 24px 18px; border-bottom: 1px solid #eee5df;
+  h2 { margin: 2px 0 0; color: #281a14; font-size: 1.45rem; line-height: 1.2; }
 `;
-
-export const ContentBody = styled.div`
-  display: flex;
-  flex-direction: column;
-  padding: 2rem;
-  height: 100%;
-  overflow-y: auto;
-  gap: 2rem;
+export const Eyebrow = styled.span`color:${orange};font-size:.72rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;`;
+export const CloseButton = styled.button`
+  width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:#f7efeb;color:#5d4a40;cursor:pointer;font-size:1.35rem;
+  &:hover{background:#f0ded5;color:${orange};}&:focus-visible{outline:3px solid rgba(229,72,29,.25);}
 `;
-
-export const ContentFooter = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 1rem;
-  padding: 2rem;
-  border-top: 1px solid #d7d7d7;
-  height: 4rem;
+export const ContentBody = styled.div`display:grid;gap:24px;padding:24px;overflow-y:auto;@media(max-width:640px){padding:20px;gap:20px;}`;
+export const ContentFooter = styled.footer`
+  display:flex;justify-content:flex-end;gap:12px;padding:16px 24px;border-top:1px solid #eee5df;background:rgba(255,253,251,.96);
+  @media(max-width:640px){padding:14px 20px;button{flex:1;}}
 `;
-
-// Seções
-export const Section = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+export const Section = styled.section`display:grid;gap:12px;`;
+export const SectionTitle = styled.h3`margin:0;color:#3b2a22;font-size:.95rem;font-weight:700;`;
+export const ChoiceGrid = styled.div`display:grid;grid-template-columns:repeat(2,1fr);gap:10px;@media(max-width:520px){grid-template-columns:1fr;}`;
+export const ChoiceButton = styled.button<{ $isSelected: boolean }>`
+  display:flex;align-items:center;gap:12px;min-height:70px;padding:13px 16px;text-align:left;
+  border:1.5px solid ${({$isSelected})=>$isSelected?orange:"#dfd5cf"};border-radius:14px;background:${({$isSelected})=>$isSelected?"#fff2ec":"#fff"};color:${({$isSelected})=>$isSelected?orange:"#57463d"};cursor:pointer;
+  svg{flex:0 0 auto;font-size:1.45rem;}span{display:grid;gap:2px;}strong{color:#33221a;font-size:.92rem;}small{color:#78665d;font-size:.76rem;}
+  &:hover{border-color:${orange};}&:focus-visible{outline:3px solid rgba(229,72,29,.2);}
 `;
-
-export const SectionTitle = styled.h3`
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #333;
-  margin: 0;
-`;
-
-// Tipo de Pedido
-export const OrderTypeOptions = styled.div`
-  display: flex;
-  gap: 1rem;
-`;
-
-export const OrderTypeOption = styled.div<{ $isSelected: boolean }>`
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 1rem 1.5rem;
-  border: 2px solid
-    ${({ $isSelected }) => ($isSelected ? "#ff0c0c" : "#e0e0e0")};
-  background: ${({ $isSelected }) => ($isSelected ? "#fff5f5" : "white")};
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  min-width: 140px;
-  justify-content: center;
-
-  &:hover {
-    border-color: #ff0c0c;
-    background: #fff5f5;
-  }
-
-  span {
-    font-weight: 500;
-    color: #333;
-  }
-
-  svg {
-    color: ${({ $isSelected }) => ($isSelected ? "#ff0c0c" : "#666")};
-  }
-`;
-
-// Input de Mesa
+export const FieldLabel = styled.label`display:grid;gap:8px;color:#3b2a22;font-size:.88rem;font-weight:650;small{color:#87746a;font-weight:400;}`;
 export const Input = styled.input`
-  padding: 0.75rem 1rem;
-  border: 2px solid #e0e0e0;
-  border-radius: 8px;
-  font-size: 1rem;
-  transition: border-color 0.2s ease;
-
-  &:focus {
-    outline: none;
-    border-color: #ff0c0c;
-  }
-
-  &::placeholder {
-    color: #999;
-  }
+  min-width:0;width:100%;padding:12px 14px;border:1.5px solid #dfd5cf;border-radius:11px;background:#fff;color:#30231d;font:inherit;box-sizing:border-box;
+  &:focus{outline:none;border-color:${orange};box-shadow:0 0 0 3px rgba(229,72,29,.12);}
 `;
-
-// Métodos de Pagamento
-export const PaymentMethodOptions = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 1rem;
-`;
-
-export const PaymentMethodOption = styled.div<{ $isSelected: boolean }>`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 1rem;
-  border: 2px solid
-    ${({ $isSelected }) => ($isSelected ? "#ff0c0c" : "#e0e0e0")};
-  background: ${({ $isSelected }) => ($isSelected ? "#fff5f5" : "white")};
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  &:hover {
-    border-color: #ff0c0c;
-    background: #fff5f5;
-  }
-
-  span {
-    font-weight: 500;
-    color: #333;
-  }
-
-  svg {
-    color: ${({ $isSelected }) => ($isSelected ? "#ff0c0c" : "#666")};
-  }
-`;
-
-// Status do Pagamento
-export const PaymentStatusOptions = styled.div`
-  display: flex;
-  gap: 1rem;
-`;
-
-export const PaymentStatusOption = styled.div<{ $isSelected: boolean }>`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem 1.5rem;
-  border: 2px solid
-    ${({ $isSelected }) => ($isSelected ? "#ff0c0c" : "#e0e0e0")};
-  background: ${({ $isSelected }) => ($isSelected ? "#fff5f5" : "white")};
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  min-width: 180px;
-
-  &:hover {
-    border-color: #ff0c0c;
-    background: #fff5f5;
-  }
-
-  span {
-    font-weight: 500;
-    color: #333;
-  }
-`;
-
-// Status do Pedido
-export const OrderStatusOptions = styled.div`
-  display: flex;
-  gap: 1rem;
-`;
-
-export const OrderStatusOption = styled.div<{ $isSelected: boolean }>`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem 1.5rem;
-  border: 2px solid
-    ${({ $isSelected }) => ($isSelected ? "#ff0c0c" : "#e0e0e0")};
-  background: ${({ $isSelected }) => ($isSelected ? "#fff5f5" : "white")};
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  min-width: 180px;
-
-  &:hover {
-    border-color: #ff0c0c;
-    background: #fff5f5;
-  }
-
-  span {
-    font-weight: 500;
-    color: #333;
-  }
-`;
-
-// TextArea para Observações
 export const TextArea = styled.textarea`
-  padding: 0.75rem 1rem;
-  border: 2px solid #e0e0e0;
-  border-radius: 8px;
-  font-size: 1rem;
-  font-family: inherit;
-  resize: vertical;
-  min-height: 80px;
-  transition: border-color 0.2s ease;
-
-  &:focus {
-    outline: none;
-    border-color: #ff0c0c;
-  }
-
-  &::placeholder {
-    color: #999;
-  }
+  width:100%;padding:12px 14px;border:1.5px solid #dfd5cf;border-radius:11px;background:#fff;color:#30231d;font:inherit;resize:vertical;box-sizing:border-box;
+  &:focus{outline:none;border-color:${orange};box-shadow:0 0 0 3px rgba(229,72,29,.12);}
 `;
-
-// Resumo do Pedido
-export const OrderSummary = styled.div`
-  background: #f8f9fa;
-  border-radius: 8px;
-  padding: 1.5rem;
-  border: 1px solid #e0e0e0;
+export const Segmented = styled.div`display:flex;gap:4px;padding:4px;border:1px solid #e5dcd7;border-radius:12px;background:#f6f0ed;`;
+export const SegmentButton = styled.button<{ $isSelected: boolean }>`
+  flex:1;min-height:38px;padding:8px 12px;border:0;border-radius:8px;cursor:pointer;background:${({$isSelected})=>$isSelected?"#fff":"transparent"};
+  color:${({$isSelected})=>$isSelected?"#33221a":"#76645b"};box-shadow:${({$isSelected})=>$isSelected?"0 2px 8px rgba(55,34,24,.08)":"none"};font-weight:${({$isSelected})=>$isSelected?700:500};
+  &:focus-visible{outline:2px solid ${orange};}
 `;
-
-export const OrderSummaryItem = styled.div`
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 0.75rem;
-  color: #666;
-  font-size: 0.95rem;
-
-  &:last-of-type {
-    margin-bottom: 1rem;
-  }
+export const PaymentGrid = styled.div`display:grid;grid-template-columns:repeat(4,1fr);gap:8px;@media(max-width:520px){grid-template-columns:repeat(2,1fr);}`;
+export const PaymentButton = styled.button<{ $isSelected: boolean }>`
+  display:flex;justify-content:center;align-items:center;gap:7px;min-height:46px;padding:9px;border:1.5px solid ${({$isSelected})=>$isSelected?orange:"#dfd5cf"};
+  border-radius:11px;background:${({$isSelected})=>$isSelected?"#fff2ec":"#fff"};color:${({$isSelected})=>$isSelected?orange:"#65544b"};font-weight:600;cursor:pointer;&:hover{border-color:${orange};}
 `;
-
-export const OrderSummaryTotal = styled.div`
-  display: flex;
-  justify-content: space-between;
-  padding-top: 1rem;
-  border-top: 1px solid #e0e0e0;
-  font-weight: 600;
-  font-size: 1.1rem;
-  color: #333;
-`;
-
-// Desconto
-export const DiscountContainer = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-`;
-
-export const DiscountTypeOptions = styled.div`
-  display: flex;
-  gap: 1rem;
-`;
-
-export const DiscountTypeOption = styled.div<{ $isSelected: boolean }>`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.75rem 1rem;
-  border: 2px solid
-    ${({ $isSelected }) => ($isSelected ? "#ff0c0c" : "#e0e0e0")};
-  background: ${({ $isSelected }) => ($isSelected ? "#fff5f5" : "white")};
-  border-radius: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  flex: 1;
-
-  &:hover {
-    border-color: #ff0c0c;
-    background: #fff5f5;
-  }
-
-  span {
-    font-weight: 500;
-    color: #333;
-    font-size: 0.9rem;
-  }
-`;
-
-export const DiscountInputContainer = styled.div`
-  display: flex;
-  align-items: center;
-  position: relative;
-`;
-
-export const DiscountInput = styled.input`
-  padding: 0.75rem 1rem;
-  padding-right: 3rem;
-  border: 2px solid #e0e0e0;
-  border-radius: 8px;
-  font-size: 1rem;
-  transition: border-color 0.2s ease;
-  width: 100%;
-
-  &:focus {
-    outline: none;
-    border-color: #ff0c0c;
-  }
-
-  &::placeholder {
-    color: #999;
-  }
-`;
-
-export const DiscountSymbol = styled.span`
-  position: absolute;
-  right: 1rem;
-  color: #666;
-  font-weight: 500;
-  pointer-events: none;
-`;
-
-// Botões
-export const CancelButton = styled.button`
-  padding: 0.75rem 1.5rem;
-  border: 2px solid #e0e0e0;
-  background: white;
-  color: #666;
-  border-radius: 8px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  &:hover {
-    border-color: #ccc;
-    background: #f8f9fa;
-  }
-`;
-
-export const ConfirmButton = styled.button<{ disabled?: boolean }>`
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
-  background: ${({ disabled }) => (disabled ? "#ccc" : "#ff0c0c")};
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
-  cursor: ${({ disabled }) => (disabled ? "not-allowed" : "pointer")};
-  transition: all 0.2s ease;
-
-  &:hover:not(:disabled) {
-    background: ${({ disabled }) => (disabled ? "#ccc" : "#e00000")};
-    transform: translateY(-1px);
-  }
-
-  svg {
-    color: white;
-  }
-`;
+export const DiscountRow = styled.div`display:grid;grid-template-columns:160px 1fr;gap:10px;@media(max-width:520px){grid-template-columns:1fr;}`;
+export const OrderSummary = styled.div`display:grid;gap:10px;padding:16px;border:1px solid #eadfd9;border-radius:14px;background:#faf6f3;`;
+export const OrderSummaryItem = styled.div`display:flex;justify-content:space-between;gap:16px;color:#75645b;font-size:.88rem;`;
+export const OrderSummaryTotal = styled.div`display:flex;justify-content:space-between;align-items:end;gap:16px;padding-top:12px;border-top:1px solid #e1d6d0;color:#37251c;strong{color:${orange};font-size:1.25rem;}`;
+export const FormError = styled.div`padding:11px 13px;border-radius:10px;background:#fff0ec;color:#a72d12;font-size:.85rem;`;
+const FooterButton = styled.button`min-height:44px;padding:10px 18px;border-radius:11px;font:inherit;font-weight:700;cursor:pointer;&:focus-visible{outline:3px solid rgba(229,72,29,.22);}`;
+export const CancelButton = styled(FooterButton)`border:1px solid #dfd5cf;background:#fff;color:#635148;`;
+export const ConfirmButton = styled(FooterButton)`display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid ${orange};background:${orange};color:#fff;&:hover:not(:disabled){background:#c93b16;}&:disabled{opacity:.58;cursor:not-allowed;}`;

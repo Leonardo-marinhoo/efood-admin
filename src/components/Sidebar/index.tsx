@@ -37,7 +37,7 @@ export function Sidebar({
     <S.Aside $collapsed={collapsed}>
       <S.LogoContainer
         onClick={(e) => {
-          e.stopPropagation;
+          e.stopPropagation();
           toggleCollapse();
         }}
         $collapsed={collapsed}

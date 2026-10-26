@@ -31,10 +31,10 @@ const authSlice = createSlice({
       state.token = token;
       state.isAuthenticated = true;
       state.isLoading = false;
-      state.role_type = role_type || user?.role?.type || null;
+      state.role_type = role_type || user?.role?.name || user?.role?.type || null;
       localStorage.setItem("token", token);
-      if (role_type || user?.role?.type) {
-        localStorage.setItem("role_type", role_type || user?.role?.type || "");
+      if (role_type || user?.role?.name || user?.role?.type) {
+        localStorage.setItem("role_type", role_type || user?.role?.name || user?.role?.type || "");
       }
     },
     logout: (state) => {

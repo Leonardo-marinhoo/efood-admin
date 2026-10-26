@@ -23,7 +23,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const { user, isAuthenticated, isLoading, token } = useSelector(
     (state: RootState) => state.auth
   );
-  const { refetch: getMe } = useGetMeQuery();
+  const { refetch: getMe } = useGetMeQuery(undefined, { skip: !token });
 
   const [login] = useLoginMutation();
 
@@ -37,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           role_type: result.role_type,
         })
       );
-      const roleType = result.user.role?.type || result.role_type;
+      const roleType = result.user.role?.name || result.user.role?.type || result.role_type;
       if (roleType === "delivery") {
         navigate("/pacotes");
       } else if (roleType === "kitchen") {
@@ -61,11 +61,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setCredentials({
           user: result.data,
           token: token,
-          role_type: result.data.role?.type,
+          role_type: result.data.role?.name || result.data.role?.type,
         })
       );
     } else {
-      alert("Erro de Autenticação");
+      dispatch(logout());
       navigate("/login");
     }
   };
@@ -74,9 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (token && !user) {
       dispatch(setLoading(true));
       reAuth();
-    } else {
-      navigate("./login");
-    }
+    } else if (!token) dispatch(setLoading(false));
   }, []);
 
   return (

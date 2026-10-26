@@ -11,7 +11,6 @@ const ProductList = () => {
         categories.push({ ...product.category });
       }
     });
-    console.log(categories);
     return categories;
   };
 

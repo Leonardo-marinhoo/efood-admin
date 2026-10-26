@@ -8,12 +8,19 @@ export type CartItemAddon = {
   quantity: number;
 };
 
+export type CartItemModifier = {
+  modifier_group_id: number;
+  modifier_item_id: number;
+  quantity: number;
+};
+
 export type CartItem = {
   product_id: number;
   quantity: number;
   note?: string;
-  options: CartItemOption[];
-  addons: CartItemAddon[];
+  options?: CartItemOption[];
+  addons?: CartItemAddon[];
+  modifiers?: CartItemModifier[];
 };
 
 // Payload base comum para todos os tipos de pedido
@@ -63,23 +70,12 @@ export type LocalCartItem = {
   };
   quantity: number;
   note?: string;
-  selectedOptions: Array<{
-    option: {
-      id: number;
-      name: string;
-    };
-    selectedValues: Array<{
-      id: number;
-      name: string;
-      price_increment: number;
-    }>;
-  }>;
-  selectedAddons: Array<{
-    addon: {
-      id: number;
-      name: string;
-      extra_price: string;
-    };
+  selectedModifiers: Array<{
+    groupId: number;
+    groupName: string;
+    itemId: number;
+    itemName: string;
+    priceDeltaCents: number;
     quantity: number;
   }>;
   totalPrice: number; // Preço total incluindo addons e options

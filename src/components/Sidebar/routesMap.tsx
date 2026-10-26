@@ -16,6 +16,7 @@ import {
 export const vendasLinks = [
   { to: "/pos", label: "POS", icon: <MdPointOfSale size={20} /> },
   { to: "/orders", label: "Pedidos", icon: <MdListAlt size={20} /> },
+  { to: "/comandas", label: "Comandas", icon: <MdTableRestaurant size={20} /> },
 ];
 
 export const adminLinks = [
@@ -66,6 +67,6 @@ export function getSidebarLinks(role_type?: string) {
       (item) => item.to !== "/pacotes" && item.to !== "/entregas"
     );
   }
-  // Retorna todos os links para outros perfis
-  return [...adminLinks, ...vendasLinks];
+  if (role_type === "kitchen") return vendasLinks.filter((item) => item.to === "/orders");
+  return [];
 }
