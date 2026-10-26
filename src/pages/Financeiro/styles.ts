@@ -1,409 +1,285 @@
 import styled from "styled-components";
+import { theme } from "@/styles/theme";
 
-// Container principal da página
 export const PageContainer = styled.div`
-  width: 100%;
-  max-width: 1200px;
+  width: min(1400px, 100%);
   margin: 0 auto;
-  padding: 1rem;
-  overflow-x: auto;
-
-  @media (max-width: 768px) {
-    padding: 0.5rem;
-  }
+  padding: clamp(1.25rem, 2.5vw, 2.75rem);
+  padding-bottom: 4rem;
 `;
 
-export const Header = styled.div`
+export const Header = styled.header`
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 2rem;
+  align-items: flex-end;
+  gap: 1.5rem;
+  margin-bottom: 1.75rem;
 `;
 
 export const Title = styled.h1`
-  font-size: 2rem;
-  font-weight: 700;
-  color: #ff0c0c;
   margin: 0;
+  color: ${theme.colors.text};
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.055em;
 `;
 
 export const AddButton = styled.button`
-  display: flex;
+  min-height: 44px;
+  padding: 0 17px;
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1.5rem;
-  background: #ff0c0c;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-weight: 600;
+  justify-content: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: ${theme.colors.darkSurface};
+  color: #fff;
+  font-size: 0.8rem;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 180ms ease, background 180ms ease;
 
-  &:hover {
-    background: #e00000;
-    transform: translateY(-1px);
-  }
-
-  svg {
-    color: white;
-  }
+  &:hover { background: #303733; transform: translateY(-1px); }
+  &:active { transform: scale(0.985); }
 `;
 
 export const LoadingContainer = styled.div`
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 50vh;
+  min-height: 55vh;
+  display: grid;
+  place-items: center;
 `;
 
 export const LoadingText = styled.p`
-  font-size: 1.1rem;
-  color: #666;
+  color: ${theme.colors.textSecondary};
+  font-size: 0.84rem;
 `;
 
-// Resumo Financeiro
-export const SummaryCards = styled.div`
+export const SummaryCards = styled.section`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 1.5rem;
-  margin-bottom: 2rem;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 18px;
+  border: 1px solid ${theme.colors.border};
+  border-radius: 16px;
+  background: ${theme.colors.surface};
+  overflow: hidden;
+
+  @media (max-width: ${theme.breakpoints.md}) { grid-template-columns: 1fr; }
 `;
 
-export const SummaryCard = styled.div<{
-  $type: "income" | "expense" | "balance";
-}>`
-  background: white;
-  border-radius: 12px;
-  padding: 1.5rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  border-left: 4px solid
-    ${({ $type }) => {
-      switch ($type) {
-        case "income":
-          return "#28a745";
-        case "expense":
-          return "#dc3545";
-        case "balance":
-          return "#007bff";
-        default:
-          return "#6c757d";
-      }
-    }};
+export const SummaryCard = styled.article<{ $type: "income" | "expense" | "balance" }>`
+  position: relative;
+  min-height: 138px;
+  padding: 23px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid ${theme.colors.border};
+
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 23px;
+    width: 32px;
+    height: 2px;
+    background: ${({ $type }) => $type === "income" ? theme.colors.success : $type === "expense" ? theme.colors.error : theme.colors.primary};
+  }
+
+  &:last-child { border-right: 0; }
+
+  @media (max-width: ${theme.breakpoints.md}) {
+    border-right: 0;
+    border-bottom: 1px solid ${theme.colors.border};
+    &:last-child { border-bottom: 0; }
+  }
 `;
 
 export const SummaryCardTitle = styled.h3`
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: #666;
-  margin: 0 0 0.5rem 0;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-`;
-
-export const SummaryCardValue = styled.div<{ $isNegative?: boolean }>`
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: ${({ $isNegative }) => ($isNegative ? "#dc3545" : "#28a745")};
   margin: 0;
+  color: ${theme.colors.textSecondary};
+  font-size: 0.76rem;
+  font-weight: 400;
+  letter-spacing: 0;
 `;
 
-// Filtros
-export const FiltersContainer = styled.div`
-  background: white;
-  border-radius: 12px;
-  padding: 1.5rem;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  margin-bottom: 2rem;
+export const SummaryCardValue = styled.div<{ $isNegative?: boolean; $tone?: "income" | "expense" | "balance" }>`
+  color: ${({ $isNegative, $tone }) =>
+    $isNegative || $tone === "expense" ? theme.colors.error : $tone === "income" ? theme.colors.successDark : theme.colors.text};
+  font-size: clamp(1.65rem, 3vw, 2.25rem);
+  font-weight: 400;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+`;
+
+export const FiltersContainer = styled.section`
+  margin-bottom: 18px;
+  padding: 18px;
+  border: 1px solid ${theme.colors.border};
+  border-radius: 16px;
+  background: ${theme.colors.surface};
 `;
 
 export const SearchContainer = styled.div`
+  min-height: 46px;
+  margin-bottom: 12px;
+  padding: 0 14px;
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-  padding: 0.75rem 1rem;
-  background: #f8f9fa;
-  border-radius: 8px;
-  border: 2px solid #e0e0e0;
+  gap: 10px;
+  border: 1px solid ${theme.colors.border};
+  border-radius: 10px;
+  background: ${theme.colors.background};
+  color: ${theme.colors.textLight};
+  transition: border-color 180ms ease, box-shadow 180ms ease;
 
-  svg {
-    color: #666;
+  &:focus-within {
+    border-color: ${theme.colors.primary};
+    box-shadow: 0 0 0 3px ${theme.colors.primaryLight};
   }
 `;
 
 export const SearchInput = styled.input`
   flex: 1;
-  border: none;
+  min-width: 0;
+  border: 0;
+  outline: 0;
   background: transparent;
-  font-size: 1rem;
-  outline: none;
-
-  &::placeholder {
-    color: #999;
-  }
+  color: ${theme.colors.text};
+  font-size: 0.82rem;
+  font-weight: 400;
+  &::placeholder { color: ${theme.colors.textLight}; }
 `;
 
 export const FilterRow = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 1rem;
-  align-items: end;
+  grid-template-columns: repeat(5, minmax(130px, 1fr)) auto;
+  gap: 9px;
+  align-items: center;
 `;
 
-export const FilterSelect = styled.select`
-  padding: 0.75rem 1rem;
-  border: 2px solid #e0e0e0;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  background: white;
-  cursor: pointer;
-  transition: border-color 0.2s ease;
+const controlStyles = `
+  min-height: 42px;
   width: 100%;
-
-  &:focus {
-    outline: none;
-    border-color: #ff0c0c;
-  }
-
-  @media (max-width: 480px) {
-    padding: 0.5rem 0.75rem;
-    font-size: 0.8rem;
-  }
+  padding: 0 11px;
+  border: 1px solid ${theme.colors.border};
+  border-radius: 9px;
+  background: ${theme.colors.surface};
+  color: ${theme.colors.textSecondary};
+  font-size: 0.75rem;
+  font-weight: 400;
+  outline: 0;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+  &:focus { border-color: ${theme.colors.primary}; box-shadow: 0 0 0 3px ${theme.colors.primaryLight}; }
 `;
 
-export const DateInput = styled.input`
-  padding: 0.75rem 1rem;
-  border: 2px solid #e0e0e0;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  background: white;
-  transition: border-color 0.2s ease;
-  width: 100%;
-
-  &:focus {
-    outline: none;
-    border-color: #ff0c0c;
-  }
-
-  @media (max-width: 480px) {
-    padding: 0.5rem 0.75rem;
-    font-size: 0.8rem;
-  }
-`;
+export const FilterSelect = styled.select`${controlStyles}`;
+export const DateInput = styled.input`${controlStyles}`;
 
 export const ClearFiltersButton = styled.button`
-  display: flex;
+  min-height: 42px;
+  padding: 0 13px;
+  display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.75rem 1rem;
-  background: #6c757d;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  font-weight: 500;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid ${theme.colors.border};
+  border-radius: 9px;
+  background: transparent;
+  color: ${theme.colors.textSecondary};
+  font-size: 0.75rem;
   cursor: pointer;
-  transition: all 0.2s ease;
-
-  &:hover {
-    background: #5a6268;
-  }
-
-  svg {
-    color: white;
-  }
+  transition: background 180ms ease, color 180ms ease;
+  &:hover { background: ${theme.colors.backgroundHover}; color: ${theme.colors.text}; }
 `;
 
-// Lista de Entradas
-export const EntriesContainer = styled.div`
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+export const EntriesContainer = styled.section`
+  min-height: 240px;
   overflow: hidden;
-  width: 100%;
-  min-height: 200px;
+  border: 1px solid ${theme.colors.border};
+  border-radius: 16px;
+  background: ${theme.colors.surface};
 `;
 
 export const EmptyState = styled.div`
+  min-height: 320px;
+  padding: 3rem 1.5rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 4rem 2rem;
   text-align: center;
 `;
 
 export const EmptyStateText = styled.h3`
-  font-size: 1.2rem;
-  font-weight: 600;
-  color: #666;
-  margin: 0 0 0.5rem 0;
+  margin: 0 0 6px;
+  color: ${theme.colors.text};
+  font-size: 0.92rem;
+  font-weight: 500;
 `;
 
 export const EmptyStateSubtext = styled.p`
-  font-size: 1rem;
-  color: #999;
   margin: 0;
+  color: ${theme.colors.textLight};
+  font-size: 0.76rem;
 `;
 
-export const EntriesList = styled.div`
-  display: flex;
-  flex-direction: column;
+export const EntriesList = styled.div`display: flex; flex-direction: column;`;
+
+export const EntryCard = styled.article<{ $type: "income" | "expense" }>`
+  padding: 20px 22px;
+  border-bottom: 1px solid ${theme.colors.border};
+  transition: background 180ms ease;
+  &:hover { background: #fafaf8; }
+  &:last-child { border-bottom: 0; }
 `;
 
-export const EntryCard = styled.div<{ $type: "income" | "expense" }>`
-  border-bottom: 1px solid #e0e0e0;
-  padding: 1.5rem;
-  transition: background-color 0.2s ease;
-  width: 100%;
-
-  &:hover {
-    background: #f8f9fa;
-  }
-
-  &:last-child {
-    border-bottom: none;
-  }
-
-  @media (max-width: 768px) {
-    padding: 1rem;
-  }
-`;
-
-export const EntryHeader = styled.div`
+export const EntryHeader = styled.header`
+  margin-bottom: 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 1rem;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-
-  @media (max-width: 768px) {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-  }
+  gap: 12px;
 `;
 
 export const EntryType = styled.span<{ $type: "income" | "expense" }>`
-  display: inline-block;
-  padding: 0.25rem 0.75rem;
-  border-radius: 20px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  background: ${({ $type }) => ($type === "income" ? "#d4edda" : "#f8d7da")};
-  color: ${({ $type }) => ($type === "income" ? "#155724" : "#721c24")};
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: ${({ $type }) => $type === "income" ? theme.colors.successLight : theme.colors.errorLight};
+  color: ${({ $type }) => $type === "income" ? theme.colors.successDark : theme.colors.error};
+  font-size: 0.66rem;
+  font-weight: 500;
 `;
 
-export const EntryActions = styled.div`
-  display: flex;
-  gap: 0.5rem;
-`;
+export const EntryActions = styled.div`display: flex; gap: 6px;`;
 
 export const ActionButton = styled.button<{ $isDelete?: boolean }>`
-  display: flex;
-  align-items: center;
-  justify-content: center;
   width: 32px;
   height: 32px;
-  border: none;
-  border-radius: 6px;
-  background: ${({ $isDelete }) => ($isDelete ? "#dc3545" : "#6c757d")};
-  color: white;
-  cursor: pointer;
-  transition: all 0.2s ease;
-
-  &:hover {
-    background: ${({ $isDelete }) => ($isDelete ? "#c82333" : "#5a6268")};
-    transform: translateY(-1px);
-  }
-
-  svg {
-    color: white;
-  }
-`;
-
-export const EntryContent = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-`;
-
-export const EntryDescription = styled.h4`
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #333;
-  margin: 0;
-`;
-
-export const EntryCategory = styled.p`
-  font-size: 0.9rem;
-  color: #666;
-  margin: 0;
-`;
-
-export const EntryDetails = styled.div`
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.5rem;
-  margin-top: 0.5rem;
+  place-items: center;
+  border: 1px solid ${theme.colors.border};
+  border-radius: 8px;
+  background: transparent;
+  color: ${({ $isDelete }) => $isDelete ? theme.colors.error : theme.colors.textSecondary};
+  cursor: pointer;
+  transition: background 180ms ease, transform 180ms ease;
+  &:hover { background: ${({ $isDelete }) => $isDelete ? theme.colors.errorLight : theme.colors.backgroundHover}; transform: translateY(-1px); }
 `;
 
-export const EntryDetail = styled.span`
-  font-size: 0.9rem;
-  color: #666;
+export const EntryContent = styled.div`display: flex; flex-direction: column; gap: 5px;`;
+export const EntryDescription = styled.h4`margin: 0; color: ${theme.colors.text}; font-size: 0.92rem; font-weight: 500;`;
+export const EntryCategory = styled.p`margin: 0; color: ${theme.colors.textLight}; font-size: 0.72rem;`;
+export const EntryDetails = styled.div`display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 9px;`;
+export const EntryDetail = styled.span`color: ${theme.colors.textSecondary}; font-size: 0.74rem; strong { color: ${theme.colors.text}; font-weight: 500; }`;
 
-  strong {
-    color: #333;
-    font-weight: 600;
-  }
-`;
-
-// Responsividade
 export const ResponsiveHeader = styled(Header)`
-  @media (max-width: 768px) {
-    flex-direction: column;
-    gap: 1rem;
-    align-items: stretch;
-  }
-
-  @media (max-width: 480px) {
-    margin-bottom: 1rem;
-  }
+  @media (max-width: ${theme.breakpoints.sm}) { align-items: stretch; flex-direction: column; }
 `;
-
-export const ResponsiveSummaryCards = styled(SummaryCards)`
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-
-  @media (max-width: 480px) {
-    margin-bottom: 1rem;
-  }
-`;
-
+export const ResponsiveSummaryCards = styled(SummaryCards)``;
 export const ResponsiveFilterRow = styled(FilterRow)`
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-    gap: 0.75rem;
-  }
-
-  @media (max-width: 480px) {
-    gap: 0.5rem;
-  }
+  @media (max-width: 1180px) { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: ${theme.breakpoints.md}) { grid-template-columns: 1fr 1fr; }
+  @media (max-width: ${theme.breakpoints.sm}) { grid-template-columns: 1fr; }
 `;
-
-export const ResponsiveEntryDetails = styled(EntryDetails)`
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
-    gap: 0.25rem;
-  }
-
-  @media (max-width: 480px) {
-    font-size: 0.8rem;
-  }
-`;
+export const ResponsiveEntryDetails = styled(EntryDetails)``;

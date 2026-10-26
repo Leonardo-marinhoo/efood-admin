@@ -37,14 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           role_type: result.role_type,
         })
       );
-      const roleType = result.user.role?.name || result.user.role?.type || result.role_type;
-      if (roleType === "delivery") {
-        navigate("/pacotes");
-      } else if (roleType === "kitchen") {
-        navigate("/orders");
-      } else {
-        navigate("/establishment-info-edit");
-      }
+      navigate("/home");
     } catch (error) {
       throw new Error("Falha na autenticação");
     }

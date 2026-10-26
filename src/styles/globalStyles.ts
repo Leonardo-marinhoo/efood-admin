@@ -1,6 +1,8 @@
 import styled, { createGlobalStyle } from "styled-components";
 
 export const GlobalStyle = createGlobalStyle`
+  @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600&display=swap');
+
   * {
     margin: 0;
     padding: 0;
@@ -20,8 +22,22 @@ export const GlobalStyle = createGlobalStyle`
     -moz-osx-font-smoothing: grayscale;
   }
 
+  h1, h2, h3, h4 {
+    font-weight: 500;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
   button, input, textarea {
     font-family: ${(props) => props.theme.typography.fontFamily};
+  }
+
+  button {
+    font-weight: 500;
   }
 
   input, textarea, select {
@@ -29,12 +45,12 @@ export const GlobalStyle = createGlobalStyle`
   }
 
   a {
-    color: ${(props) => props.theme.colors.primary};
+    color: inherit;
     text-decoration: none;
     transition: color ${(props) => props.theme.transitions.default};
 
     &:hover {
-      color: ${(props) => props.theme.colors.primaryDark};
+      color: inherit;
     }
   }
 
@@ -77,10 +93,10 @@ export const Container = styled.div<ContainerProps>`
   display: flex;
   flex-direction: ${(props) =>
     props.$flexDirection ? props.$flexDirection : "column"};
-  padding: 2dvw;
+  padding: clamp(1rem, 2.25vw, 2.5rem);
   margin: 0 auto;
   width: 100%;
   height: 100%;
   padding-bottom: 2rem;
-  overflow: auto;
+  overflow: visible;
 `;

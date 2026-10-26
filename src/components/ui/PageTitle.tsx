@@ -1,10 +1,12 @@
 import React from "react";
 import styled from "styled-components";
+import { theme } from "@/styles/theme";
 
 const PageTitleWrapper = styled.h2`
   font-size: 1.25rem;
-  font-weight: 600;
-  color: #181818;
+  font-weight: 500;
+  color: ${theme.colors.text};
+  letter-spacing: -0.035em;
   margin: 0;
 `;
 

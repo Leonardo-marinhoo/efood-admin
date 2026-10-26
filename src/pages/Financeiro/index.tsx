@@ -251,19 +251,19 @@ const Financeiro: React.FC = () => {
         <S.ResponsiveSummaryCards>
           <S.SummaryCard $type="income">
             <S.SummaryCardTitle>Receitas</S.SummaryCardTitle>
-            <S.SummaryCardValue>
+            <S.SummaryCardValue $tone="income">
               {formatCurrency(totals.income)}
             </S.SummaryCardValue>
           </S.SummaryCard>
           <S.SummaryCard $type="expense">
             <S.SummaryCardTitle>Despesas</S.SummaryCardTitle>
-            <S.SummaryCardValue>
+            <S.SummaryCardValue $tone="expense">
               {formatCurrency(totals.expense)}
             </S.SummaryCardValue>
           </S.SummaryCard>
           <S.SummaryCard $type="balance">
             <S.SummaryCardTitle>Saldo</S.SummaryCardTitle>
-            <S.SummaryCardValue $isNegative={totals.balance < 0}>
+            <S.SummaryCardValue $tone="balance" $isNegative={totals.balance < 0}>
               {formatCurrency(totals.balance)}
             </S.SummaryCardValue>
           </S.SummaryCard>

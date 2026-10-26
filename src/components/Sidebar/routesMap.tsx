@@ -2,7 +2,6 @@ import {
   MdDashboard,
   MdPointOfSale,
   MdFastfood,
-  MdCategory,
   MdListAlt,
   MdTableRestaurant,
   MdStore,
@@ -19,7 +18,14 @@ export const vendasLinks = [
   { to: "/comandas", label: "Comandas", icon: <MdTableRestaurant size={20} /> },
 ];
 
+const homeLink = {
+  to: "/home",
+  label: "Início",
+  icon: <MdDashboard size={20} />,
+};
+
 export const adminLinks = [
+  homeLink,
   {
     to: "/financeiro",
     label: "Financeiro",
@@ -49,6 +55,7 @@ export const adminLinks = [
 export function getSidebarLinks(role_type?: string) {
   if (role_type === "delivery") {
     return [
+      homeLink,
       {
         to: "/pacotes",
         label: "Pacotes",
@@ -67,6 +74,6 @@ export function getSidebarLinks(role_type?: string) {
       (item) => item.to !== "/pacotes" && item.to !== "/entregas"
     );
   }
-  if (role_type === "kitchen") return vendasLinks.filter((item) => item.to === "/orders");
-  return [];
+  if (role_type === "kitchen") return [homeLink, ...vendasLinks.filter((item) => item.to === "/orders")];
+  return [homeLink];
 }

@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { theme } from "@/styles/theme";
 
 export const CategoriesContainer = styled.div`
   display: flex;
@@ -84,12 +85,12 @@ export const ProductName = styled.span`
   font-weight: 500;
   color: #1c1c1c;
   font-size: 1.1rem;
-  font-family: "Poppins";
+  font-family: inherit;
   margin-bottom: 0.25rem;
 `;
 
 export const ProductDescription = styled.p`
-  font-family: "Poppins";
+  font-family: inherit;
   font-weight: 400;
   font-size: 0.8rem;
   display: -webkit-box;
@@ -111,7 +112,7 @@ export const ProductPlaceholder = styled.div`
   color: #282828;
 
   svg {
-    color: red;
+    color: ${theme.colors.primary};
     padding: 1rem;
     height: fit-content;
     width: 50%;

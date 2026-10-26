@@ -90,6 +90,7 @@ export type Order = {
   status: string;
   payment_status: PaymentStatus;
   total_amount: string;
+  total_cents?: number;
   payment_method: string | null;
   delivery_name: string | null;
   delivery_address: string | null;

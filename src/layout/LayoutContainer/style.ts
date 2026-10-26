@@ -4,7 +4,7 @@ import styled from "styled-components";
 export const Layout = styled.div`
   display: flex;
   flex-direction: row;
-  width: 100dvw;
+  width: 100%;
   height: 100dvh;
   /* padding-left: ${theme.sidebarWidth}px; */
 
@@ -19,12 +19,15 @@ export const SideLayout = styled.div`
   overflow: hidden;
   height: 100%;
   width: 100%;
+  min-width: 0;
+  background: ${theme.colors.background};
 `;
 
 export const MainContent = styled.main`
   display: flex;
   flex-direction: column;
   width: 100%;
-  height: 100%;
-  overflow: hidden;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
 `;

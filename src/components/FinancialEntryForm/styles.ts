@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { theme } from "@/styles/theme";
 
 export const Modal = styled.div`
   display: flex;
@@ -9,7 +10,8 @@ export const Modal = styled.div`
   left: 0;
   right: 0;
   bottom: 0;
-  background-color: rgba(0, 0, 0, 0.55);
+  background-color: rgba(17, 17, 22, 0.58);
+  backdrop-filter: blur(5px);
   z-index: 10000;
   align-items: center;
   justify-content: center;
@@ -24,7 +26,9 @@ export const Content = styled.div`
   max-width: 700px;
   background: white;
   border-radius: 16px;
-  font-family: "Poppins";
+  font-family: inherit;
+  border: 1px solid ${theme.colors.border};
+  box-shadow: 0 24px 80px rgba(28, 33, 31, 0.2);
   overflow: hidden;
 `;
 
@@ -33,18 +37,18 @@ export const ContentHeader = styled.div`
   align-items: center;
   padding: 1rem 2rem;
   height: 4rem;
-  border-bottom: 1px solid #d7d7d7;
+  border-bottom: 1px solid ${theme.colors.border};
   justify-content: space-between;
 
   svg {
     font-size: 2rem;
-    color: #ff3737;
+    color: ${theme.colors.textSecondary};
   }
   span {
     font-weight: 500;
-    font-family: "Poppins";
-    color: #ff0c0c;
-    font-size: 1.2rem;
+    font-family: inherit;
+    color: ${theme.colors.text};
+    font-size: 1.05rem;
   }
 `;
 
@@ -63,7 +67,7 @@ export const ContentFooter = styled.div`
   justify-content: flex-end;
   gap: 1rem;
   padding: 2rem;
-  border-top: 1px solid #d7d7d7;
+  border-top: 1px solid ${theme.colors.border};
   height: 4rem;
 `;
 
@@ -76,8 +80,8 @@ export const Section = styled.div`
 
 export const SectionTitle = styled.h3`
   font-size: 1.1rem;
-  font-weight: 600;
-  color: #333;
+  font-weight: 500;
+  color: ${theme.colors.text};
   margin: 0;
 `;
 
@@ -92,29 +96,29 @@ export const TypeOption = styled.div<{ $isSelected: boolean }>`
   align-items: center;
   justify-content: center;
   padding: 1rem 1.5rem;
-  border: 2px solid
-    ${({ $isSelected }) => ($isSelected ? "#ff0c0c" : "#e0e0e0")};
-  background: ${({ $isSelected }) => ($isSelected ? "#fff5f5" : "white")};
+  border: 1px solid
+    ${({ $isSelected }) => ($isSelected ? theme.colors.primary : theme.colors.border)};
+  background: ${({ $isSelected }) => ($isSelected ? theme.colors.primaryLight : "white")};
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
   flex: 1;
 
   &:hover {
-    border-color: #ff0c0c;
-    background: #fff5f5;
+    border-color: ${theme.colors.primary};
+    background: ${theme.colors.primaryLight};
   }
 
   span {
     font-weight: 500;
-    color: #333;
+    color: ${theme.colors.text};
   }
 `;
 
 // Inputs
 export const Input = styled.input<{ $hasError?: boolean }>`
   padding: 0.75rem 1rem;
-  border: 2px solid ${({ $hasError }) => ($hasError ? "#ff3737" : "#e0e0e0")};
+  border: 1px solid ${({ $hasError }) => ($hasError ? theme.colors.error : theme.colors.border)};
   border-radius: 8px;
   font-size: 1rem;
   transition: border-color 0.2s ease;
@@ -122,7 +126,8 @@ export const Input = styled.input<{ $hasError?: boolean }>`
 
   &:focus {
     outline: none;
-    border-color: #ff0c0c;
+    border-color: ${theme.colors.primary};
+    box-shadow: 0 0 0 3px ${theme.colors.primaryLight};
   }
 
   &::placeholder {
@@ -132,7 +137,7 @@ export const Input = styled.input<{ $hasError?: boolean }>`
 
 export const Select = styled.select<{ $hasError?: boolean }>`
   padding: 0.75rem 1rem;
-  border: 2px solid ${({ $hasError }) => ($hasError ? "#ff3737" : "#e0e0e0")};
+  border: 1px solid ${({ $hasError }) => ($hasError ? theme.colors.error : theme.colors.border)};
   border-radius: 8px;
   font-size: 1rem;
   transition: border-color 0.2s ease;
@@ -141,13 +146,14 @@ export const Select = styled.select<{ $hasError?: boolean }>`
 
   &:focus {
     outline: none;
-    border-color: #ff0c0c;
+    border-color: ${theme.colors.primary};
+    box-shadow: 0 0 0 3px ${theme.colors.primaryLight};
   }
 `;
 
 export const TextArea = styled.textarea<{ $hasError?: boolean }>`
   padding: 0.75rem 1rem;
-  border: 2px solid ${({ $hasError }) => ($hasError ? "#ff3737" : "#e0e0e0")};
+  border: 1px solid ${({ $hasError }) => ($hasError ? theme.colors.error : theme.colors.border)};
   border-radius: 8px;
   font-size: 1rem;
   font-family: inherit;
@@ -158,7 +164,8 @@ export const TextArea = styled.textarea<{ $hasError?: boolean }>`
 
   &:focus {
     outline: none;
-    border-color: #ff0c0c;
+    border-color: ${theme.colors.primary};
+    box-shadow: 0 0 0 3px ${theme.colors.primaryLight};
   }
 
   &::placeholder {
@@ -185,7 +192,7 @@ export const ValueField = styled.div`
 
 export const Label = styled.label`
   font-weight: 500;
-  color: #333;
+  color: ${theme.colors.text};
   font-size: 0.9rem;
 `;
 
@@ -203,32 +210,32 @@ export const PaymentMethodOption = styled.div<{ $isSelected: boolean }>`
   justify-content: center;
   gap: 0.5rem;
   padding: 1rem;
-  border: 2px solid
-    ${({ $isSelected }) => ($isSelected ? "#ff0c0c" : "#e0e0e0")};
-  background: ${({ $isSelected }) => ($isSelected ? "#fff5f5" : "white")};
+  border: 1px solid
+    ${({ $isSelected }) => ($isSelected ? theme.colors.primary : theme.colors.border)};
+  background: ${({ $isSelected }) => ($isSelected ? theme.colors.primaryLight : "white")};
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s ease;
 
   &:hover {
-    border-color: #ff0c0c;
-    background: #fff5f5;
+    border-color: ${theme.colors.primary};
+    background: ${theme.colors.primaryLight};
   }
 
   span {
     font-weight: 500;
-    color: #333;
+    color: ${theme.colors.text};
     font-size: 0.9rem;
   }
 
   svg {
-    color: ${({ $isSelected }) => ($isSelected ? "#ff0c0c" : "#666")};
+    color: ${({ $isSelected }) => ($isSelected ? theme.colors.primaryDark : theme.colors.textSecondary)};
   }
 `;
 
 // Mensagens de Erro
 export const ErrorMessage = styled.span`
-  color: #ff3737;
+  color: ${theme.colors.error};
   font-size: 0.85rem;
   font-weight: 500;
 `;
@@ -236,7 +243,7 @@ export const ErrorMessage = styled.span`
 // Botões
 export const CancelButton = styled.button`
   padding: 0.75rem 1.5rem;
-  border: 2px solid #e0e0e0;
+  border: 1px solid ${theme.colors.border};
   background: white;
   color: #666;
   border-radius: 8px;
@@ -255,7 +262,7 @@ export const ConfirmButton = styled.button<{ disabled?: boolean }>`
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 1.5rem;
-  background: ${({ disabled }) => (disabled ? "#ccc" : "#ff0c0c")};
+  background: ${({ disabled }) => (disabled ? "#ccc" : theme.colors.darkSurface)};
   color: white;
   border: none;
   border-radius: 8px;
@@ -264,7 +271,7 @@ export const ConfirmButton = styled.button<{ disabled?: boolean }>`
   transition: all 0.2s ease;
 
   &:hover:not(:disabled) {
-    background: ${({ disabled }) => (disabled ? "#ccc" : "#e00000")};
+    background: ${({ disabled }) => (disabled ? "#ccc" : "#303733")};
     transform: translateY(-1px);
   }
 

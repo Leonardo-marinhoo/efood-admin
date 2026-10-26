@@ -13,6 +13,7 @@ const ProductsPage = lazy(() => import("./pages/Products"));
 const POS = lazy(() => import("./pages/POS"));
 const DRE = lazy(() => import("./pages/DRE/index"));
 const Financeiro = lazy(() => import("./pages/Financeiro"));
+const Home = lazy(() => import("./pages/Home"));
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -46,6 +47,7 @@ export function Routes() {
     <Suspense fallback={<div style={{ display: "grid", placeItems: "center", minHeight: "100vh" }}>Carregando…</div>}>
     <RouterRoutes>
       <Route path="/login" element={<Login />} />
+      <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
       <Route
         path="/pos"
         element={
@@ -120,7 +122,8 @@ export function Routes() {
           </ProtectedRoute>
         }
       />
-      <Route path="/" element={<Navigate to="/pos" replace />} />
+      <Route path="/" element={<Navigate to="/home" replace />} />
+      <Route path="*" element={<Navigate to="/home" replace />} />
     </RouterRoutes>
     </Suspense>
   );
