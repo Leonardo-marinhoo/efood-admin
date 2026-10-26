@@ -14,6 +14,7 @@ import {
   useSetPrimaryImageMutation,
 } from "@/services/api/productsApi";
 import React from "react";
+import { createPortal } from "react-dom";
 import type { ProductCategory } from "@/types/product/Category";
 import AddonViewer from "../AddonViewer";
 import AddonAttacher from "../AddonAttacher";
@@ -137,18 +138,22 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
           timer: 800,
         });
       }
-    } catch (error) {
-      alert(isEdit ? "Erro ao atualizar produto" : "Erro ao criar produto");
+    } catch {
+      await Swal.fire({
+        icon: "error",
+        title: isEdit ? "Não foi possível atualizar" : "Não foi possível cadastrar",
+        text: "Revise os campos e tente novamente.",
+      });
       setUploading(false);
     }
   };
 
-  return (
+  return createPortal(
     <S.Modal>
       <S.Content onSubmit={handleSubmit(onSubmit)}>
         <S.ContentHeader>
-          <span>Novo Produto</span>
-          <IoClose />
+          <span>{isEdit ? "Editar produto" : "Novo produto"}</span>
+          <IoClose onClick={onClose} aria-label="Fechar" role="button" tabIndex={0} />
         </S.ContentHeader>
         <S.ContentBody>
           <S.Row>
@@ -217,7 +222,7 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
                     style={{
                       position: "relative",
                       border: img.is_primary
-                        ? "2px solid #4caf50"
+                        ? "2px solid #8A6B00"
                         : "1px solid #eee",
                       borderRadius: 6,
                       padding: 4,
@@ -244,7 +249,7 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
                           position: "absolute",
                           top: 2,
                           right: 2,
-                          background: "#4caf50",
+                          background: "#8A6B00",
                           color: "#fff",
                           fontSize: 10,
                           padding: "2px 4px",
@@ -305,11 +310,11 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
                     flexDirection: "column",
                     alignItems: "center",
                     justifyContent: "center",
-                    border: "2px dashed #ff8484",
+                    border: "1px dashed #aaa698",
                     borderRadius: 8,
                     background: "#f6f6f6",
                     cursor: "pointer",
-                    color: "#ff8484",
+                    color: "#8A6B00",
                     fontWeight: 500,
                     fontSize: 14,
                   }}
@@ -353,7 +358,7 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
                 </label>
               </div>
               {uploading && (
-                <span style={{ fontSize: 12, color: "#4caf50", marginTop: 8 }}>
+                <span style={{ fontSize: 12, color: "#53705c", marginTop: 8 }}>
                   Enviando imagem...
                 </span>
               )}
@@ -372,11 +377,11 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
               <S.TextInput
                 placeholder="R$: 0.00"
                 step="0.01"
-                type=" number"
+                type="number"
                 {...register("price", { valueAsNumber: true })}
               />
               {formState.errors.price && (
-                <span style={{ color: "red", fontSize: "0.8rem" }}>
+                <span style={{ color: "#B44747", fontSize: "0.8rem" }}>
                   {formState.errors.price.message}
                 </span>
               )}
@@ -390,7 +395,7 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
                 {...register("cost_per_unit", { valueAsNumber: true })}
               />
               {formState.errors.cost_per_unit && (
-                <span style={{ color: "red", fontSize: "0.8rem" }}>
+                <span style={{ color: "#B44747", fontSize: "0.8rem" }}>
                   {formState.errors.cost_per_unit.message}
                 </span>
               )}
@@ -405,11 +410,26 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
               />
             </S.InputGroup>
           </S.RowThreeColumns>
-          {/* Seção de Adicionais do Produto */}
-          <div style={{ margin: "24px 0" }}>
-            <h3 style={{ fontSize: "1.1rem", marginBottom: 8 }}>
-              Adicionais do Produto
+          <div
+            style={{
+              margin: "8px 0 0",
+              paddingTop: 20,
+              borderTop: "1px solid #e8e6df",
+            }}
+          >
+            <h3
+              style={{
+                color: "#1c211f",
+                fontSize: "1rem",
+                fontWeight: 550,
+                marginBottom: 4,
+              }}
+            >
+              Adicionais do produto
             </h3>
+            <p style={{ color: "#777973", fontSize: 12, marginBottom: 12 }}>
+              Vincule complementos depois de salvar as informações principais.
+            </p>
             {isEdit && productData?.addons?.length > 0 ? (
               <div
                 style={{
@@ -449,7 +469,11 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
                       <span style={{ fontWeight: 500 }}>{rel.addon.name}</span>
                       <span
                         style={{ fontSize: 12, color: "#888" }}
-                      >{`Insumo: ${rel.addon.ingredient?.name}`}</span>
+                      >
+                        {rel.addon.ingredient?.name
+                          ? `Ingrediente: ${rel.addon.ingredient.name}`
+                          : "Ingrediente não vinculado"}
+                      </span>
                       <span
                         style={{ fontSize: 12, color: "#888" }}
                       >{`Preço extra: R$ ${rel.addon.extra_price}`}</span>
@@ -468,8 +492,8 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
                         position: "absolute",
                         top: 8,
                         right: 8,
-                        background: "#ff8484",
-                        color: "#fff",
+                        background: "#f8eaea",
+                        color: "#B44747",
                         border: "none",
                         borderRadius: 4,
                         padding: "4px 8px",
@@ -495,22 +519,28 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
                 Nenhum adicional vinculado ao produto.
               </span>
             )}
-            <button
-              type="button"
-              style={{
-                background: "#4caf50",
-                color: "#fff",
-                border: "none",
-                borderRadius: 6,
-                padding: "8px 16px",
-                fontWeight: 500,
-                cursor: "pointer",
-                fontSize: 14,
-              }}
-              onClick={() => setAddonAttacherOpen(true)}
-            >
-              + Anexar Adicional
-            </button>
+            {isEdit ? (
+              <button
+                type="button"
+                style={{
+                  background: "#1c211f",
+                  color: "#fff",
+                  border: "none",
+                  borderRadius: 8,
+                  padding: "10px 14px",
+                  fontWeight: 500,
+                  cursor: "pointer",
+                  fontSize: 13,
+                }}
+                onClick={() => setAddonAttacherOpen(true)}
+              >
+                + Vincular adicional
+              </button>
+            ) : (
+              <span style={{ display: "block", color: "#8a8c86", fontSize: 12 }}>
+                Salve o produto para configurar adicionais.
+              </span>
+            )}
           </div>
         </S.ContentBody>
         <S.ContentFooter>
@@ -531,7 +561,8 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
           onClose={() => setAddonAttacherOpen(false)}
         />
       )}
-    </S.Modal>
+    </S.Modal>,
+    document.body
   );
 };
 

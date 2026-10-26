@@ -2,6 +2,7 @@ import * as S from "./styles";
 import Swal from "sweetalert2";
 import { IoCamera, IoClose } from "react-icons/io5";
 import React, { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -32,7 +33,7 @@ const IngredientEditor = ({
 }: IngredientEditorProps) => {
   const [createIngredient] = useCreateIngredientMutation();
   const [updateIngredient] = useUpdateIngredientMutation();
-  const { register, handleSubmit, watch, reset, formState, setValue } = useForm(
+  const { register, handleSubmit, watch, reset } = useForm(
     {
       resolver: zodResolver(ingredientSchema),
       defaultValues: {
@@ -76,7 +77,7 @@ const IngredientEditor = ({
         }).unwrap();
         Swal.fire({
           icon: "success",
-          title: "Insumo atualizado com sucesso!",
+          title: "Ingrediente atualizado",
           showConfirmButton: false,
           timer: 800,
         });
@@ -84,30 +85,30 @@ const IngredientEditor = ({
         await createIngredient(formData).unwrap();
         Swal.fire({
           icon: "success",
-          title: "Insumo criado com sucesso!",
+          title: "Ingrediente cadastrado",
           showConfirmButton: false,
           timer: 800,
         });
       }
       reset();
       onClose();
-    } catch (error) {
+    } catch {
       Swal.fire({
         icon: "error",
         title: EditIngredient
-          ? "Erro ao atualizar insumo"
-          : "Erro ao criar insumo",
+          ? "Erro ao atualizar ingrediente"
+          : "Erro ao cadastrar ingrediente",
         showConfirmButton: true,
       });
     }
     setUploading(false);
   };
 
-  return (
+  return createPortal(
     <S.Modal>
       <S.Content onSubmit={handleSubmit(onSubmit)}>
         <S.ContentHeader>
-          <span>{EditIngredient ? "Editar Insumo" : "Novo Insumo"}</span>
+          <span>{EditIngredient ? "Editar ingrediente" : "Novo ingrediente"}</span>
           <IoClose onClick={onClose} style={{ cursor: "pointer" }} />
         </S.ContentHeader>
         <S.ContentBody>
@@ -155,7 +156,7 @@ const IngredientEditor = ({
               <S.InputGroup>
                 <S.InputLabel>Nome</S.InputLabel>
                 <S.TextInput
-                  placeholder="Nome do Insumo"
+                  placeholder="Ex.: arroz, bacon, queijo"
                   {...register("name")}
                 />
               </S.InputGroup>
@@ -167,7 +168,7 @@ const IngredientEditor = ({
           </S.Row>
           <S.Row>
             <S.InputGroup>
-              <S.InputLabel>Preço Unitário</S.InputLabel>
+              <S.InputLabel>Custo por unidade</S.InputLabel>
               <S.TextInput
                 type="number"
                 step="0.01"
@@ -175,7 +176,7 @@ const IngredientEditor = ({
               />
             </S.InputGroup>
             <S.InputGroup>
-              <S.InputLabel>Estoque</S.InputLabel>
+              <S.InputLabel>Quantidade em estoque</S.InputLabel>
               <S.TextInput
                 type="number"
                 {...register("stock_quantity", { valueAsNumber: true })}
@@ -188,11 +189,12 @@ const IngredientEditor = ({
             Cancelar
           </S.CancelButton>
           <S.SubmitButton type="submit">
-            {EditIngredient ? "Atualizar" : "Cadastrar"}
+            {EditIngredient ? "Salvar alterações" : "Cadastrar ingrediente"}
           </S.SubmitButton>
         </S.ContentFooter>
       </S.Content>
-    </S.Modal>
+    </S.Modal>,
+    document.body
   );
 };
 
