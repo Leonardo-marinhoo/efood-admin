@@ -1,391 +1,99 @@
-import { useState, useEffect, useRef } from "react";
-import * as S from "./styles";
-import {
-  useFinishOrderMutation,
-  useGetOrdersQuery,
-  useUpdateOrderStatusMutation,
-} from "../../services/api/ordersApi";
-import type { Order } from "../../services/api/ordersApi";
-import { useSubscriptionError } from "../../hooks/useSubscriptionError";
-import { FaWhatsapp } from "react-icons/fa";
-import { handlePrintOrder } from "../../utils/print";
-import { Container } from "@/styles/globalStyles";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { MdAccessTime, MdArrowForward, MdCheck, MdClose, MdPrint, MdRestaurant, MdWifi } from "react-icons/md";
 import LayoutContainer from "@/layout/LayoutContainer";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useAcceptKitchenOrderMutation, useAdvanceKitchenOrderMutation, useGetKitchenOrdersQuery, useRejectKitchenOrderMutation, type Order } from "@/services/api/ordersApi";
+import { useSubscriptionError } from "@/hooks/useSubscriptionError";
+import { handlePrintOrder } from "@/utils/print";
+import "./styles.css";
 
 const notificationSound = new Audio("/notification.mp3");
+const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
 
-const getStatusLabel = (status: string) => {
-  switch (status) {
-    case "awaiting_payment":
-      return "Aguardando pagamento";
-    case "pending_confirmation":
-      return "Aguardando confirmação";
-    case "confirmed":
-      return "Confirmado";
-    case "preparing":
-      return "Em preparo";
-    case "ready":
-      return "Pronto";
-    case "out_for_delivery":
-      return "Saiu para entrega";
-    case "completed":
-      return "Concluído";
-    case "cancelled":
-      return "Cancelado";
-    default:
-      return status;
-  }
-};
+const stages = [
+  { id: "new", title: "Novos", description: "Aguardando sua decisão", statuses: ["pending_confirmation"] },
+  { id: "preparing", title: "Em preparo", description: "Pedidos aceitos pela cozinha", statuses: ["confirmed", "preparing"] },
+  { id: "ready", title: "Prontos", description: "Aguardando retirada", statuses: ["ready"] },
+] as const;
+
+const typeLabel: Record<string, string> = { delivery: "Delivery", takeout: "Retirada", dinein: "Comanda", dine_in: "Comanda", counter: "Balcão" };
+
+function elapsedTime(createdAt: string) {
+  const minutes = Math.max(0, Math.floor((Date.now() - new Date(createdAt).getTime()) / 60000));
+  if (minutes < 1) return "agora";
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  return `${hours}h ${minutes % 60}min`;
+}
 
 export default function Orders() {
-  const {
-    data: orders = [],
-    isLoading,
-    error: ordersError,
-  } = useGetOrdersQuery(undefined, { pollingInterval: Number(import.meta.env.VITE_ORDERS_UPDATE_RATE) || 6000, skipPollingIfUnfocused: true });
-  const [updateOrderStatus] = useUpdateOrderStatusMutation();
-  const [finishOrder] = useFinishOrderMutation();
+  const { data: orders = [], isLoading, error: ordersError, refetch, isFetching } = useGetKitchenOrdersQuery(undefined, { pollingInterval: Number(import.meta.env.VITE_ORDERS_UPDATE_RATE) || 6000, skipPollingIfUnfocused: true });
+  const [acceptOrder] = useAcceptKitchenOrderMutation();
+  const [rejectOrder] = useRejectKitchenOrderMutation();
+  const [advanceOrder] = useAdvanceKitchenOrderMutation();
+  const [busyId, setBusyId] = useState<number>();
+  const [rejecting, setRejecting] = useState<Order>();
   const [error, setError] = useState("");
   const previousOrdersRef = useRef<Order[]>([]);
-
-  // Verificar erros de assinatura
   useSubscriptionError(ordersError);
 
   useEffect(() => {
-    if (orders.length > 0) {
-      const previousIds = new Set(
-        previousOrdersRef.current.map((order) => order.id)
-      );
-      const hasNewOrders = orders.some((order) => !previousIds.has(order.id));
-
-      if (hasNewOrders) {
-        // Play sound even when page is not visible
-        const playPromise = notificationSound.play();
-
-        if (playPromise !== undefined) {
-          playPromise.catch((error) => {
-            console.error("Erro ao tocar o som:", error);
-          });
-        }
-      }
+    const previousIds = new Set(previousOrdersRef.current.map(order => order.id));
+    if (previousOrdersRef.current.length && orders.some(order => order.status === "pending_confirmation" && !previousIds.has(order.id))) {
+      void notificationSound.play().catch(() => undefined);
     }
     previousOrdersRef.current = orders;
   }, [orders]);
 
-  const handleStatusChange = async (order: Order, newStatus: string) => {
-    setError("");
+  const grouped = useMemo(() => Object.fromEntries(stages.map(stage => [stage.id, orders.filter(order => stage.statuses.includes(order.status as never)).sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime())])), [orders]);
+  const totalInProduction = grouped.preparing.length;
+
+  const runAction = async (order: Order, action: "accept" | "reject" | "advance") => {
+    setBusyId(order.id); setError("");
     try {
-      await updateOrderStatus({
-        id: order.id,
-        status: newStatus,
-      }).unwrap();
-    } catch (err) {
-      console.error("Erro ao atualizar status:", err);
-      setError("Erro ao atualizar status do pedido");
-    }
-  };
-  const handleFinishOrder = async (order: Order) => {
-    await finishOrder({
-      id: order.id,
-    }).unwrap();
+      if (action === "accept") await acceptOrder(order.id).unwrap();
+      if (action === "reject") await rejectOrder(order.id).unwrap();
+      if (action === "advance") await advanceOrder(order.id).unwrap();
+      if (action === "reject") setRejecting(undefined);
+    } catch {
+      setError("Não foi possível atualizar o pedido. O estado pode ter mudado em outro dispositivo.");
+      await refetch();
+    } finally { setBusyId(undefined); }
   };
 
-  const activeOrders = orders.filter((order) => !order.finished);
+  return <LayoutContainer><main className="kds">
+    <header className="kds__header">
+      <div><span className="kds__eyebrow">Kitchen display</span><h1>Cozinha</h1><p>Aceite os novos pedidos e avance cada um até ficar pronto.</p></div>
+      <div className="kds__summary"><span className="kds__live"><MdWifi /> {isFetching ? "Atualizando" : "Ao vivo"}</span><div><small>Em preparo</small><strong>{totalInProduction}</strong></div><div><small>Novos</small><strong>{grouped.new.length}</strong></div></div>
+    </header>
 
-  const groupedOrders = activeOrders.reduce((acc, order) => {
-    if (!acc[order.status]) {
-      acc[order.status] = [];
-    }
-    acc[order.status].push(order);
-    return acc;
-  }, {} as Record<string, Order[]>);
+    {error && <div className="kds__error" role="alert"><span>{error}</span><button type="button" onClick={() => setError("")} aria-label="Fechar mensagem"><MdClose /></button></div>}
 
-  const statuses = [
-    "awaiting_payment",
-    "pending_confirmation",
-    "confirmed",
-    "preparing",
-    "ready",
-    "out_for_delivery",
-    "completed",
-    "cancelled",
-  ];
+    {isLoading ? <KdsSkeleton /> : <section className="kds__board" aria-label="Pedidos da cozinha">
+      {stages.map((stage, stageIndex) => <section className={`kds__column kds__column--${stage.id}`} key={stage.id}>
+        <header className="kds__column-header"><span className="kds__stage-number">{stageIndex + 1}</span><div><h2>{stage.title}</h2><p>{stage.description}</p></div><strong>{grouped[stage.id].length}</strong></header>
+        <div className="kds__orders">
+          {grouped[stage.id].length ? grouped[stage.id].map(order => <OrderCard key={order.id} order={order} busy={busyId === order.id} onAccept={() => void runAction(order, "accept")} onReject={() => setRejecting(order)} onAdvance={() => void runAction(order, "advance")} />) : <div className="kds__empty"><MdRestaurant /><strong>Nenhum pedido</strong><span>{stage.id === "new" ? "Novos pedidos aparecerão aqui." : stage.id === "preparing" ? "A cozinha está em dia." : "Nenhum pedido pronto agora."}</span></div>}
+        </div>
+      </section>)}
+    </section>}
 
-  if (isLoading)
-    return <S.LoadingMessage>Carregando pedidos...</S.LoadingMessage>;
+    <Dialog open={Boolean(rejecting)} onOpenChange={open => { if (!open && !busyId) setRejecting(undefined); }}><DialogContent><DialogHeader><DialogTitle>Recusar pedido #{rejecting?.id}</DialogTitle><DialogDescription>O pedido será cancelado e sairá da cozinha. Esta ação não poderá ser desfeita por esta tela.</DialogDescription></DialogHeader><div className="kds__reject-warning">{rejecting?.payment_timing === "online" && rejecting.payment_status === "paid" ? "Pagamento online confirmado. A recusa cancela o pedido, mas o estorno financeiro precisa ser tratado separadamente." : "Confirme somente quando a cozinha realmente não puder preparar o pedido."}</div><DialogFooter><button type="button" className="kds__dialog-cancel" disabled={Boolean(busyId)} onClick={() => setRejecting(undefined)}>Voltar</button><button type="button" className="kds__dialog-reject" disabled={Boolean(busyId)} onClick={() => rejecting && void runAction(rejecting, "reject")}>{busyId ? "Recusando…" : "Recusar pedido"}</button></DialogFooter></DialogContent></Dialog>
+  </main></LayoutContainer>;
+}
 
-  return (
-    <LayoutContainer>
-      <Container>
-        <h1>Painel de Pedidos</h1>
-        {error && <S.ErrorMessage>{error}</S.ErrorMessage>}
-        <S.KanbanBoard>
-          {statuses.map((status) => (
-            <S.Column key={status}>
-              <S.StatusHeader status={status}>
-                {getStatusLabel(status)} ({groupedOrders[status]?.length || 0})
-              </S.StatusHeader>
-              <S.OrderListWrapper>
-                {groupedOrders[status]?.map((order) => (
-                  <S.OrderCard key={order.id}>
-                    <S.OrderHeader>
-                      <S.OrderId>#{order.id}</S.OrderId>
-                      <S.OrderTotal>R$ {order.total_amount}</S.OrderTotal>
-                    </S.OrderHeader>
-                    <div
-                      style={{
-                        margin: "4px 0 8px 0",
-                        fontWeight: 500,
-                        color: "#666",
-                      }}
-                    >
-                      Tipo:{" "}
-                      {order.type === "dinein"
-                        ? "Comanda"
-                        : order.type === "delivery"
-                        ? "Delivery"
-                        : order.type === "takeout"
-                        ? "Retirada"
-                        : order.type}
-                    </div>
-                    <S.OrderInfo>
-                      <div>
-                        <strong>Cliente:</strong>{" "}
-                        {order.type === "takeout"
-                          ? order.delivery_name
-                          : order.table_session_id
-                          ? order.table_session?.table
-                          : order.delivery_name}
-                      </div>
-                      {order.type === "delivery" && !order.table_session_id && (
-                        <>
-                          <div>
-                            <strong>Endereço:</strong> {order.delivery_address}
-                          </div>
-                          <div>
-                            <strong>Telefone:</strong> {order.delivery_phone}
-                            {order.delivery_phone && (
-                              <button
-                                style={{
-                                  marginLeft: "0.5rem",
-                                  background: "none",
-                                  border: "none",
-                                  cursor: "pointer",
-                                  padding: 0,
-                                  display: "inline-flex",
-                                  alignItems: "center",
-                                }}
-                                title="Abrir WhatsApp"
-                                onClick={() => {
-                                  const phone = order.delivery_phone?.replace(
-                                    /\D/g,
-                                    ""
-                                  );
-                                  window.open(
-                                    `https://wa.me/${phone}`,
-                                    "_blank"
-                                  );
-                                }}
-                              >
-                                <FaWhatsapp size={20} color="#25D366" />
-                              </button>
-                            )}
-                          </div>
-                          <div>
-                            <strong>Pagamento:</strong> {order.payment_method}
-                          </div>
-                        </>
-                      )}
-                    </S.OrderInfo>
-                    {order.notes && (
-                      <div
-                        style={{
-                          margin: "8px 0",
-                          padding: "8px",
-                          backgroundColor: "#fff3cd",
-                          border: "1px solid #ffeaa7",
-                          borderRadius: "4px",
-                          fontSize: "0.9em",
-                        }}
-                      >
-                        <strong>Observações:</strong> {order.notes}
-                      </div>
-                    )}
-                    <S.OrderItems>
-                      <strong>Itens:</strong>
+function OrderCard({ order, busy, onAccept, onReject, onAdvance }: { order: Order; busy: boolean; onAccept: () => void; onReject: () => void; onAdvance: () => void }) {
+  const customer = order.table_session?.table || order.delivery_name;
+  const print = () => handlePrintOrder({ ...order, items: order.items.map(item => ({ ...item, note: item.modifiers?.map(modifier => `${modifier.quantity}x ${modifier.item_name}${modifier.paid_quantity ? ` (+${currency.format(modifier.total_price_delta_cents / 100)})` : " (incluso)"}`).join(", ") || item.note })) });
+  return <article className="kds__card">
+    <header className="kds__card-header"><div><strong>#{order.id}</strong><span>{typeLabel[order.type] ?? order.type}</span></div><time dateTime={order.created_at}><MdAccessTime /> {elapsedTime(order.created_at)}</time></header>
+    <div className="kds__card-meta"><span>{order.payment_timing === "on_delivery" ? "Pagar na entrega" : "Pago online"}</span>{customer && <span>{customer}</span>}</div>
+    <ul className="kds__items">{order.items.map(item => <li key={item.id}><div className="kds__item-main"><strong>{item.quantity}</strong><span>{item.product.name}</span></div>{item.modifiers?.length ? <ul>{item.modifiers.map(modifier => <li key={modifier.id}>{modifier.quantity}× {modifier.item_name}</li>)}</ul> : null}{item.note && <p>{item.note}</p>}</li>)}</ul>
+    {order.notes && <div className="kds__notes"><strong>Observação</strong><p>{order.notes}</p></div>}
+    <footer className="kds__card-footer"><button type="button" className="kds__print" onClick={print} aria-label={`Imprimir pedido ${order.id}`} title="Imprimir"><MdPrint /></button>{order.status === "pending_confirmation" ? <div className="kds__decision"><button type="button" className="kds__reject" disabled={busy} onClick={onReject}><MdClose /> Recusar</button><button type="button" className="kds__accept" disabled={busy} onClick={onAccept}><MdCheck /> {busy ? "Aceitando…" : "Aceitar"}</button></div> : order.status === "ready" ? <span className="kds__ready"><MdCheck /> Pronto para retirada</span> : <button type="button" className="kds__advance" disabled={busy} onClick={onAdvance}>{busy ? "Atualizando…" : order.status === "confirmed" ? "Iniciar preparo" : "Marcar como pronto"}<MdArrowForward /></button>}</footer>
+  </article>;
+}
 
-                      {order.items.map((item) => (
-                        <S.OrderItem key={item.id}>
-                          <div
-                            style={{
-                              display: "flex",
-                              flexDirection: "column",
-                              width: "100%",
-                            }}
-                          >
-                            <div
-                              style={{
-                                display: "flex",
-                                alignItems: "flex-start",
-                                width: "100%",
-                              }}
-                            >
-                              <S.ItemThumbnail src={item.product.thumbnail} />
-                              <div
-                                style={{
-                                  display: "flex",
-                                  flexDirection: "column",
-                                  marginLeft: 12,
-                                  flex: 1,
-                                  minWidth: 0,
-                                }}
-                              >
-                                <span
-                                  style={{
-                                    fontWeight: 600,
-                                    fontSize: "1.05em",
-                                    whiteSpace: "nowrap",
-                                    overflow: "hidden",
-                                    textOverflow: "ellipsis",
-                                  }}
-                                >
-                                  {item.quantity}x {item.product.name}
-                                </span>
-                                {item.product.description && (
-                                  <span
-                                    style={{
-                                      color: "#888",
-                                      fontSize: "0.93em",
-                                      marginTop: 2,
-                                      whiteSpace: "normal",
-                                      overflow: "hidden",
-                                      textOverflow: "ellipsis",
-                                      maxWidth: 260,
-                                    }}
-                                  >
-                                    {item.product.description}
-                                  </span>
-                                )}
-                                {item.note && (
-                                  <span
-                                    style={{
-                                      color: "#b71c1c",
-                                      fontSize: "0.92em",
-                                      marginTop: 2,
-                                    }}
-                                  >
-                                    {item.note}
-                                  </span>
-                                )}
-                                {item.modifiers?.map((modifier) => (
-                                  <span key={modifier.id} style={{ color: "#555", fontSize: "0.9em", marginTop: 2 }}>
-                                    {modifier.quantity}× {modifier.item_name}
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
-                            {item.order_options &&
-                              item.order_options.length > 0 && (
-                                <div style={{ marginTop: 4 }}>
-                                  {item.order_options.map(
-                                    (orderOption, index) => (
-                                      <div
-                                        key={index}
-                                        style={{
-                                          fontSize: "0.92em",
-                                          color: "#444",
-                                          marginLeft: 8,
-                                          marginBottom: 2,
-                                        }}
-                                      >
-                                        {orderOption.option_value.name}
-                                      </div>
-                                    )
-                                  )}
-                                </div>
-                              )}
-                            {/* Adicionais do produto: mostrar só no formato novo, quantidade e nome */}
-                            {item.order_addons &&
-                              item.order_addons.length > 0 && (
-                                <div style={{ marginTop: 4 }}>
-                                  {item.order_addons.map((addon, idx) => (
-                                    <div
-                                      key={idx}
-                                      style={{
-                                        fontSize: "0.92em",
-                                        color: "#444",
-                                        marginLeft: 8,
-                                        marginBottom: 2,
-                                      }}
-                                    >
-                                      • {addon.quantity}x {addon.addon?.name}
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-                          </div>
-                        </S.OrderItem>
-                      ))}
-                    </S.OrderItems>
-                    <S.StatusSelect
-                      value={order.status}
-                      onChange={(e) =>
-                        handleStatusChange(order, e.target.value)
-                      }
-                    >
-                      {statuses.map((status) => (
-                        <option key={status} value={status}>
-                          {getStatusLabel(status)}
-                        </option>
-                      ))}
-                    </S.StatusSelect>
-                    {/* Botão de imprimir */}
-                    <button
-                      style={{
-                        marginTop: "0.75rem",
-                        width: "100%",
-                        background: "#222",
-                        color: "#fff",
-                        border: "none",
-                        borderRadius: 6,
-                        padding: "0.5rem",
-                        fontWeight: 600,
-                        cursor: "pointer",
-                      }}
-                      onClick={() => {
-                        const orderForPrint = {
-                          ...order,
-                          items: order.items.map((item) => ({
-                            ...item,
-                            note: [
-                              ...(item.order_options || []).map(
-                                (option) => `${option.option_value.name}`
-                              ),
-                              ...(item.order_addons || []).map(
-                                (addon) =>
-                                  `${addon.quantity}x ${addon.addon?.name}`
-                              ),
-                            ].join(", "),
-                          })),
-                        };
-                        handlePrintOrder(orderForPrint);
-                      }}
-                    >
-                      Imprimir
-                    </button>
-                    {order.status === "completed" ||
-                    order.status === "cancelled" ? (
-                      <S.FinishBtn onClick={() => handleFinishOrder(order)}>
-                        Finalizar
-                      </S.FinishBtn>
-                    ) : null}
-                  </S.OrderCard>
-                ))}
-              </S.OrderListWrapper>
-            </S.Column>
-          ))}
-        </S.KanbanBoard>
-      </Container>
-    </LayoutContainer>
-  );
+function KdsSkeleton() {
+  return <section className="kds__board" aria-label="Carregando pedidos">{stages.map(stage => <section className="kds__column" key={stage.id}><div className="kds__skeleton-title" /><div className="kds__skeleton-card" /><div className="kds__skeleton-card is-short" /></section>)}</section>;
 }

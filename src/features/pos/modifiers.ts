@@ -3,7 +3,10 @@ export type SelectedModifier = {
   groupName: string;
   itemId: number;
   itemName: string;
-  priceDeltaCents: number;
+  includedQuantity: number;
+  paidQuantity: number;
+  extraPriceCents: number;
+  totalPriceDeltaCents: number;
   quantity: number;
 };
 
@@ -13,7 +16,7 @@ export const modifierUnitTotalCents = (
 ) =>
   basePriceCents +
   modifiers.reduce(
-    (sum, modifier) => sum + modifier.priceDeltaCents * modifier.quantity,
+    (sum, modifier) => sum + modifier.totalPriceDeltaCents,
     0
   );
 

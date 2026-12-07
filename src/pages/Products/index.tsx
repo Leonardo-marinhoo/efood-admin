@@ -1,13 +1,12 @@
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { FiBox, FiEdit2, FiLayers, FiPlus, FiTrash2 } from "react-icons/fi";
 import Swal from "sweetalert2";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import ProductEditor from "@/containers/ProductEditor";
+import ProductCreateDialog from "@/containers/ProductCreateDialog";
 import IngredientEditor from "@/containers/IngredientEditor";
 import CategoryEditor from "@/containers/CategoryEditor";
-import AddonEditor from "@/containers/AddonEditor";
-import AddonViewer from "@/containers/AddonViewer";
 import LayoutContainer from "@/layout/LayoutContainer";
 import {
   useDeleteIngredientMutation,
@@ -33,6 +32,7 @@ const money = new Intl.NumberFormat("pt-BR", {
 });
 
 const ProductsPage = () => {
+  const navigate = useNavigate();
   const { data: products, isLoading } = useGetProductsQuery();
   const { data: categories, isLoading: isLoadingCategories } = useGetCategoriesQuery();
   const { data: ingredients, isLoading: loadingIngredients } = useGetIngredientsQuery();
@@ -41,10 +41,7 @@ const ProductsPage = () => {
   const [isModalOpen, setModalOpen] = useState(false);
   const [isIngredientEditorOpen, setIngredientEditorOpen] = useState(false);
   const [ingredientToEdit, setIngredientToEdit] = useState<Ingredient>();
-  const [isAddonEditorOpen, setAddonEditorOpen] = useState(false);
-  const [isAddonViewerOpen, setAddonViewerOpen] = useState(false);
   const [modalCategory, setModalCategory] = useState<ProductCategory>();
-  const [editProductId, setEditProductId] = useState<number | null>(null);
   const [isCategoryEditorOpen, setCategoryEditorOpen] = useState(false);
   const [editCategory, setEditCategory] = useState<Category>();
 
@@ -73,8 +70,11 @@ const ProductsPage = () => {
   };
 
   const handleOpenProduct = (category: ProductCategory, productId: number | null = null) => {
+    if (productId) {
+      navigate(`/products/${productId}`);
+      return;
+    }
     setModalCategory(category);
-    setEditProductId(productId);
     setModalOpen(true);
   };
 
@@ -109,16 +109,7 @@ const ProductsPage = () => {
 
   return (
     <LayoutContainer>
-      {isModalOpen && modalCategory && (
-        <ProductEditor onClose={() => setModalOpen(false)} category={modalCategory} productId={editProductId} />
-      )}
-      {isAddonViewerOpen && (
-        <AddonViewer
-          onClose={() => setAddonViewerOpen(false)}
-          onOpenAddonEditor={() => { setAddonEditorOpen(true); setAddonViewerOpen(false); }}
-        />
-      )}
-      {isAddonEditorOpen && <AddonEditor onClose={() => setAddonEditorOpen(false)} />}
+      <ProductCreateDialog open={isModalOpen} onOpenChange={setModalOpen} category={modalCategory} />
       {isIngredientEditorOpen && (
         <IngredientEditor onClose={() => setIngredientEditorOpen(false)} EditIngredient={ingredientToEdit} />
       )}
@@ -135,9 +126,6 @@ const ProductsPage = () => {
               Organize o que aparece no cardápio e acompanhe os ingredientes usados na operação.
             </S.PageDescription>
           </div>
-          <S.SecondaryAction type="button" onClick={() => setAddonViewerOpen(true)}>
-            <FiLayers /> Grupos e adicionais
-          </S.SecondaryAction>
         </S.PageIntro>
 
         <Tabs defaultValue="catalog" className="w-full !flex-col gap-0">
@@ -153,7 +141,7 @@ const ProductsPage = () => {
                 value="ingredients"
                 className="flex-none rounded-none px-0 pb-3 pt-1 text-[14px] font-medium text-[#777973] after:bottom-0 after:bg-[#1c211f] data-active:text-[#1c211f] data-[state=active]:text-[#1c211f]"
               >
-                Ingredientes e estoque
+                Ingredientes e materiais
               </TabsTrigger>
             </TabsList>
           </S.TabsBar>
@@ -231,8 +219,8 @@ const ProductsPage = () => {
           <TabsContent value="ingredients" className="pt-7">
             <S.SectionToolbar>
               <div>
-                <S.SectionTitle>Ingredientes e estoque</S.SectionTitle>
-                <S.SectionHint>Cadastre matérias-primas, unidades, custos e saldo disponível.</S.SectionHint>
+                <S.SectionTitle>Ingredientes e materiais</S.SectionTitle>
+                <S.SectionHint>Cadastre alimentos, embalagens, unidades, custos e saldo disponível.</S.SectionHint>
               </div>
               <S.PrimaryAction type="button" onClick={() => handleOpenIngredient()}><FiPlus /> Novo ingrediente</S.PrimaryAction>
             </S.SectionToolbar>

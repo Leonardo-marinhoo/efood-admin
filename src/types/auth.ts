@@ -11,7 +11,7 @@ export interface User {
   id: number;
   email: string;
   name: string;
-  tenant_id: number;
+  tenant_id: number | null;
   role_id: number;
   role: UserRole;
   email_verified_at?: string | null;

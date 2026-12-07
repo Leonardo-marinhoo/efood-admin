@@ -71,7 +71,7 @@ const AddonViewer = ({ onClose, onOpenAddonEditor }: AddonViewerProps) => {
                     <div style={{ display: "flex", flexDirection: "column" }}>
                       <span style={{ fontWeight: 500 }}>{addon.name}</span>
                       <span style={{ fontSize: 12, color: "#888" }}>
-                        Insumo: {addon.ingredient?.name}
+                        Ingrediente ou material: {addon.ingredient?.name}
                       </span>
                       <span style={{ fontSize: 12, color: "#888" }}>
                         Preço extra: R$ {addon.extra_price}

@@ -1,7 +1,6 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
 import { baseQuery } from "./baseApi";
 import type { TableSession } from "./tableSessionsApi";
-import type { Addon } from "./productAddonsApi";
 
 export type OrderItemProduct = {
   id: number;
@@ -23,44 +22,6 @@ export type OrderItemProduct = {
   note: string;
 };
 
-export type OrderItemOption = {
-  id: number;
-  order_item_id: number;
-  option_id: number;
-  option_value_id: number;
-  price_increment: string;
-  created_at: string;
-  updated_at: string;
-  option: {
-    id: number;
-    name: string;
-    type: string;
-    required: boolean;
-    created_at: string;
-    updated_at: string;
-  };
-  option_value: {
-    id: number;
-    option_id: number;
-    name: string;
-    price_increment: string;
-    default_option: boolean;
-    created_at: string;
-    updated_at: string;
-  };
-};
-
-export type OrderItemAddon = {
-  id: number;
-  order_item_id: number;
-  addon_id: number;
-  quantity: number;
-  unit_price: string;
-  extra_price: string;
-  total_price: string;
-  addon: Addon;
-};
-
 export type OrderItem = {
   id: number;
   order_id: number;
@@ -73,14 +34,15 @@ export type OrderItem = {
   updated_at: string;
   product: OrderItemProduct;
   note: string;
-  order_options: OrderItemOption[];
-  order_addons?: OrderItemAddon[];
   modifiers?: Array<{
     id: number;
     group_name: string;
     item_name: string;
     quantity: number;
-    unit_price_cents: number;
+    included_quantity: number;
+    paid_quantity: number;
+    unit_price_delta_cents: number;
+    total_price_delta_cents: number;
   }>;
 };
 
@@ -89,6 +51,7 @@ export type Order = {
   user_id: number | null;
   status: string;
   payment_status: PaymentStatus;
+  payment_timing?: "online" | "on_delivery";
   total_amount: string;
   total_cents?: number;
   payment_method: string | null;
@@ -113,12 +76,9 @@ export type CreateOrderRequest = {
     product_id: number;
     quantity: number;
     note?: string;
-    options?: Array<{
-      option_id: number;
-      option_value_id: number;
-    }>;
-    addons?: Array<{
-      addon_id: number;
+    modifiers?: Array<{
+      modifier_group_id: number;
+      modifier_item_id: number;
       quantity: number;
     }>;
   }[];
@@ -167,6 +127,11 @@ export const ordersApi = createApi({
       keepUnusedDataFor: 10, // dados expiram no time setado
       providesTags: ["Order"],
     }),
+    getKitchenOrders: builder.query<Order[], void>({
+      query: () => ({ url: "tenant/orders", params: { view: "kitchen" } }),
+      keepUnusedDataFor: 5,
+      providesTags: ["Order"],
+    }),
     createOrder: builder.mutation<Order, CreateOrderRequest>({
       query: (body) => ({
         url: "tenant/orders",
@@ -198,6 +163,18 @@ export const ordersApi = createApi({
         method: "PATCH",
         body: { status },
       }),
+      invalidatesTags: ["Order"],
+    }),
+    acceptKitchenOrder: builder.mutation<Order, number>({
+      query: (id) => ({ url: `tenant/orders/${id}/kitchen/accept`, method: "PATCH" }),
+      invalidatesTags: ["Order"],
+    }),
+    rejectKitchenOrder: builder.mutation<Order, number>({
+      query: (id) => ({ url: `tenant/orders/${id}/kitchen/reject`, method: "PATCH" }),
+      invalidatesTags: ["Order"],
+    }),
+    advanceKitchenOrder: builder.mutation<Order, number>({
+      query: (id) => ({ url: `tenant/orders/${id}/kitchen/advance`, method: "PATCH" }),
       invalidatesTags: ["Order"],
     }),
     updatePaymentStatus: builder.mutation<
@@ -289,9 +266,13 @@ export const ordersApi = createApi({
 
 export const {
   useGetOrdersQuery,
+  useGetKitchenOrdersQuery,
   useCreateOrderMutation,
   useAddOrderToSessionMutation,
   useUpdateOrderStatusMutation,
+  useAcceptKitchenOrderMutation,
+  useRejectKitchenOrderMutation,
+  useAdvanceKitchenOrderMutation,
   useUpdatePaymentStatusMutation,
   useFinishOrderMutation,
   useMarkOrderAsDeliveredMutation,

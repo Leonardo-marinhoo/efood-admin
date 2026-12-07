@@ -17,7 +17,7 @@ export const authApi = createApi({
     }),
     getMe: builder.query<User, void>({
       query: () => ({
-        url: "tenant/user",
+        url: "session/user",
       }),
       providesTags: ["User"],
     }),

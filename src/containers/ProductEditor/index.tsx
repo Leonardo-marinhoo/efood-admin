@@ -16,9 +16,7 @@ import {
 import React from "react";
 import { createPortal } from "react-dom";
 import type { ProductCategory } from "@/types/product/Category";
-import AddonViewer from "../AddonViewer";
-import AddonAttacher from "../AddonAttacher";
-import { useDetachAddonFromProductMutation } from "@/services/api/productAddonsApi";
+import ComplementEditor from "../ComplementEditor";
 
 const productSchema = z.object({
   name: z.string().min(1, "Nome Obrigatório"),
@@ -72,10 +70,7 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
   const [settingPrimary, setSettingPrimary] = React.useState<number | null>(
     null
   );
-  const [addonViewerOpen, setAddonViewerOpen] = React.useState(false);
-  const [addonAttacherOpen, setAddonAttacherOpen] = React.useState(false);
-  const [detachAddonFromProduct, { isLoading: removingAddon }] =
-    useDetachAddonFromProductMutation();
+  const [complementEditorOpen, setComplementEditorOpen] = React.useState(false);
 
   // Atualiza os valores do form ao abrir para edição
   React.useEffect(() => {
@@ -425,100 +420,12 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
                 marginBottom: 4,
               }}
             >
-              Adicionais do produto
+              Complementos do produto
             </h3>
             <p style={{ color: "#777973", fontSize: 12, marginBottom: 12 }}>
-              Vincule complementos depois de salvar as informações principais.
+              Configure opções inclusas, premium, quantidades e limites.
             </p>
-            {isEdit && productData?.addons?.length > 0 ? (
-              <div
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: 16,
-                  marginBottom: 12,
-                }}
-              >
-                {productData.addons.map((rel: any) => (
-                  <div
-                    key={rel.id}
-                    style={{
-                      border: "1px solid #eee",
-                      borderRadius: 8,
-                      padding: 8,
-                      minWidth: 180,
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 8,
-                      background: "#fff",
-                      position: "relative",
-                    }}
-                  >
-                    <img
-                      src={rel.addon.ingredient?.thumbnail}
-                      alt={rel.addon.ingredient?.name}
-                      style={{
-                        width: 40,
-                        height: 40,
-                        objectFit: "cover",
-                        borderRadius: 6,
-                        background: "#f6f6f6",
-                      }}
-                    />
-                    <div style={{ display: "flex", flexDirection: "column" }}>
-                      <span style={{ fontWeight: 500 }}>{rel.addon.name}</span>
-                      <span
-                        style={{ fontSize: 12, color: "#888" }}
-                      >
-                        {rel.addon.ingredient?.name
-                          ? `Ingrediente: ${rel.addon.ingredient.name}`
-                          : "Ingrediente não vinculado"}
-                      </span>
-                      <span
-                        style={{ fontSize: 12, color: "#888" }}
-                      >{`Preço extra: R$ ${rel.addon.extra_price}`}</span>
-                      <span
-                        style={{ fontSize: 12, color: "#888" }}
-                      >{`Qtd. máx: ${rel.addon.max_quantity}`}</span>
-                      <span
-                        style={{ fontSize: 12, color: "#888" }}
-                      >{`Obrigatório: ${
-                        rel.addon.is_required ? "Sim" : "Não"
-                      }`}</span>
-                    </div>
-                    <button
-                      type="button"
-                      style={{
-                        position: "absolute",
-                        top: 8,
-                        right: 8,
-                        background: "#f8eaea",
-                        color: "#B44747",
-                        border: "none",
-                        borderRadius: 4,
-                        padding: "4px 8px",
-                        fontSize: 12,
-                        cursor: "pointer",
-                      }}
-                      disabled={removingAddon}
-                      onClick={async () => {
-                        await detachAddonFromProduct({
-                          productId: productId!,
-                          productAddonId: rel.id,
-                        });
-                        refetch();
-                      }}
-                    >
-                      Remover
-                    </button>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <span style={{ color: "#aaa", marginBottom: 8 }}>
-                Nenhum adicional vinculado ao produto.
-              </span>
-            )}
+            {isEdit && productData?.modifier_groups?.length > 0 ? <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginBottom: 12 }}>{productData.modifier_groups.map((group) => <span key={group.id} style={{ padding: "7px 10px", borderRadius: 20, background: "#f2eee8", color: "#5f554d", fontSize: 12 }}>{group.name}: até {group.included_selections} inclusos · máximo {group.max_selections}</span>)}</div> : <span style={{ color: "#aaa", marginBottom: 8 }}>Nenhum complemento configurado.</span>}
             {isEdit ? (
               <button
                 type="button"
@@ -532,13 +439,13 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
                   cursor: "pointer",
                   fontSize: 13,
                 }}
-                onClick={() => setAddonAttacherOpen(true)}
+                onClick={() => setComplementEditorOpen(true)}
               >
-                + Vincular adicional
+                Configurar complementos
               </button>
             ) : (
               <span style={{ display: "block", color: "#8a8c86", fontSize: 12 }}>
-                Salve o produto para configurar adicionais.
+                Salve o produto para configurar complementos.
               </span>
             )}
           </div>
@@ -552,15 +459,7 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
           </S.SubmitButton>
         </S.ContentFooter>
       </S.Content>
-      {addonViewerOpen && (
-        <AddonViewer onClose={() => setAddonViewerOpen(false)} />
-      )}
-      {addonAttacherOpen && (
-        <AddonAttacher
-          productId={productId!}
-          onClose={() => setAddonAttacherOpen(false)}
-        />
-      )}
+      {complementEditorOpen && productData && <ComplementEditor product={productData} onClose={() => setComplementEditorOpen(false)} onSaved={() => refetch()} />}
     </S.Modal>,
     document.body
   );

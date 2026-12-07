@@ -44,6 +44,41 @@ export const GlobalStyle = createGlobalStyle`
     font-size: ${(props) => props.theme.typography.fontSize.md};
   }
 
+  :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]), textarea, select) {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+    padding: 0.62rem 0.8rem;
+    border: 1px solid #d9d9d2;
+    border-radius: 8px;
+    background: #fff;
+    color: #1c211f;
+    line-height: 1.4;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+  }
+
+  :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"])::placeholder, textarea::placeholder) {
+    color: #969991;
+    opacity: 1;
+  }
+
+  :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):focus-visible, textarea:focus-visible, select:focus-visible) {
+    border-color: #74856a;
+    box-shadow: 0 0 0 3px #74856a24;
+  }
+
+  :where(textarea) {
+    min-height: 100px;
+    resize: vertical;
+  }
+
+  :where(input:disabled, textarea:disabled, select:disabled) {
+    background: #f5f5f2;
+    color: #898d85;
+    cursor: not-allowed;
+  }
+
   a {
     color: inherit;
     text-decoration: none;

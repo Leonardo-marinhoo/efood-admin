@@ -16,7 +16,7 @@ export const handlePrintOrder = async (order: Order) => {
         quantidade: item.quantity,
       };
 
-      // Preparar observações combinando note e opções
+      // Preparar observações combinando nota e complementos
       let observacoes = [];
 
       // Adicionar note do item se existir
@@ -24,27 +24,8 @@ export const handlePrintOrder = async (order: Order) => {
         observacoes.push(item.note);
       }
 
-      // Adicionar opções se existirem
-      if (item.order_options && item.order_options.length > 0) {
-        const opcoesTexto = item.order_options.map((orderOption) => {
-          const opcaoNome = orderOption.option.name;
-          const valorNome = orderOption.option_value.name;
-          const preco = Number(orderOption.price_increment);
-
-          let opcaoCompleta = `${opcaoNome}: ${valorNome}`;
-
-          if (preco > 0) {
-            opcaoCompleta += ` (+R$ ${preco.toFixed(2)})`;
-          } else if (preco < 0) {
-            opcaoCompleta += ` (-R$ ${Math.abs(preco).toFixed(2)})`;
-          } else {
-            opcaoCompleta += ` (Grátis)`;
-          }
-
-          return opcaoCompleta;
-        });
-
-        observacoes.push(...opcoesTexto);
+      if (item.modifiers?.length) {
+        observacoes.push(...item.modifiers.map((modifier) => `${modifier.quantity}x ${modifier.item_name}${modifier.paid_quantity ? ` (+R$ ${(modifier.total_price_delta_cents / 100).toFixed(2)})` : " (incluso)"}`));
       }
 
       // Combinar todas as observações

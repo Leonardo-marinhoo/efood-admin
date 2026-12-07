@@ -7,7 +7,10 @@ const modifiers = [
     groupName: "Escolha a carne",
     itemId: 11,
     itemName: "Carne de panela",
-    priceDeltaCents: 300,
+    includedQuantity: 0,
+    paidQuantity: 1,
+    extraPriceCents: 300,
+    totalPriceDeltaCents: 300,
     quantity: 1,
   },
   {
@@ -15,7 +18,10 @@ const modifiers = [
     groupName: "Adicionais",
     itemId: 21,
     itemName: "Bacon crocante",
-    priceDeltaCents: 450,
+    includedQuantity: 0,
+    paidQuantity: 2,
+    extraPriceCents: 450,
+    totalPriceDeltaCents: 900,
     quantity: 2,
   },
 ];

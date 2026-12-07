@@ -1,79 +1,73 @@
-import {
-  MdDashboard,
-  MdPointOfSale,
-  MdFastfood,
-  MdListAlt,
-  MdTableRestaurant,
-  MdStore,
-  MdPeople,
-  MdDeliveryDining,
-  MdAssessment,
-  MdAccountBalance,
-  MdHistory,
-} from "react-icons/md";
+import type { ReactNode } from "react";
+import { MdAccountBalance, MdDashboard, MdDeliveryDining, MdFastfood, MdPointOfSale, MdSettings } from "react-icons/md";
 
-export const vendasLinks = [
-  { to: "/pos", label: "POS", icon: <MdPointOfSale size={20} /> },
-  { to: "/orders", label: "Pedidos", icon: <MdListAlt size={20} /> },
-  { to: "/comandas", label: "Comandas", icon: <MdTableRestaurant size={20} /> },
-];
+export type SidebarLink = { to: string; label: string; icon?: ReactNode };
+export type SidebarGroup = { id: string; label: string; icon: ReactNode; children: SidebarLink[] };
+export type SidebarEntry = SidebarLink | SidebarGroup;
 
-const homeLink = {
-  to: "/home",
-  label: "Início",
-  icon: <MdDashboard size={20} />,
-};
+const homeLink: SidebarLink = { to: "/home", label: "Início", icon: <MdDashboard size={20} /> };
 
-export const adminLinks = [
+const ownerNavigation: SidebarEntry[] = [
   homeLink,
   {
-    to: "/financeiro",
+    id: "operation",
+    label: "Operação",
+    icon: <MdPointOfSale size={20} />,
+    children: [
+      { to: "/pos", label: "Ponto de venda" },
+      { to: "/orders", label: "Pedidos" },
+      { to: "/comandas", label: "Comandas" },
+      { to: "/dashboard", label: "Histórico de pedidos" },
+    ],
+  },
+  {
+    id: "catalog",
+    label: "Cardápio",
+    icon: <MdFastfood size={20} />,
+    children: [
+      { to: "/products", label: "Produtos" },
+      { to: "/components", label: "Componentes" },
+      { to: "/daily-menu", label: "Cardápio do dia" },
+    ],
+  },
+  {
+    id: "finance",
     label: "Financeiro",
     icon: <MdAccountBalance size={20} />,
+    children: [
+      { to: "/financeiro", label: "Visão financeira" },
+      { to: "/dre", label: "Relatório DRE" },
+    ],
   },
   {
-    to: "/dashboard",
-    label: "Histórico de Pedidos",
-    icon: <MdHistory size={20} />,
+    id: "settings",
+    label: "Configurações",
+    icon: <MdSettings size={20} />,
+    children: [
+      { to: "/establishment-info-edit", label: "Estabelecimento" },
+      { to: "/usuarios", label: "Usuários" },
+    ],
   },
-  {
-    to: "/establishment-info-edit",
-    label: "Estabelecimento",
-    icon: <MdStore size={20} />,
-  },
-  { to: "/usuarios", label: "Usuários", icon: <MdPeople size={20} /> },
-  { to: "/pacotes", label: "Pacotes", icon: <MdDeliveryDining size={20} /> },
-  { to: "/products", label: "Produtos", icon: <MdFastfood size={20} /> },
-  {
-    to: "/entregas",
-    label: "Pacotes em entrega",
-    icon: <MdDeliveryDining size={20} />,
-  },
-  { to: "/dre", label: "Relatório DRE", icon: <MdAssessment size={20} /> },
 ];
 
-export function getSidebarLinks(role_type?: string) {
-  if (role_type === "delivery") {
-    return [
-      homeLink,
-      {
-        to: "/pacotes",
-        label: "Pacotes",
-        icon: <MdDeliveryDining size={20} />,
-      },
-      {
-        to: "/entregas",
-        label: "Pacotes em entrega",
-        icon: <MdDeliveryDining size={20} />,
-      },
-    ];
-  }
-  if (role_type === "owner") {
-    // Remove Pacotes e Pacotes em entrega
-    return [...adminLinks, ...vendasLinks].filter(
-      (item) => item.to !== "/pacotes" && item.to !== "/entregas"
-    );
-  }
-  if (role_type === "kitchen") return [homeLink, ...vendasLinks.filter((item) => item.to === "/orders")];
+export function getSidebarNavigation(roleType?: string): SidebarEntry[] {
+  if (roleType === "owner") return ownerNavigation;
+  if (roleType === "delivery") return [
+    homeLink,
+    {
+      id: "deliveries",
+      label: "Entregas",
+      icon: <MdDeliveryDining size={20} />,
+      children: [
+        { to: "/pacotes", label: "Pacotes" },
+        { to: "/entregas", label: "Em entrega" },
+      ],
+    },
+  ];
+  if (roleType === "kitchen") return [homeLink, { to: "/orders", label: "Pedidos", icon: <MdPointOfSale size={20} /> }];
   return [homeLink];
+}
+
+export function getSidebarLinks(roleType?: string): SidebarLink[] {
+  return getSidebarNavigation(roleType).flatMap(entry => "children" in entry ? entry.children : [entry]);
 }

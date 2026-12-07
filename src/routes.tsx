@@ -10,10 +10,14 @@ const Usuarios = lazy(() => import("./pages/Usuarios"));
 const Pacotes = lazy(() => import("./pages/Pacotes/index"));
 const Entregas = lazy(() => import("./pages/Entregas/index"));
 const ProductsPage = lazy(() => import("./pages/Products"));
+const ProductEditPage = lazy(() => import("./pages/ProductEdit"));
+const DailyMenuPage = lazy(() => import("./pages/DailyMenu"));
+const ComponentsPage = lazy(() => import("./pages/Components"));
 const POS = lazy(() => import("./pages/POS"));
 const DRE = lazy(() => import("./pages/DRE/index"));
 const Financeiro = lazy(() => import("./pages/Financeiro"));
 const Home = lazy(() => import("./pages/Home"));
+const SuperAdmin = lazy(() => import("./pages/SuperAdmin"));
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -38,8 +42,22 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   if (!isAuthenticated || !user) {
     return <Navigate to="/login" />;
   }
+  if (user.role?.name === "super_admin" || user.role?.type === "super_admin") return <Navigate to="/super-admin" replace />;
 
   return <>{children}</>;
+}
+
+function SuperAdminRoute({ children }: { children: React.ReactNode }) {
+  const { user, isAuthenticated, isLoading } = useAuth();
+  if (isLoading) return <div style={{ display: "grid", placeItems: "center", minHeight: "100dvh" }}>Carregando…</div>;
+  if (!isAuthenticated || !user) return <Navigate to="/login" replace />;
+  if (user.role?.name !== "super_admin" && user.role?.type !== "super_admin") return <Navigate to="/home" replace />;
+  return <>{children}</>;
+}
+
+function RootRedirect() {
+  const { user } = useAuth();
+  return <Navigate to={user?.role?.name === "super_admin" || user?.role?.type === "super_admin" ? "/super-admin" : "/home"} replace />;
 }
 
 export function Routes() {
@@ -47,6 +65,7 @@ export function Routes() {
     <Suspense fallback={<div style={{ display: "grid", placeItems: "center", minHeight: "100vh" }}>Carregando…</div>}>
     <RouterRoutes>
       <Route path="/login" element={<Login />} />
+      <Route path="/super-admin" element={<SuperAdminRoute><SuperAdmin /></SuperAdminRoute>} />
       <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
       <Route
         path="/pos"
@@ -57,6 +76,9 @@ export function Routes() {
         }
       />
       <Route path="/products" element={<ProtectedRoute><ProductsPage /></ProtectedRoute>} />
+      <Route path="/products/:productId" element={<ProtectedRoute><ProductEditPage /></ProtectedRoute>} />
+      <Route path="/daily-menu" element={<ProtectedRoute><DailyMenuPage /></ProtectedRoute>} />
+      <Route path="/components" element={<ProtectedRoute><ComponentsPage /></ProtectedRoute>} />
       <Route path="/comandas" element={<ProtectedRoute><TableSessions /></ProtectedRoute>} />
       <Route
         path="/orders"
@@ -122,8 +144,8 @@ export function Routes() {
           </ProtectedRoute>
         }
       />
-      <Route path="/" element={<Navigate to="/home" replace />} />
-      <Route path="*" element={<Navigate to="/home" replace />} />
+      <Route path="/" element={<RootRedirect />} />
+      <Route path="*" element={<RootRedirect />} />
     </RouterRoutes>
     </Suspense>
   );

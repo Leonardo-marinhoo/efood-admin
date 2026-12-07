@@ -27,12 +27,8 @@ const money = (cents: number) =>
   );
 
 const ruleLabel = (group: ProductModifierGroup) => {
-  if (group.min_selections > 0) {
-    return group.min_selections === group.max_selections
-      ? `Escolha ${group.min_selections}`
-      : `Escolha de ${group.min_selections} a ${group.max_selections}`;
-  }
-  return `Opcional · até ${group.max_selections}`;
+  const minimum = group.min_selections > 0 ? `Mínimo ${group.min_selections} · ` : "";
+  return `${minimum}até ${group.included_selections} inclusos · máximo ${group.max_selections}`;
 };
 
 export default function ProductDetailsModal({
@@ -43,36 +39,24 @@ export default function ProductDetailsModal({
   const [quantity, setQuantity] = useState(1);
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
-  const [chosen, setChosen] = useState<SelectionState>(() => {
-    const initial: SelectionState = {};
-    product.modifier_groups.forEach((group) => {
-      initial[group.id] = Object.fromEntries(
-        group.items.filter((item) => item.is_default).map((item) => [item.id, 1])
-      );
-    });
-    return initial;
-  });
+  const [chosen, setChosen] = useState<SelectionState>({});
+  const [selectionOrder, setSelectionOrder] = useState<Record<number, number[]>>({});
 
   const selectedModifiers = useMemo<SelectedModifier[]>(
     () =>
-      product.modifier_groups.flatMap((group) =>
-        Object.entries(chosen[group.id] ?? {})
-          .filter(([, amount]) => amount > 0)
-          .map(([itemId, amount]) => {
-            const item = group.items.find(
-              (candidate) => candidate.id === Number(itemId)
-            )!;
-            return {
-              groupId: group.id,
-              groupName: group.name,
-              itemId: item.id,
-              itemName: item.name,
-              priceDeltaCents: item.price_delta_cents,
-              quantity: amount,
-            };
-          })
-      ),
-    [chosen, product.modifier_groups]
+      product.modifier_groups.flatMap((group) => {
+        let includedRemaining = group.included_selections;
+        return (selectionOrder[group.id] ?? []).flatMap((itemId) => {
+          const amount = chosen[group.id]?.[itemId] ?? 0;
+          const item = group.items.find((candidate) => candidate.id === itemId);
+          if (!item || amount < 1) return [];
+          const included = item.included_eligible ? Math.min(amount, includedRemaining) : 0;
+          includedRemaining -= included;
+          const paid = amount - included;
+          return [{ groupId: group.id, groupName: group.name, itemId: item.id, itemName: item.name, includedQuantity: included, paidQuantity: paid, extraPriceCents: item.extra_price_cents, totalPriceDeltaCents: paid * item.extra_price_cents, quantity: amount }];
+        });
+      }),
+    [chosen, product.modifier_groups, selectionOrder]
   );
 
   const unitPriceCents = modifierUnitTotalCents(
@@ -84,18 +68,8 @@ export default function ProductDetailsModal({
     setError("");
     setChosen((current) => {
       const groupValues = current[group.id] ?? {};
-      const selectedCount = Object.values(groupValues).filter(
-        (amount) => amount > 0
-      ).length;
+      const selectedCount = Object.values(groupValues).reduce((sum, amount) => sum + amount, 0);
       const isSelected = (groupValues[itemId] ?? 0) > 0;
-
-      if (group.selection_type === "single") {
-        return {
-          ...current,
-          [group.id]:
-            isSelected && group.min_selections === 0 ? {} : { [itemId]: 1 },
-        };
-      }
       if (!isSelected && selectedCount >= group.max_selections) {
         setError(`${group.name}: escolha no máximo ${group.max_selections}.`);
         return current;
@@ -104,6 +78,7 @@ export default function ProductDetailsModal({
       const nextGroup = { ...groupValues };
       if (isSelected) delete nextGroup[itemId];
       else nextGroup[itemId] = 1;
+      setSelectionOrder((orders) => ({ ...orders, [group.id]: isSelected ? (orders[group.id] ?? []).filter((id) => id !== itemId) : [...(orders[group.id] ?? []), itemId] }));
       return { ...current, [group.id]: nextGroup };
     });
   };
@@ -117,9 +92,10 @@ export default function ProductDetailsModal({
     if (!item) return;
     setChosen((current) => {
       const amount = current[group.id]?.[itemId] ?? 0;
-      const next = Math.max(0, Math.min(item.max_quantity, amount + delta));
+      const groupCount = Object.values(current[group.id] ?? {}).reduce((sum, value) => sum + value, 0);
+      const next = Math.max(0, Math.min(item.max_quantity, amount + delta, amount + Math.max(0, group.max_selections - groupCount)));
       const nextGroup = { ...(current[group.id] ?? {}) };
-      if (next === 0) delete nextGroup[itemId];
+      if (next === 0) { delete nextGroup[itemId]; setSelectionOrder((orders) => ({ ...orders, [group.id]: (orders[group.id] ?? []).filter((id) => id !== itemId) })); }
       else nextGroup[itemId] = next;
       return { ...current, [group.id]: nextGroup };
     });
@@ -127,9 +103,7 @@ export default function ProductDetailsModal({
 
   const submit = () => {
     for (const group of product.modifier_groups) {
-      const selectedCount = Object.values(chosen[group.id] ?? {}).filter(
-        (amount) => amount > 0
-      ).length;
+      const selectedCount = Object.values(chosen[group.id] ?? {}).reduce((sum, amount) => sum + amount, 0);
       if (
         selectedCount < group.min_selections ||
         selectedCount > group.max_selections
@@ -188,6 +162,7 @@ export default function ProductDetailsModal({
               <S.ChoiceList>
                 {group.items.map((item) => {
                   const amount = chosen[group.id]?.[item.id] ?? 0;
+                  const priced = selectedModifiers.find((modifier) => modifier.groupId === group.id && modifier.itemId === item.id);
                   return (
                     <S.ChoiceRow key={item.id} $selected={amount > 0}>
                       <S.ChoiceButton
@@ -197,14 +172,12 @@ export default function ProductDetailsModal({
                       >
                         <S.ChoiceMark
                           $selected={amount > 0}
-                          $multiple={group.selection_type === "multiple"}
+                          $multiple
                         >
                           {amount > 0 && <MdCheck />}
                         </S.ChoiceMark>
                         <span>{item.name}</span>
-                        {item.price_delta_cents > 0 && (
-                          <strong>+ {money(item.price_delta_cents)}</strong>
-                        )}
+                        {amount > 0 && priced?.paidQuantity === 0 ? <strong>Incluso</strong> : item.extra_price_cents > 0 && <strong>+ {money(amount > 0 ? priced?.totalPriceDeltaCents ?? item.extra_price_cents : item.extra_price_cents)}</strong>}
                       </S.ChoiceButton>
                       {group.allow_item_quantity && amount > 0 && (
                         <S.CompactStepper>

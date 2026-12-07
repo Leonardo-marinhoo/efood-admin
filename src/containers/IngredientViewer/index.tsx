@@ -28,7 +28,7 @@ const IngredientViewer = ({
     <S.Modal>
       <S.Content>
         <S.ContentHeader>
-          <span>Insumos</span>
+          <span>Ingredientes e materiais</span>
           <IoClose onClick={onClose} style={{ cursor: "pointer" }} />
         </S.ContentHeader>
         <S.ContentBody>
@@ -47,11 +47,11 @@ const IngredientViewer = ({
             }}
             onClick={() => onOpenIngredientEditor()}
           >
-            + Novo Insumo
+            + Novo Ingrediente ou material
           </button>
           <div style={{ marginBottom: 16 }}>
             {loadingIngredients ? (
-              <span>Carregando insumos...</span>
+              <span>Carregando ingredientes e materiais...</span>
             ) : (
               <div style={{ display: "flex", flexWrap: "wrap", gap: 16 }}>
                 {ingredients?.map((ingredient) => (
@@ -107,11 +107,11 @@ const IngredientViewer = ({
                           fontSize: 12,
                           cursor: "pointer",
                         }}
-                        title="Excluir insumo"
+                        title="Excluir ingrediente ou material"
                         onClick={async (e) => {
                           e.stopPropagation();
                           const confirm = window.confirm(
-                            `Deseja realmente excluir o insumo "${ingredient.name}"?`
+                            `Deseja realmente excluir o ingrediente ou material "${ingredient.name}"?`
                           );
                           if (!confirm) return;
                           try {
@@ -119,14 +119,14 @@ const IngredientViewer = ({
                             await refetch();
                             Swal.fire({
                               icon: "success",
-                              title: "Insumo excluído!",
+                              title: "Ingrediente ou material excluído!",
                               showConfirmButton: false,
                               timer: 800,
                             });
                           } catch {
                             Swal.fire({
                               icon: "error",
-                              title: "Erro ao excluir insumo",
+                              title: "Erro ao excluir ingrediente ou material",
                               showConfirmButton: true,
                             });
                           }
@@ -139,7 +139,7 @@ const IngredientViewer = ({
                 ))}
                 {(!ingredients || ingredients.length === 0) && (
                   <span style={{ color: "#aaa" }}>
-                    Nenhum insumo cadastrado.
+                    Nenhum ingrediente ou material cadastrado.
                   </span>
                 )}
               </div>

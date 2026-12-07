@@ -2,7 +2,6 @@ import { useState } from "react";
 import styled from "styled-components";
 import { theme } from "../../styles/theme";
 import { useAuth } from "../../contexts/AuthContext";
-import logo from "../../assets/logo-login.png";
 
 const Container = styled.div`
   min-height: 100vh;
@@ -39,7 +38,10 @@ const LoginCard = styled.div`
 `;
 
 const Logo = styled.div`
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   margin-bottom: ${theme.spacing.xl};
 
   @media (max-width: ${theme.breakpoints.sm}) {
@@ -47,18 +49,26 @@ const Logo = styled.div`
   }
 `;
 
-const LogoImage = styled.img`
-  height: 148px;
-  width: auto;
-  object-fit: contain;
+const BrandMark = styled.span`
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border-radius: 13px;
+  color: #fff;
+  background: ${theme.colors.primary};
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+`;
 
-  @media (max-width: ${theme.breakpoints.sm}) {
-    height: 70px;
-  }
+const BrandName = styled.strong`
+  color: ${theme.colors.text};
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
 
-  @media (max-width: 480px) {
-    height: 60px;
-  }
+  span { color: ${theme.colors.primary}; }
 `;
 
 const Title = styled.h1`
@@ -208,7 +218,8 @@ export default function Login() {
     <Container>
       <LoginCard>
         <Logo>
-          <LogoImage src={logo} alt="Menu Flow Logo" />
+          <BrandMark>CBR</BrandMark>
+          <BrandName>Cardápio <span>BR</span></BrandName>
         </Logo>
         <Title>Seja bem vindo</Title>
         <Form onSubmit={handleSubmit}>

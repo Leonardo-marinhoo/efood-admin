@@ -1,9 +1,11 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useState } from "react";
 import { useAuth } from "../../contexts/AuthContext";
 import styled from "styled-components";
 import { theme } from "../../styles/theme";
-import { getSidebarLinks } from "../Sidebar/routesMap";
+import { getSidebarNavigation, type SidebarGroup } from "../Sidebar/routesMap";
 import { useSelector } from "react-redux";
+import { MdChevronRight } from "react-icons/md";
 
 interface MobileMenuProps {
   onNavigate?: () => void;
@@ -65,6 +67,14 @@ const IconWrapper = styled.span<{ $active?: boolean }>`
   transition: background 0.2s, color 0.2s;
 `;
 
+const Group = styled.section`width:100%;`;
+const GroupButton = styled.button<{ $active?: boolean; $open?: boolean }>`
+  display:flex;width:100%;min-height:48px;align-items:center;gap:10px;padding:8px;border:0;border-radius:12px;background:${({$active,$open})=>$active||$open?'#eef1eb':'transparent'};color:${({$active})=>$active?theme.colors.text:theme.colors.textSecondary};font:inherit;font-size:.875rem;cursor:pointer;
+  > svg{margin-left:auto;transform:rotate(${({$open})=>$open?'90deg':'0deg'});transition:transform 180ms ease}
+`;
+const SubNav = styled.div<{ $open?: boolean }>`display:grid;gap:2px;max-height:${({$open})=>$open?'220px':'0'};margin:${({$open})=>$open?'3px 0 7px':'0'};padding-left:48px;overflow:hidden;opacity:${({$open})=>$open?1:0};transition:max-height 200ms ease,opacity 150ms ease,margin 200ms ease;`;
+const SubLink = styled.div<{ $active?: boolean }>`display:flex;min-height:36px;align-items:center;padding:7px 10px;border-radius:7px;background:${({$active})=>$active?'#e5eae1':'transparent'};color:${({$active})=>$active?theme.colors.text:theme.colors.textSecondary};font-size:.78rem;font-weight:${({$active})=>$active?600:400};text-decoration:none;`;
+
 const LogoutButton = styled.button`
   margin: ${theme.spacing.lg};
   padding: 10px 32px;
@@ -89,7 +99,10 @@ export function MobileMenu({ onNavigate }: MobileMenuProps) {
   const role_type =
     useSelector((state: any) => state.auth.role_type) ||
     localStorage.getItem("role_type");
-  const sidebarLinks = getSidebarLinks(role_type);
+  const navigation = getSidebarNavigation(role_type);
+  const isRouteActive = (to: string) => location.pathname === to || location.pathname.startsWith(`${to}/`);
+  const activeGroup = navigation.find((entry): entry is SidebarGroup => "children" in entry && entry.children.some(item => isRouteActive(item.to)));
+  const [openGroups, setOpenGroups] = useState<Set<string>>(() => new Set(activeGroup ? [activeGroup.id] : []));
 
   const handleSignOut = () => {
     signOut();
@@ -100,20 +113,11 @@ export function MobileMenu({ onNavigate }: MobileMenuProps) {
   return (
     <MenuContainer>
       <Nav>
-        {sidebarLinks.map((item) => (
-          <NavLink
-            as={Link}
-            to={item.to}
-            key={item.to}
-            $active={location.pathname === item.to}
-            onClick={onNavigate}
-          >
-            <IconWrapper $active={location.pathname === item.to}>
-              {item.icon}
-            </IconWrapper>
-            <span>{item.label}</span>
-          </NavLink>
-        ))}
+        {navigation.map(entry => {
+          if (!("children" in entry)) { const active = isRouteActive(entry.to); return <NavLink as={Link} to={entry.to} key={entry.to} $active={active} onClick={onNavigate}><IconWrapper $active={active}>{entry.icon}</IconWrapper><span>{entry.label}</span></NavLink>; }
+          const open = openGroups.has(entry.id); const active = entry.children.some(item => isRouteActive(item.to));
+          return <Group key={entry.id}><GroupButton type="button" $active={active} $open={open} aria-expanded={open} onClick={() => setOpenGroups(current => { const next = new Set(current); if (next.has(entry.id)) next.delete(entry.id); else next.add(entry.id); return next; })}><IconWrapper $active={active}>{entry.icon}</IconWrapper><span>{entry.label}</span><MdChevronRight /></GroupButton><SubNav $open={open}>{entry.children.map(item => <SubLink as={Link} to={item.to} key={item.to} $active={isRouteActive(item.to)} tabIndex={open ? 0 : -1} onClick={onNavigate}>{item.label}</SubLink>)}</SubNav></Group>;
+        })}
       </Nav>
       <LogoutButton onClick={handleSignOut}>Sair</LogoutButton>
     </MenuContainer>

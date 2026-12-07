@@ -13,6 +13,8 @@ const pageTitles: Record<string, string> = {
   "/establishment-info-edit": "Estabelecimento",
   "/usuarios": "Usuários",
   "/products": "Produtos",
+  "/daily-menu": "Cardápio do dia",
+  "/components": "Componentes",
   "/dre": "Relatório DRE",
   "/pos": "Ponto de venda",
   "/orders": "Pedidos",
@@ -34,8 +36,8 @@ const Header = ({ toggleCollapse }: HeaderProps) => {
           <IoMdMenu size={24} />
         </S.SidebarToggle>
         <S.PageContext>
-          <S.Eyebrow>MenuFlow admin</S.Eyebrow>
-          <S.PageName>{pageTitles[pathname] ?? "MenuFlow"}</S.PageName>
+          <S.Eyebrow>Cardápio BR admin</S.Eyebrow>
+          <S.PageName>{pathname.startsWith("/products/") ? "Produtos" : pageTitles[pathname] ?? "Cardápio BR"}</S.PageName>
         </S.PageContext>
         <S.HeaderMeta>
           <S.TenantState $online={isOnline}>

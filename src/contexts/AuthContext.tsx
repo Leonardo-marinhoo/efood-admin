@@ -29,7 +29,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signIn = async (email: string, password: string) => {
     try {
-      const result = await login({ email, password }).unwrap();
+      localStorage.removeItem("token");
+      localStorage.removeItem("role_type");
+      const result = await login({ email: email.trim().toLowerCase(), password }).unwrap();
       dispatch(
         setCredentials({
           user: result.user,
@@ -37,8 +39,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           role_type: result.role_type,
         })
       );
-      navigate("/home");
-    } catch (error) {
+      navigate(result.role_type === "super_admin" ? "/super-admin" : "/home");
+    } catch {
       throw new Error("Falha na autenticação");
     }
   };
@@ -57,6 +59,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           role_type: result.data.role?.name || result.data.role?.type,
         })
       );
+      const role = result.data.role?.name || result.data.role?.type;
+      if (role === "super_admin" && !window.location.pathname.startsWith("/super-admin")) navigate("/super-admin");
     } else {
       dispatch(logout());
       navigate("/login");

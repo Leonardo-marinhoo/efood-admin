@@ -281,7 +281,7 @@ export default function EstablishmentInfoEdit() {
                 <CardDetails>
                   <CardMainInfo>
                     <CardNumberLabel>Plano</CardNumberLabel>
-                    <CardNumber>Menu Flow Premium</CardNumber>
+                    <CardNumber>Cardápio BR Premium</CardNumber>
                     <CardName>{tenantInfo.subscription.status}</CardName>
                   </CardMainInfo>
                   <CardValidBlock>

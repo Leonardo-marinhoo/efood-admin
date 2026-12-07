@@ -13,7 +13,7 @@ import { useGetIngredientsQuery } from "@/services/api/ingredientsApi";
 
 const addonSchema = z.object({
   name: z.string().min(1, "Nome obrigatório"),
-  ingredient_id: z.number().min(1, "Selecione um insumo"),
+  ingredient_id: z.number().min(1, "Selecione um ingrediente ou material"),
   extra_price: z.number().min(0, "Preço obrigatório"),
   max_quantity: z.number().min(1, "Quantidade obrigatória"),
   is_required: z.boolean(),
@@ -78,7 +78,7 @@ const AddonEditor = ({ onClose }: AddonEditorProps) => {
                 <S.TextInput placeholder="Nome" {...register("name")} />
               </S.InputGroup>
               <S.InputGroup>
-                <S.InputLabel>Insumo</S.InputLabel>
+                <S.InputLabel>Ingrediente ou material</S.InputLabel>
                 {/* Lista de ingredientes como cards para seleção */}
                 <div
                   style={{
@@ -111,7 +111,7 @@ const AddonEditor = ({ onClose }: AddonEditorProps) => {
                           cursor: "pointer",
                           background: selected ? "#eafbe7" : "#fff",
                         }}
-                        title="Selecionar insumo"
+                        title="Selecionar ingrediente ou material"
                       >
                         <input
                           type="radio"
@@ -154,7 +154,7 @@ const AddonEditor = ({ onClose }: AddonEditorProps) => {
                   })}
                   {(!ingredients || ingredients.length === 0) && (
                     <span style={{ color: "#aaa" }}>
-                      Nenhum insumo cadastrado.
+                      Nenhum ingrediente ou material cadastrado.
                     </span>
                   )}
                 </div>
