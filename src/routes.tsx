@@ -12,6 +12,7 @@ const Entregas = lazy(() => import("./pages/Entregas/index"));
 const ProductsPage = lazy(() => import("./pages/Products"));
 const ProductEditPage = lazy(() => import("./pages/ProductEdit"));
 const DailyMenuPage = lazy(() => import("./pages/DailyMenu"));
+const DailySelectionPage = lazy(() => import("./pages/DailySelection"));
 const ComponentsPage = lazy(() => import("./pages/Components"));
 const POS = lazy(() => import("./pages/POS"));
 const DRE = lazy(() => import("./pages/DRE/index"));
@@ -77,7 +78,8 @@ export function Routes() {
       />
       <Route path="/products" element={<ProtectedRoute><ProductsPage /></ProtectedRoute>} />
       <Route path="/products/:productId" element={<ProtectedRoute><ProductEditPage /></ProtectedRoute>} />
-      <Route path="/daily-menu" element={<ProtectedRoute><DailyMenuPage /></ProtectedRoute>} />
+      <Route path="/daily-menu" element={<ProtectedRoute><DailySelectionPage /></ProtectedRoute>} />
+      <Route path="/rotating-menu" element={<ProtectedRoute><DailyMenuPage /></ProtectedRoute>} />
       <Route path="/components" element={<ProtectedRoute><ComponentsPage /></ProtectedRoute>} />
       <Route path="/comandas" element={<ProtectedRoute><TableSessions /></ProtectedRoute>} />
       <Route

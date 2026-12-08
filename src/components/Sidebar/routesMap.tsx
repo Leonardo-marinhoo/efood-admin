@@ -27,6 +27,7 @@ const ownerNavigation: SidebarEntry[] = [
     children: [
       { to: "/products", label: "Produtos" },
       { to: "/components", label: "Componentes" },
+      { to: "/rotating-menu", label: "Menu Rotativo" },
       { to: "/daily-menu", label: "Cardápio do dia" },
     ],
   },

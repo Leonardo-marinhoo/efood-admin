@@ -39,7 +39,7 @@ export default function DailyMenuPage() {
   };
 
   return <LayoutContainer><main className="daily-menu">
-    <header className="daily-menu__hero"><div><span>Operação diária</span><h1>Cardápio do dia</h1><p>Controle o que aparece no cliente e no PDV sem alterar os produtos.</p></div>{menu && <div className={`daily-menu__status ${menu.status === "confirmed" ? "is-confirmed" : ""}`}><i /><div><small>{menu.status === "confirmed" ? "Turno confirmado" : "Revisão pendente"}</small><strong>{menu.shift_name} · {menu.starts_at.slice(0,5)}–{menu.ends_at.slice(0,5)}</strong></div></div>}</header>
+    <header className="daily-menu__hero"><div><span>Operação diária</span><h1>Menu Rotativo</h1><p>Configure modelos, agenda e disponibilidade por turno.</p></div>{menu && <div className={`daily-menu__status ${menu.status === "confirmed" ? "is-confirmed" : ""}`}><i /><div><small>{menu.status === "confirmed" ? "Turno confirmado" : "Revisão pendente"}</small><strong>{menu.shift_name} · {menu.starts_at.slice(0,5)}–{menu.ends_at.slice(0,5)}</strong></div></div>}</header>
     <Tabs defaultValue="today" className="daily-menu__tabs">
       <TabsList variant="line" className="daily-menu__tabs-list"><TabsTrigger value="today"><FiCalendar /> Hoje</TabsTrigger><TabsTrigger value="planning"><FiSliders /> Modelos e agenda</TabsTrigger></TabsList>
       <TabsContent value="today" className="daily-menu__tab-content">

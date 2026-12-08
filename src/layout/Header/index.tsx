@@ -14,6 +14,7 @@ const pageTitles: Record<string, string> = {
   "/usuarios": "Usuários",
   "/products": "Produtos",
   "/daily-menu": "Cardápio do dia",
+  "/rotating-menu": "Menu Rotativo",
   "/components": "Componentes",
   "/dre": "Relatório DRE",
   "/pos": "Ponto de venda",
