@@ -44,7 +44,7 @@ export default function DailySelectionPage() {
 
   if (isLoading) return <SelectionState title="Carregando o cardápio de hoje…" />;
   if (isError) return <SelectionState title="Não foi possível carregar" text="Confira a conexão e tente novamente." action="Tentar novamente" onAction={refetch} />;
-  if (!menu) return <SelectionState title="Nenhum menu ativo agora" text="Configure o modelo e a agenda no Menu Rotativo para liberar a seleção do dia." action="Abrir Menu Rotativo" onAction={() => navigate("/rotating-menu")} />;
+  if (!menu) return <SelectionState title="Não foi possível preparar o cardápio de hoje" text="Tente carregar novamente." action="Tentar novamente" onAction={refetch} />;
 
   return <main className="daily-selector daily-selector--page">
     <header className="daily-selector__topbar">
