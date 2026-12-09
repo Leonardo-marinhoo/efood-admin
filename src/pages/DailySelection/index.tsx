@@ -20,10 +20,13 @@ export default function DailySelectionPage() {
   useEffect(() => {
     if (!menu) { setItems([]); setDirty(false); return; }
     const current = new Map(menu.items.map(item => [`${item.modifier_group_id}:${item.modifier_item_id}`, item]));
-    setItems(groups.flatMap((group, groupIndex) => group.items.map((item, itemIndex) => current.get(`${group.id}:${item.id}`) ?? {
-      id: -((group.id * 100000) + item.id), modifier_group_id: group.id, modifier_item_id: item.id,
-      available: false, sold_out: false, sort_order: (groupIndex * 1000) + itemIndex,
-      item, group: { id: group.id, name: group.name, role: group.role },
+    setItems(groups.flatMap((group, groupIndex) => group.items.map((item, itemIndex) => {
+      const existing = current.get(`${group.id}:${item.id}`);
+      return existing ? { ...existing, item } : {
+        id: -((group.id * 100000) + item.id), modifier_group_id: group.id, modifier_item_id: item.id,
+        available: false, sold_out: false, sort_order: (groupIndex * 1000) + itemIndex,
+        item, group: { id: group.id, name: group.name, role: group.role },
+      };
     })));
     setDirty(false);
   }, [groups, menu]);
@@ -32,6 +35,10 @@ export default function DailySelectionPage() {
   const selectedCount = items.filter(item => item.available && !item.sold_out).length;
   const change = (updater: (item: DailyMenuItem) => DailyMenuItem) => { setItems(current => current.map(updater)); setDirty(true); setMessage(""); };
   const clearAll = () => change(item => ({ ...item, available: false, sold_out: false }));
+  const renderOption = (item: DailyMenuItem) => {
+    const checked = item.available && !item.sold_out;
+    return <label key={item.id} className={checked ? "is-selected" : ""}><input type="checkbox" checked={checked} onChange={event => change(current => current.id === item.id ? { ...current, available: event.target.checked, sold_out: false } : current)} /><span><strong>{item.item.name}</strong><small>{checked ? "Disponível no cardápio" : "Não disponível hoje"}</small></span><i><FiCheck /></i></label>;
+  };
   const save = async () => {
     if (!menu || !dirty) return;
     try {
@@ -58,14 +65,31 @@ export default function DailySelectionPage() {
       const allSelected = group.items.length > 0 && selected === group.items.length;
       return <section className="daily-selector__group" key={group.id}>
         <header><div><small>{roleNames[group.role] ?? "Complementos"}</small><h2>{group.name}</h2><span>{selected} de {group.items.length} liberados</span></div><label className="daily-selector__all"><input type="checkbox" checked={allSelected} onChange={() => change(item => item.modifier_group_id === group.id ? { ...item, available: !allSelected, sold_out: false } : item)} /><span>Todos</span></label></header>
-        <div className="daily-selector__items">{group.items.map(item => {
-          const checked = item.available && !item.sold_out;
-          return <label key={item.id} className={checked ? "is-selected" : ""}><input type="checkbox" checked={checked} onChange={event => change(current => current.id === item.id ? { ...current, available: event.target.checked, sold_out: false } : current)} /><span><strong>{item.item.name}</strong><small>{checked ? "Disponível no cardápio" : "Não disponível hoje"}</small></span><i><FiCheck /></i></label>;
+        <div className="daily-selector__items">{groupItemsByCategory(group.items).map((category, categoryIndex, categories) => {
+          if (categories.length === 1 && category.id === null) return category.items.map(renderOption);
+          const categorySelected = category.items.filter(item => item.available && !item.sold_out).length;
+          const categoryAllSelected = categorySelected === category.items.length;
+          return <details className="daily-selector__category" key={category.id ?? "uncategorized"} open={categorySelected > 0 || categoryIndex === 0}>
+            <summary><span><strong>{category.name}</strong><small>{categorySelected} de {category.items.length}</small></span><button type="button" onClick={event => { event.preventDefault(); change(item => category.items.some(categoryItem => categoryItem.id === item.id) ? { ...item, available: !categoryAllSelected, sold_out: false } : item); }}>{categoryAllSelected ? "Desmarcar" : "Marcar todos"}</button></summary>
+            <div className="daily-selector__category-items">{category.items.map(renderOption)}</div>
+          </details>;
         })}</div>
       </section>;
     })}</div>
     <footer className="daily-selector__footer"><div><strong>{dirty ? "Alterações ainda não salvas" : message || "Seleção válida somente para hoje"}</strong><span>{dirty ? "Salve para atualizar cliente e PDV." : `${selectedCount} opções disponíveis.`}</span></div><button disabled={!dirty || saving} onClick={save}><FiSave /> {saving ? "Salvando…" : "Salvar disponibilidade"}</button></footer>
   </main>;
+}
+
+function groupItemsByCategory(items: DailyMenuItem[]) {
+  const categories = new Map<string, { id: number | null; name: string; sortOrder: number; items: DailyMenuItem[] }>();
+  items.forEach(item => {
+    const category = item.item.category;
+    const key = category ? String(category.id) : "uncategorized";
+    const current = categories.get(key) ?? { id: category?.id ?? null, name: category?.name ?? "Outros", sortOrder: category?.sort_order ?? Number.MAX_SAFE_INTEGER, items: [] };
+    current.items.push(item);
+    categories.set(key, current);
+  });
+  return [...categories.values()].sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name, "pt-BR"));
 }
 
 function SelectionState({ title, text, action, onAction }: { title: string; text?: string; action?: string; onAction?: () => void }) {

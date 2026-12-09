@@ -35,9 +35,11 @@ export type TenantInfo = {
   created_at: string;
   updated_at: string;
   delivery_tax?: string;
+  delivery_fee_per_km?: string;
   subscription_id?: number;
   primary_color?: string | null;
   secondary_color?: string | null;
+  pix_key?: string | null;
   subscription?: SubscriptionInfo;
 };
 
@@ -53,6 +55,7 @@ export type UpdateTenantInfoRequest = {
   state: string;
   zip_code?: string;
   country?: string;
+  pix_key?: string;
 };
 
 export type UpdateTenantStatusRequest = {
@@ -60,7 +63,7 @@ export type UpdateTenantStatusRequest = {
 };
 
 export type UpdateDeliveryTaxRequest = {
-  delivery_tax: string;
+  delivery_fee_per_km: string;
 };
 
 // Types para usuários do tenant
@@ -144,6 +147,7 @@ export const tenantApi = createApi({
         if (body.country !== undefined && body.country !== "") {
           formData.append("country", body.country);
         }
+        formData.append("pix_key", body.pix_key || "");
         if (body.logo) {
           formData.append("logo", body.logo);
         }
@@ -207,7 +211,7 @@ export const tenantApi = createApi({
       query: (body) => ({
         url: "tenant/infos/delivery-tax",
         method: "PATCH",
-        body: { delivery_tax: body.delivery_tax },
+        body: { delivery_fee_mode: "distance", delivery_fee_per_km: body.delivery_fee_per_km },
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",

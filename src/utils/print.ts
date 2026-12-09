@@ -38,6 +38,12 @@ export const handlePrintOrder = async (order: Order) => {
   };
 
   payload.total = order.total_amount;
+  if (order.type === "takeout" && order.pickup_at) {
+    payload.horario_retirada = new Date(order.pickup_at).toLocaleString("pt-BR", {
+      dateStyle: "short",
+      timeStyle: "short",
+    });
+  }
   if (order.type === "delivery") {
     payload.endereco = order.delivery_address;
     payload.pagamento = order.payment_method;

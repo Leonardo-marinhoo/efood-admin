@@ -69,6 +69,7 @@ const initialState = {
   state: "",
   zip_code: "",
   country: "",
+  pix_key: "",
   logo: undefined as File | undefined,
   banner: undefined as File | undefined,
 };
@@ -143,7 +144,7 @@ export default function EstablishmentInfoEdit() {
     }
 
     try {
-      await updateDeliveryTax({ delivery_tax: taxValue.toString() }).unwrap();
+      await updateDeliveryTax({ delivery_fee_per_km: taxValue.toString() }).unwrap();
       alert("Taxa de delivery atualizada com sucesso!");
     } catch (error) {
       console.error("Erro ao atualizar taxa de delivery:", error);
@@ -164,13 +165,14 @@ export default function EstablishmentInfoEdit() {
         state: tenantInfo.state || "",
         zip_code: tenantInfo.zip_code || "",
         country: tenantInfo.country || "",
+        pix_key: tenantInfo.pix_key || "",
         logo: undefined,
         banner: undefined,
       };
       setForm(updatedForm);
       setLogoPreview(tenantInfo.logo);
       setBannerPreview(tenantInfo.banner);
-      setDeliveryTax(tenantInfo.delivery_tax || "0.00");
+      setDeliveryTax(tenantInfo.delivery_fee_per_km || tenantInfo.delivery_tax || "0.00");
     }
   }, [tenantInfo, isEditing]);
 
@@ -202,6 +204,7 @@ export default function EstablishmentInfoEdit() {
         state: tenantInfo.state || "",
         zip_code: tenantInfo.zip_code || "",
         country: tenantInfo.country || "",
+        pix_key: tenantInfo.pix_key || "",
         logo: undefined,
         banner: undefined,
       });
@@ -235,6 +238,7 @@ export default function EstablishmentInfoEdit() {
         state: form.state,
         zip_code: form.zip_code,
         country: form.country,
+        pix_key: form.pix_key,
         logo: form.logo,
         banner: form.banner,
       }).unwrap();
@@ -512,6 +516,26 @@ export default function EstablishmentInfoEdit() {
                       placeholder="exemplo.com.br"
                       disabled={!isEditing}
                     />
+                  </Flex>
+
+                  <Flex direction="column" gap="8px">
+                    <Label htmlFor="pix_key">
+                      <Text weight="medium" size="2">
+                        Chave PIX
+                      </Text>
+                    </Label>
+                    <TextField
+                      id="pix_key"
+                      name="pix_key"
+                      value={form.pix_key}
+                      onChange={handleChange}
+                      maxLength={160}
+                      placeholder="CPF, CNPJ, e-mail, telefone ou chave aleatória"
+                      disabled={!isEditing}
+                    />
+                    <Text color="gray" size="2">
+                      O QR Code do cardápio será gerado com esta chave e o valor do pedido.
+                    </Text>
                   </Flex>
 
                   <Flex direction="row" gap="12px" className="address-row">

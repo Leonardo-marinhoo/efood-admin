@@ -55,6 +55,7 @@ export type Order = {
   total_amount: string;
   total_cents?: number;
   payment_method: string | null;
+  pickup_at?: string | null;
   delivery_name: string | null;
   delivery_address: string | null;
   delivery_phone: string | null;

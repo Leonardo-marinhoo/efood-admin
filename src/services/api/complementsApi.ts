@@ -3,7 +3,8 @@ import { baseQuery } from "./baseApi";
 
 export type ComponentMaterial = { ingredient_id: number; name: string; unit: string; quantity: number };
 export type ComponentGroupReference = { id: number; name: string; role: ComplementRole };
-export type ComplementCatalogItem = { id: number; name: string; active: boolean; sort_order: number; groups?: ComponentGroupReference[]; materials?: ComponentMaterial[] };
+export type ComponentCategory = { id: number; name: string; sort_order: number; active: boolean; items_count?: number };
+export type ComplementCatalogItem = { id: number; name: string; active: boolean; sort_order: number; category?: Pick<ComponentCategory, "id" | "name" | "sort_order"> | null; groups?: ComponentGroupReference[]; materials?: ComponentMaterial[] };
 export type ComplementRole = "base" | "protein" | "side" | "addon" | "choice" | "other";
 export type ComplementGroup = { id: number; name: string; role: ComplementRole; active: boolean; items: ComplementCatalogItem[] };
 export type ComplementRuleInput = { modifier_item_id: number; included_eligible: boolean; extra_price: number; max_quantity: number; active?: boolean };
@@ -12,7 +13,7 @@ export type ProductComplementInput = { min_selections: number; included_selectio
 export const complementsApi = createApi({
   reducerPath: "complementsApi",
   baseQuery,
-  tagTypes: ["Complement", "Component", "Product"],
+  tagTypes: ["Complement", "Component", "ComponentCategory", "Product"],
   endpoints: (builder) => ({
     getComplementGroups: builder.query<ComplementGroup[], void>({
       query: () => "tenant/complement-groups",
@@ -24,11 +25,24 @@ export const complementsApi = createApi({
       transformResponse: (response: { components: ComplementCatalogItem[] }) => response.components,
       providesTags: ["Component"],
     }),
-    createComponent: builder.mutation<ComplementCatalogItem, { name: string; active?: boolean }>({
+    getComponentCategories: builder.query<ComponentCategory[], void>({
+      query: () => "tenant/component-categories",
+      transformResponse: (response: { component_categories: ComponentCategory[] }) => response.component_categories,
+      providesTags: ["ComponentCategory"],
+    }),
+    createComponentCategory: builder.mutation<ComponentCategory, { name: string; sort_order?: number; active?: boolean }>({
+      query: (body) => ({ url: "tenant/component-categories", method: "POST", body }),
+      invalidatesTags: ["ComponentCategory"],
+    }),
+    updateComponentCategory: builder.mutation<ComponentCategory, { id: number; name?: string; sort_order?: number; active?: boolean }>({
+      query: ({ id, ...body }) => ({ url: `tenant/component-categories/${id}`, method: "PUT", body }),
+      invalidatesTags: ["ComponentCategory", "Component", "Complement"],
+    }),
+    createComponent: builder.mutation<ComplementCatalogItem, { name: string; component_category_id?: number | null; active?: boolean }>({
       query: (body) => ({ url: "tenant/components", method: "POST", body }),
       invalidatesTags: ["Component"],
     }),
-    updateComponent: builder.mutation<ComplementCatalogItem, { id: number; name?: string; active?: boolean }>({
+    updateComponent: builder.mutation<ComplementCatalogItem, { id: number; name?: string; component_category_id?: number | null; active?: boolean }>({
       query: ({ id, ...body }) => ({ url: `tenant/components/${id}`, method: "PUT", body }),
       invalidatesTags: ["Component", "Complement"],
     }),
@@ -51,4 +65,4 @@ export const complementsApi = createApi({
   }),
 });
 
-export const { useGetComplementGroupsQuery, useGetComponentsQuery, useCreateComponentMutation, useUpdateComponentMutation, useCreateComplementGroupMutation, useUpdateComplementGroupMutation, useConfigureProductComplementMutation, useDetachProductComplementMutation } = complementsApi;
+export const { useGetComplementGroupsQuery, useGetComponentsQuery, useGetComponentCategoriesQuery, useCreateComponentCategoryMutation, useUpdateComponentCategoryMutation, useCreateComponentMutation, useUpdateComponentMutation, useCreateComplementGroupMutation, useUpdateComplementGroupMutation, useConfigureProductComplementMutation, useDetachProductComplementMutation } = complementsApi;

@@ -26,6 +26,10 @@ function elapsedTime(createdAt: string) {
   return `${hours}h ${minutes % 60}min`;
 }
 
+function pickupTime(value?: string | null) {
+  return value ? new Date(value).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : null;
+}
+
 export default function Orders() {
   const { data: orders = [], isLoading, error: ordersError, refetch, isFetching } = useGetKitchenOrdersQuery(undefined, { pollingInterval: Number(import.meta.env.VITE_ORDERS_UPDATE_RATE) || 6000, skipPollingIfUnfocused: true });
   const [acceptOrder] = useAcceptKitchenOrderMutation();
@@ -87,7 +91,7 @@ function OrderCard({ order, busy, onAccept, onReject, onAdvance }: { order: Orde
   const print = () => handlePrintOrder({ ...order, items: order.items.map(item => ({ ...item, note: item.modifiers?.map(modifier => `${modifier.quantity}x ${modifier.item_name}${modifier.paid_quantity ? ` (+${currency.format(modifier.total_price_delta_cents / 100)})` : " (incluso)"}`).join(", ") || item.note })) });
   return <article className="kds__card">
     <header className="kds__card-header"><div><strong>#{order.id}</strong><span>{typeLabel[order.type] ?? order.type}</span></div><time dateTime={order.created_at}><MdAccessTime /> {elapsedTime(order.created_at)}</time></header>
-    <div className="kds__card-meta"><span>{order.payment_timing === "on_delivery" ? "Pagar na entrega" : "Pago online"}</span>{customer && <span>{customer}</span>}</div>
+    <div className="kds__card-meta"><span>{order.payment_method === "pix" && order.payment_status !== "paid" ? "PIX pendente" : order.payment_timing === "on_delivery" ? "Pagar na entrega" : "Pago online"}</span>{customer && <span>{customer}</span>}{order.type === "takeout" && order.pickup_at && <span className="kds__pickup"><MdAccessTime /> Retirada: {pickupTime(order.pickup_at)}</span>}</div>
     <ul className="kds__items">{order.items.map(item => <li key={item.id}><div className="kds__item-main"><strong>{item.quantity}</strong><span>{item.product.name}</span></div>{item.modifiers?.length ? <ul>{item.modifiers.map(modifier => <li key={modifier.id}>{modifier.quantity}× {modifier.item_name}</li>)}</ul> : null}{item.note && <p>{item.note}</p>}</li>)}</ul>
     {order.notes && <div className="kds__notes"><strong>Observação</strong><p>{order.notes}</p></div>}
     <footer className="kds__card-footer"><button type="button" className="kds__print" onClick={print} aria-label={`Imprimir pedido ${order.id}`} title="Imprimir"><MdPrint /></button>{order.status === "pending_confirmation" ? <div className="kds__decision"><button type="button" className="kds__reject" disabled={busy} onClick={onReject}><MdClose /> Recusar</button><button type="button" className="kds__accept" disabled={busy} onClick={onAccept}><MdCheck /> {busy ? "Aceitando…" : "Aceitar"}</button></div> : order.status === "ready" ? <span className="kds__ready"><MdCheck /> Pronto para retirada</span> : <button type="button" className="kds__advance" disabled={busy} onClick={onAdvance}>{busy ? "Atualizando…" : order.status === "confirmed" ? "Iniciar preparo" : "Marcar como pronto"}<MdArrowForward /></button>}</footer>
