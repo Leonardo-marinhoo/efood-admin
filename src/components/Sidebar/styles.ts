@@ -216,7 +216,7 @@ export const IconWrapper = styled.span<{ $active?: boolean }>`
   flex: 0 0 28px;
   width: 28px;
   height: 28px;
-  color: ${({ $active }) => ($active ? "#d9bc5b" : theme.colors.textLight)};
+  color: ${({ $active }) => ($active ? theme.colors.primary : theme.colors.textLight)};
   transition: color 180ms ease;
 `;
 

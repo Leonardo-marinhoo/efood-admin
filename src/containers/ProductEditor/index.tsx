@@ -16,6 +16,7 @@ import {
 import React from "react";
 import { createPortal } from "react-dom";
 import type { ProductCategory } from "@/types/product/Category";
+import { theme } from "@/styles/theme";
 import ComplementEditor from "../ComplementEditor";
 
 const productSchema = z.object({
@@ -217,7 +218,7 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
                     style={{
                       position: "relative",
                       border: img.is_primary
-                        ? "2px solid #8A6B00"
+                        ? `2px solid ${theme.colors.primary}`
                         : "1px solid #eee",
                       borderRadius: 6,
                       padding: 4,
@@ -244,7 +245,7 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
                           position: "absolute",
                           top: 2,
                           right: 2,
-                          background: "#8A6B00",
+                          background: theme.colors.primary,
                           color: "#fff",
                           fontSize: 10,
                           padding: "2px 4px",
@@ -309,7 +310,7 @@ const ProductEditor = ({ category, onClose, productId }: ProductModalProps) => {
                     borderRadius: 8,
                     background: "#f6f6f6",
                     cursor: "pointer",
-                    color: "#8A6B00",
+                    color: theme.colors.primary,
                     fontWeight: 500,
                     fontSize: 14,
                   }}

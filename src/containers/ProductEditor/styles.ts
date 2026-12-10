@@ -66,7 +66,7 @@ export const FilePlaceholder = styled.label`
   gap: .55rem; overflow: hidden; padding: .5rem; border: 1px dashed #bcb9ae; border-radius: .75rem;
   background: #f5f4ef; color: ${theme.colors.textSecondary}; cursor: pointer;
   transition: border-color 150ms ease, background 150ms ease;
-  &:hover { border-color: ${theme.colors.primary}; background: #f5f1e5; }
+  &:hover { border-color: ${theme.colors.primary}; background: ${theme.colors.primaryLight}; }
   svg { width: 1.8rem; height: 1.8rem; color: ${theme.colors.primary}; }
   span { font-size: .76rem; font-weight: 500; }
   img { width: 100%; height: 100%; min-height: 10rem; object-fit: cover; border-radius: .55rem; }

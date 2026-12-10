@@ -71,7 +71,7 @@ export const WelcomeCopy = styled.div`
 `;
 
 export const Kicker = styled.span`
-  color: #d9bc5b;
+  color: #a4e2ba;
   font-size: 0.72rem;
   font-weight: 500;
   letter-spacing: 0.12em;
@@ -100,8 +100,8 @@ export const Status = styled.span<{ $online?: boolean }>`
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: ${({ $online }) => ($online ? "#73c89f" : "#d9bc5b")};
-    box-shadow: 0 0 0 4px ${({ $online }) => ($online ? "#73c89f22" : "#d9bc5b22")};
+    background: ${({ $online }) => ($online ? "#73c89f" : theme.colors.warning)};
+    box-shadow: 0 0 0 4px ${({ $online }) => ($online ? "#73c89f22" : `${theme.colors.warning}22`)};
   }
 `;
 
@@ -112,13 +112,13 @@ export const PrimaryAction = styled.a`
   align-items: center;
   gap: 12px;
   border-radius: 10px;
-  background: #d9bc5b;
-  color: #1c211f;
+  background: ${theme.colors.primary};
+  color: #fff;
   font-size: 0.82rem;
   font-weight: 600;
   transition: transform 180ms ease, background 180ms ease;
 
-  &:hover { transform: translateY(-2px); background: #e4cb78; }
+  &:hover { transform: translateY(-2px); background: ${theme.colors.primaryDark}; }
   &:active { transform: scale(0.985); }
 `;
 

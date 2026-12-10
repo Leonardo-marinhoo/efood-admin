@@ -86,7 +86,7 @@ export const ProductCard = styled.button`
   overflow: hidden; min-width: 0; border: 1px solid #e3e2dc; border-radius: .75rem;
   background: #fff; text-align: left;
   transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
-  &:hover { transform: translateY(-2px); border-color: #c5b678; box-shadow: 0 10px 25px rgba(48,43,28,.08); }
+  &:hover { transform: translateY(-2px); border-color: ${theme.colors.primary}; box-shadow: 0 10px 25px rgba(48,43,28,.08); }
   &:focus-visible { outline: 3px solid ${theme.colors.primaryLight}; outline-offset: 2px; }
 `;
 export const ProductThumbnail = styled.div`
@@ -127,7 +127,7 @@ export const AddProductCard = styled.button`
   transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
   > svg { width: 1.5rem; height: 1.5rem; margin-bottom: .2rem; color: ${theme.colors.primary}; }
   strong { color: ${theme.colors.darkSurface}; font-size: .85rem; font-weight: 550; } span { font-size: .72rem; }
-  &:hover { border-color: ${theme.colors.primary}; background: #f5f1e5; color: ${theme.colors.darkSurface}; }
+  &:hover { border-color: ${theme.colors.primary}; background: ${theme.colors.primaryLight}; color: ${theme.colors.darkSurface}; }
   @media (max-width: 700px) { min-height: 14.5rem; }
 `;
 export const IngredientsGrid = styled.div`

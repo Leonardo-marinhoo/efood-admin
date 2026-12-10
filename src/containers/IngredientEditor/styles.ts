@@ -44,7 +44,7 @@ export const FilePlaceholder = styled.label`
   display: flex; min-height: 10rem; flex-direction: column; align-items: center; justify-content: center; gap: .45rem;
   overflow: hidden; padding: .4rem; border: 1px dashed #bcb9ae; border-radius: .7rem; background: #f5f4ef;
   color: ${theme.colors.textSecondary}; cursor: pointer;
-  &:hover { border-color: ${theme.colors.primary}; background: #f5f1e5; }
+  &:hover { border-color: ${theme.colors.primary}; background: ${theme.colors.primaryLight}; }
   svg { width: 1.7rem; height: 1.7rem; color: ${theme.colors.primary}; }
   span { font-size: .72rem; font-weight: 500; }
   img { width: 100%; height: 100%; min-height: 9rem; object-fit: cover; border-radius: .5rem; }

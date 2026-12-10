@@ -64,8 +64,8 @@ export const GlobalStyle = createGlobalStyle`
   }
 
   :where(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):focus-visible, textarea:focus-visible, select:focus-visible) {
-    border-color: #74856a;
-    box-shadow: 0 0 0 3px #74856a24;
+    border-color: ${(props) => props.theme.colors.primary};
+    box-shadow: 0 0 0 3px ${(props) => props.theme.colors.primary}24;
   }
 
   :where(textarea) {
